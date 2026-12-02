@@ -1,19 +1,23 @@
 /*
- * Select — chevron and appearance layer on top of the shared text-control
+ * Select — vertical padding and chevron on top of the shared text-control
  * recipe.
  *
  * Docs: docs/pages/forms/overview.md
  *
  * Base geometry and interaction states come from control.css (select shares
- * the --control-* tokens). This file only removes the native arrow and draws
- * the CSS chevron, so the picker (appearance: base-select) enhancement in
- * custom-select.css can be opted out independently. Add .native to a specific
- * select to opt out of the enhancement.
+ * the --control-* tokens). The CSS chevron replaces the native arrow on
+ * dropdown selects. Add .native to a select to opt out of the picker
+ * enhancement in custom-select.css.
  *
  * Public hooks:
  * --select-icon-size
  * --select-icon-inset
  */
+.select {
+  /* A half step fits within the compact single-line control height. */
+  padding-block: calc(var(--space-10) / 2);
+}
+
 /* --select-icon-size is typographic (em), so the reserved slot and the
    pictogram scale with the control's font size, not a fixed rem sliver. */
 .select:not(:is([multiple], [size]:not([size="1"]))) {

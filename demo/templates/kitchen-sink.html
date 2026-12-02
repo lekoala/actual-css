@@ -385,6 +385,21 @@
         </select>
         <span class="field-help">.native disables the enhanced picker</span>
       </div>
+      <div class="field">
+        <label class="field-label" for="topics">Topics</label>
+        <select class="select" id="topics" name="topics" multiple size="5" aria-describedby="topics-help">
+          <optgroup label="Design">
+            <option value="accessibility" selected>Accessibility</option>
+            <option value="typography" disabled>Typography (coming soon)</option>
+          </optgroup>
+          <optgroup label="Development">
+            <option value="css" selected>CSS</option>
+            <option value="html">HTML</option>
+            <option value="testing">Testing</option>
+          </optgroup>
+        </select>
+        <span class="field-help" id="topics-help">You can select more than one topic.</span>
+      </div>
       <div class="field danger">
         <label class="field-label" for="danger">Danger field</label>
         <input class="input" id="danger" type="text" value="Invalid value">

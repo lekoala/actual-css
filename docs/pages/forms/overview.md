@@ -142,6 +142,33 @@ A full form using the control classes, field wrappers, and form actions:
 </form>
 ```
 
+## Choosing multiple values
+
+Avoid `<select multiple>` as the default for multiple choices. Use checkboxes
+in a fieldset for a short list. Use a [multi-value combobox](combobox.md) for a
+long list where search helps.
+
+For a native fallback, use `<select multiple>` with `size` to set its height
+in rows. Tell users they can choose more than one option.
+
+```html demo
+<label class="field">
+  <span class="field-label">Topics</span>
+  <select class="select" name="topics" multiple size="5" aria-describedby="topics-help">
+    <optgroup label="Design">
+      <option value="accessibility" selected>Accessibility</option>
+      <option value="typography" disabled>Typography (coming soon)</option>
+    </optgroup>
+    <optgroup label="Development">
+      <option value="css" selected>CSS</option>
+      <option value="html">HTML</option>
+      <option value="testing">Testing</option>
+    </optgroup>
+  </select>
+  <span class="field-help" id="topics-help">You can select more than one topic.</span>
+</label>
+```
+
 ## Class reference
 
 | Class           | Kind        | Description                                   |
