@@ -1,118 +1,80 @@
 # CSS bundling
 
-Why `src/tooling/css-bundle.js` is a pass-through flattener, what Bun's CSS
-bundler does with the same input, and what would have to change before it can
-replace the current path.
-
-## Current path
-
-`inlineImports()` resolves the `@import` graph and rebases relative `url()`
-references; `minifyCss()` strips comments and collapses whitespace. Neither
-function parses or reprints CSS. The contract is tested in
-`tests/css-bundle.test.js`: `@layer`, `@scope`, nesting, `@container`,
-`light-dark()`, `color-mix()`, `oklch(from …)`, and media ranges survive
-verbatim.
-
-The build uses this path for `dist/actual.full.css`, `dist/actual.full.min.css`,
-the demo themes bundle, and the public `actual-css bundle` command. The same
-helpers feed the size, contrast, and design-export reports.
-
-## Why not `target: "browser"`
-
-Bun lowers CSS against a fixed browser set when the bundle targets browsers.
-Measured on the full framework with Bun 1.4.6 canary:
-
-- `oklch()` gains hex, `display-p3`, and `lab` fallbacks;
-- media ranges become `min-width`;
-- `inset-inline` becomes `left`/`right`;
-- nesting is flattened;
-- `light-dark()` keeps its syntax in canary but was polyfilled in 1.4.5.
-
-The minified bundle grows from 167 KB to 227 KB (24.9 KB Brotli). Actual ships
-modern CSS deliberately and uses `@supports` for degradation; a fixed old
-target set is not the artifact this package wants.
-
-## `target: "bun"` is the viable alternative
-
-`target: "bun"` has no browser target, so structural lowering is skipped. On
-Bun 1.4.6 canary it bundles the full framework and preserves `oklch()`,
-`light-dark()`, `color-mix()`, media ranges, `inset-inline`, and nesting.
-
-| Input  | Current minifier | Bun `target: "bun"` |
-| ------ | ---------------: | ------------------: |
-| Raw    |        167,485 B |           149,729 B |
-| Brotli |         23,155 B |            22,932 B |
-| Gzip   |         28,074 B |            27,155 B |
-
-The raw size falls by 11 %, but Brotli falls by under 1 %. Size is not the
-reason to switch; replacing the custom flattener with a maintained bundler
-would be.
-
-## What Bun still changes
-
-`minify: false` is not lossless. On both 1.4.5 and canary, Bun rewrites values
-during parse and print:
-
-- `blue` becomes `#00f`;
-- a static `color-mix()` becomes an `oklab()` literal;
-- `0px` becomes `0` (time, angle, and percentage zeros are preserved);
-- the same static `color-mix()` inside a custom property is folded;
-- adjacent rules are merged (1,232 blocks instead of 1,247).
-
-`@supports` conditions and selectors are not rewritten; declarations inside the
-block are. For this framework the current impact is small: every `color-mix()`
-declaration uses `var()` or `currentColor`, so none is folded in the full
-bundle (`color-mix(` count is 76 in both outputs). `blue` and `0px` normalize to
-equivalent values, and the `light-dark()` and `oklch()` counts are unchanged.
-
-The relevant support difference is `oklab()` versus `color-mix()`: Safari supports
-`oklab()` from 15.4 and `color-mix()` from 16.2; Chrome (111) and Firefox (113)
-match. Minimal starts at Safari 17, so the folded form only changes Degraded
-Safari 15.4–16.1, where it widens an enhancement rather than breaking a
-supported tier.
-
-Bun also has no per-browser CSS target: `bun build --help` has no
-`--css-target`, and `Bun.build({ cssTarget: "esnext" })` is accepted but
-ignored. This is not a blocker for Actual because the package never lowers, but
-it rules out a browser-target build.
-
-## Parser status
-
-Bun 1.4.5 stable cannot parse:
-
-```css
-@supports selector([aria-busy="true"]:has(> .spinner:last-child)) {
-  .busy { color: red; }
-}
-```
-
-The shape appears at `src/css/components/busy.css:29` and again in the compound
-condition at `src/css/components/busy.css:73`. The failure is in `selector()`
-with an attribute selector followed by a pseudo-class, pseudo-element, or
-combinator; it is not target-specific.
-
-Bun 1.4.6 canary parses both forms and builds `actual.full.css` under
-`target: "bun"`, `"node"`, and `"browser"`. Treat this as a canary result: do not
-switch until a stable release carries the parser fix.
-
-Measurements above use Bun 1.4.5 stable (`a7733435c`) and 1.4.6 canary
-(`0966e99d8`) on Windows x64, 2026-11-26.
+When Actual can replace its own CSS flattener with Bun, and what Bun's CSS
+bundler does to a stylesheet — a reference for any project that compiles CSS
+with Bun.
 
 ## Decision
 
-Keep `src/tooling/css-bundle.js`. It is deterministic, dependency-free, and
-preserves the authored CSS; Bun's advantage after compression is under 1 %
-Brotli, while it drops the pass-through contract and still lacks a CSS target.
+Keep `src/tooling/css-bundle.js`: `inlineImports()` resolves `@import` and
+rebases `url()`, `minifyCss()` strips comments and whitespace, and neither
+parses or reprints CSS. `tests/css-bundle.test.js` holds that pass-through
+contract. Bun's `target: "bun"` output is more compact — 11 % smaller raw,
+1.5 % after Brotli — from merged rules and shorter values; the switch would
+also drop custom code.
 
-Revisit when all of these hold:
+| Full bundle, minified |   Current | Bun `target: "bun"` | Bun `target: "browser"` |
+| --------------------- | --------: | ------------------: | ----------------------: |
+| Raw                   | 169,512 B |           151,612 B |               229,511 B |
+| Brotli                |  23,523 B |            23,181 B |                25,215 B |
+| Rule blocks           |     1,256 |               1,241 |                   1,558 |
 
-1. A stable Bun release parses the full framework.
-2. A `target: "bun"` build passes the browser suite and the visual checks.
-3. The CLI's layer-import and `url()` rebasing behavior is either covered by
-   Bun or accepted as a regression.
-4. The pass-through tests are updated deliberately, not deleted to make the
+Switch to `Bun.build({ target: "bun" })` when all of these hold:
+
+1. A stable release parses the full framework (1.4.5 fails, canary passes; see
+   the `selector()` trap below).
+2. Bun keeps `min-width`/`max-width` media features, or Actual authors those
+   queries as ranges on purpose.
+3. The build passes the browser suite and the visual checks.
+4. The CLI's layer imports and `url()` rebasing are covered by Bun or accepted
+   as a regression.
+5. The pass-through tests are rewritten deliberately, not deleted to make the
    switch pass.
 
-Measure with `bunx bun@canary` and
-`Bun.build({ target: "bun", minify: true, write: false })`; keep `write: false`
-so the comparison does not touch `dist/`.
+To re-check, run `Bun.build({ entrypoints: ["src/css/actual.full.css"], target:
+"bun", write: false })` under `bunx bun@canary`; `write: false` keeps `dist/`
+untouched.
+
+## Bun CSS traps
+
+Last checked on 1.4.5 (`a7733435c`) and 1.4.6 canary (`b4928cbc2`),
+2026-12-06.
+
+### Any target, even with `minify: false`
+
+Bun parses and reprints every declaration; there is no pass-through mode.
+
+- **Media features are upgraded to range syntax**: `(min-width: 48rem)`
+  becomes `(width >= 48rem)`. Range syntax needs Chrome 104 and Safari 16.4,
+  so on older browsers the query stops matching. This is the trap that breaks a
+  support floor silently.
+- **Static `color-mix()` is folded** to a literal (`oklch()` for `in oklch`),
+  custom properties included. Mixes using `var()` or `currentColor` stay
+  (Actual's 79 `color-mix()` all survive). 1.4.5 folds some with a wrong hue.
+- **Values are normalized**: `blue` → `#00f`, `0px` → `0`, a `0s` in a
+  `transition` shorthand dropped; 1.4.5 also turns `rotate: 0deg` into `none`.
+- **Rules and declarations move**: adjacent rules with the same body are
+  merged, declarations are reordered within a block.
+- **No per-browser target**: there is no `--css-target`, and
+  `Bun.build({ cssTarget })` is accepted and ignored.
+- **Parser gap in 1.4.5**: `@supports selector([attr="x"]:has(> .a))` fails —
+  an attribute selector followed by a pseudo-class, pseudo-element or
+  combinator inside `selector()`. Canary parses it.
+
+`@supports` conditions and selectors are left as written.
+
+### `target: "browser"` also lowers
+
+The browser target lowers against a fixed, old browser set:
+
+- `oklch()` becomes hex, `display-p3` and `lab` fallbacks;
+- media ranges go back to `min-width`/`max-width` (`width < 64rem` becomes
+  `max-width: calc(64rem - .02px)`);
+- `inset-inline` becomes `left`/`right`;
+- nesting is flattened, a nested selector list becoming `:is()`;
+- `:is()` rules gain `:-webkit-any()` copies (207 on Actual; 1.4.5 adds
+  `:-moz-any()` too);
+- `light-dark()` is polyfilled with `--buncss-light`/`--buncss-dark` in 1.4.5,
+  kept in canary.
+
+Use `target: "bun"` for CSS that already handles degradation with `@supports`.
