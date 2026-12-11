@@ -340,14 +340,21 @@
     "docs": "https://lekoala.github.io/actual-css/site/components/drawer.html",
     "classes": [
       "drawer",
+      "inset",
       "is-static"
     ],
     "publicHooks": [
       "--drawer-size",
-      "--drawer-pad"
+      "--drawer-pad",
+      "--drawer-inset",
+      "--drawer-radius"
     ],
     "internalHooks": [
-      "--drawer-closed-translate",
+      "--drawer-inset-default",
+      "--drawer-radius-default",
+      "--drawer-gap",
+      "--drawer-available-block",
+      "--drawer-closed-direction",
       "--drawer-closed-transform",
       "--drawer-focus-bleed",
       "--drawer-close-reserve",

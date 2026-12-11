@@ -501,7 +501,6 @@ const sheetGeometry = (content) => `(async () => {
     topRadius: parseFloat(cs.borderStartStartRadius),
     bottomRadius: parseFloat(cs.borderEndStartRadius),
     transform: cs.transform,
-    closed: cs.getPropertyValue("--drawer-closed-transform").trim(),
   };
 })()`;
 
@@ -516,9 +515,7 @@ it("a bottom sheet hugs the bottom edge at its content's height", async () => {
       expect(sheet.panel.height).toBeLessThan(sheet.maxHeight);
       expect(sheet.topRadius).toBeGreaterThan(0);
       expect(sheet.bottomRadius).toBe(0);
-      // Open at rest; closed off the bottom edge, on the block axis.
       expect(["none", "matrix(1, 0, 0, 1, 0, 0)"]).toContain(sheet.transform);
-      expect(sheet.closed).toBe("translateY(100%)");
     },
     { width: 400, height: 800, artifactName: "drawer-bottom-short" },
   );
@@ -539,25 +536,59 @@ it("a tall bottom sheet caps its height, keeps the footer on screen and scrolls 
   );
 });
 
-it("side drawers keep their inline motion", async () => {
+it("inset drawers fit a small viewport and slide past the nearest edge", async () => {
   await withBrowserPage(
     fixtureUrl(FIXTURE),
     async (view) => {
-      const closed = await view.evaluate(`(() => {
-        const read = (side) => {
+      const drawers = await view.evaluate(`(() => {
+        document.body.style.minBlockSize = "200vh";
+        const viewportWidth = document.documentElement.clientWidth;
+        const theme = document.createElement("section");
+        theme.style.cssText = "--drawer-inset: 20px; --drawer-radius: 12px";
+        document.body.append(theme);
+        const read = (side, dir, inset) => {
           const drawer = document.createElement("dialog");
-          drawer.className = "drawer";
-          if (side) drawer.dataset.side = side;
-          document.body.append(drawer);
-          // A closed dialog is display: none, so its transform reads "none";
-          // the resolved closed position is the variable.
-          return getComputedStyle(drawer).getPropertyValue("--drawer-closed-transform").trim();
+          drawer.className = inset ? "drawer inset" : "drawer";
+          drawer.dataset.side = side;
+          drawer.dir = dir;
+          drawer.style.transition = "none";
+          drawer.innerHTML = '<header>Filters</header><div>' + '<p>Option</p>'.repeat(40) +
+            '</div><footer><button class="btn">Apply</button></footer>';
+          theme.append(drawer);
+          drawer.showModal();
+          const box = drawer.getBoundingClientRect();
+          const style = getComputedStyle(drawer);
+          const result = {
+            anchored: side === "bottom" ? innerHeight - box.bottom
+              : (side === "start") === (dir === "ltr") ? box.left : viewportWidth - box.right,
+            top: box.top,
+            inside: box.left >= 20 && box.right <= viewportWidth - 20 && box.bottom <= innerHeight - 20,
+            footerFits: drawer.querySelector("footer").getBoundingClientRect().bottom <= box.bottom,
+            radius: style.borderEndEndRadius,
+            framed: ["Top", "Right", "Bottom", "Left"].every((edge) =>
+              parseFloat(style["border" + edge + "Width"]) > 0),
+          };
+          drawer.style.transform = "var(--drawer-closed-transform)";
+          const closed = drawer.getBoundingClientRect();
+          result.offscreen = side === "bottom" ? closed.top >= innerHeight - 1
+            : (side === "start") === (dir === "ltr") ? closed.right <= 1 : closed.left >= viewportWidth - 1;
+          drawer.close();
+          drawer.remove();
+          return result;
         };
-        return { start: read(""), end: read("end") };
+        return ["start", "end", "bottom"].flatMap((side) =>
+          ["ltr", "rtl"].map((dir) => ({ side, ...read(side, dir, dir === "ltr") })));
       })()`);
-      expect(closed.start).toBe("translateX(-100%)");
-      expect(closed.end).toBe("translateX(100%)");
+      for (const drawer of drawers) {
+        expect(drawer.anchored).toBeCloseTo(20, 0);
+        if (drawer.side !== "bottom") expect(drawer.top).toBeCloseTo(20, 0);
+        expect(drawer.inside).toBe(true);
+        expect(drawer.footerFits).toBe(true);
+        expect(drawer.radius).toBe("12px");
+        expect(drawer.framed).toBe(true);
+        expect(drawer.offscreen).toBe(true);
+      }
     },
-    { width: 400, height: 800, artifactName: "drawer-side-motion" },
+    { width: 320, height: 440, artifactName: "drawer-inset" },
   );
 });

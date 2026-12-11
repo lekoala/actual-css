@@ -57,6 +57,7 @@
      edge reaches it instead of stopping at the field. */
   border-block-end-color: var(--control-border-block-end-color, var(--control-border));
   border-block-end-width: var(--control-border-block-end-width, var(--border-width));
+  border-block-end-style: var(--control-border-block-end-style, solid);
   border-radius: var(--radius);
   background: var(--control-bg);
   color: var(--control-fg);

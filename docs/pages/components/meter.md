@@ -68,6 +68,34 @@ marker to that background rather than to the neutral intent.
 </div>
 ```
 
+## Labels and visual hierarchy
+
+Place the label and value above the rail in a `.cluster`. Use a thinner
+rail for secondary readings and a thicker rail for the primary reading.
+Keep the label associated with the meter and print the value with its unit.
+
+```html demo
+<div class="stack">
+  <div class="stack" style="--bar-height: 0.25rem">
+    <div class="cluster justify-content-space-between">
+      <label for="cpu-reading">CPU</label>
+      <span aria-hidden="true">68%</span>
+    </div>
+    <meter class="meter" id="cpu-reading" value="68" max="100"></meter>
+  </div>
+  <div class="stack" style="--bar-height: 1rem">
+    <div class="cluster justify-content-space-between">
+      <label for="storage-reading">Storage</label>
+      <span id="storage-value">86 GB / 100 GB</span>
+    </div>
+    <meter class="meter" id="storage-reading" value="86" max="100"
+           aria-describedby="storage-value"></meter>
+  </div>
+</div>
+```
+
+Use the same layout with [Progress](progress.md) for task completion.
+
 ## Hooks
 
 - `--meter-track` — track color; raise it when the meter sits on a

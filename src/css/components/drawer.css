@@ -18,11 +18,17 @@
  * Public hooks:
  * --drawer-size (width on start/end, maximum height on bottom)
  * --drawer-pad
+ * --drawer-inset (gap from the viewport edges)
+ * --drawer-radius (all four corners)
  *
  * The corner close control is .close (components/close.css).
  *
  * Internal:
- * --drawer-closed-translate (side/RTL positioning state)
+ * --drawer-inset-default (preset gap)
+ * --drawer-radius-default (preset radius)
+ * --drawer-gap (resolved viewport gap)
+ * --drawer-available-block (viewport height between the gaps)
+ * --drawer-closed-direction (side/RTL positioning state)
  * --drawer-closed-transform (closed position; bottom changes its axis)
  * --drawer-focus-bleed
  * --drawer-close-reserve (header room for a corner close; zero without a close)
@@ -33,12 +39,18 @@
 :where(dialog).drawer {
   --drawer-size: 20rem;
   --drawer-pad: var(--space-40);
+  --drawer-inset-default: 0px;
+  --drawer-radius-default: 0px;
+  --drawer-gap: max(0px, var(--drawer-inset, var(--drawer-inset-default)));
+  --drawer-available-block: calc(var(--viewport-block) - 2 * var(--drawer-gap));
   /* The inset a direct .bleed child cancels (components/bleed.css). */
   --surface-pad: var(--drawer-pad);
-  --drawer-closed-translate: -100%;
+  --drawer-closed-direction: -1;
   /* The closed position as one transform, so a side can change axis without
      a rule that would tie with [open] on specificity. */
-  --drawer-closed-transform: translateX(var(--drawer-closed-translate));
+  --drawer-closed-transform: translateX(
+    calc((100% + var(--drawer-gap)) * var(--drawer-closed-direction))
+  );
   /* Header room for a corner close. Unconditional baseline: without :has()
      (Degraded tier) a header keeps too much room rather than a title running
      under the close. Zeroed when the drawer has no close. */
@@ -51,7 +63,7 @@
   /* Keep the surface anchored to the viewport in the top layer. This also
      provides the containing block for the absolutely positioned close button.
 
-     The panel reaches both viewport edges, so it has to follow the space that
+     The panel spans the available viewport, so it has to follow the space that
      is actually on screen: --viewport-block resolves to 100dvh and tracks a
      mobile browser's collapsing URL bar. A percentage resolves against the
      layout viewport instead, which those browsers size as if the bar were
@@ -62,17 +74,21 @@
      An embedded preview that fakes a viewport overrides --viewport-block on
      its own shell; the component does not degrade to a percentage for it. */
   position: fixed;
-  inset-block-start: 0;
+  inset-block-start: var(--drawer-gap);
+  inset-inline: var(--drawer-gap) auto;
 
   inline-size: min(calc(var(--viewport-inline) * 0.9), var(--drawer-size));
-  block-size: var(--viewport-block);
-  max-inline-size: none;
-  max-block-size: var(--viewport-block);
+  block-size: var(--drawer-available-block);
+  /* The fixed containing block excludes a classic viewport scrollbar. */
+  max-inline-size: calc(100% - 2 * var(--drawer-gap));
+  max-block-size: var(--drawer-available-block);
   margin: 0;
   padding: var(--drawer-pad);
-  border: 0;
-  border-inline-end: var(--border-width) solid var(--border);
-  border-radius: 0;
+  /* The exposed edge is always framed. The other edges gain a border as
+     soon as the drawer detaches, including when a theme sets the gap. */
+  border: min(var(--drawer-gap), var(--border-width)) solid var(--border);
+  border-inline-end-width: var(--border-width);
+  border-radius: var(--drawer-radius, var(--drawer-radius-default));
   background: var(--surface-raised);
   color: var(--text);
   box-shadow: var(--shadow);
@@ -83,6 +99,11 @@
   transition-duration: var(--drawer-motion-duration);
   transition-timing-function: var(--drawer-motion-ease);
   transition-behavior: allow-discrete;
+}
+
+:where(dialog).drawer:where(.inset) {
+  --drawer-inset-default: var(--space-30);
+  --drawer-radius-default: var(--radius-lg);
 }
 
 :where(dialog).drawer[open] {
@@ -119,12 +140,11 @@
 }
 
 :where(dialog).drawer[data-side="end"] {
-  --drawer-closed-translate: 100%;
+  --drawer-closed-direction: 1;
 
-  margin-inline-start: auto;
-  margin-inline-end: 0;
-  border-inline-end: 0;
-  border-inline-start: var(--border-width) solid var(--border);
+  inset-inline: auto var(--drawer-gap);
+  border-inline-end-width: min(var(--drawer-gap), var(--border-width));
+  border-inline-start-width: var(--border-width);
 }
 
 :where(dialog).drawer[open]::backdrop {
@@ -136,21 +156,28 @@
    at the base rule's weight, so an application class still overrides it. */
 :where(dialog).drawer:where([data-side="bottom"]) {
   --drawer-size: 32rem;
-  --drawer-closed-transform: translateY(100%);
+  --drawer-closed-transform: translateY(calc(100% + var(--drawer-gap)));
 }
 
 :where(dialog).drawer[data-side="bottom"] {
-  inset-block: auto 0;
-  inset-inline: 0;
-  inline-size: 100%;
+  inset-block: auto var(--drawer-gap);
+  inset-inline: var(--drawer-gap);
+  inline-size: auto;
   block-size: auto;
-  max-block-size: min(calc(var(--viewport-block) * 0.85), var(--drawer-size));
-  /* The home indicator sits over the panel's last line otherwise. */
-  padding-block-end: calc(var(--drawer-pad) + env(safe-area-inset-bottom, 0px));
-  border-inline-end: 0;
-  border-block-start: var(--border-width) solid var(--border);
-  border-start-start-radius: var(--radius-lg);
-  border-start-end-radius: var(--radius-lg);
+  max-block-size: min(
+    calc(var(--viewport-block) * 0.85),
+    var(--drawer-size),
+    var(--drawer-available-block)
+  );
+  /* The viewport gap counts toward the home indicator's clearance. */
+  padding-block-end: calc(
+    var(--drawer-pad) +
+    max(0px, env(safe-area-inset-bottom, 0px) - var(--drawer-gap))
+  );
+  border-inline-end-width: min(var(--drawer-gap), var(--border-width));
+  border-block-start-width: var(--border-width);
+  border-start-start-radius: var(--drawer-radius, var(--radius-lg));
+  border-start-end-radius: var(--drawer-radius, var(--radius-lg));
 }
 
 @starting-style {
@@ -201,27 +228,27 @@
    neutralize an outer RTL fallback selector. Each specificity group keeps the
    fallback before the :dir() rules. */
 [dir="rtl"] :where(dialog).drawer {
-  --drawer-closed-translate: 100%;
+  --drawer-closed-direction: 1;
 }
 
 :where(dialog).drawer:dir(ltr) {
-  --drawer-closed-translate: -100%;
+  --drawer-closed-direction: -1;
 }
 
 :where(dialog).drawer:dir(rtl) {
-  --drawer-closed-translate: 100%;
+  --drawer-closed-direction: 1;
 }
 
 [dir="rtl"] :where(dialog).drawer[data-side="end"] {
-  --drawer-closed-translate: -100%;
+  --drawer-closed-direction: -1;
 }
 
 :where(dialog).drawer[data-side="end"]:dir(ltr) {
-  --drawer-closed-translate: 100%;
+  --drawer-closed-direction: 1;
 }
 
 :where(dialog).drawer[data-side="end"]:dir(rtl) {
-  --drawer-closed-translate: -100%;
+  --drawer-closed-direction: -1;
 }
 
 @media (prefers-reduced-motion: no-preference) {

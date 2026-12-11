@@ -13,9 +13,9 @@
  * matching those selectors is a no-op. The .field wrapper uses --field-*
  * (form.css).
  *
- * --control-border-block-end-color/-width are unset extension points, mirroring
- * --btn-border-block-end-* (button.css), for themes that give text controls an
- * underline-style lower edge instead of a uniform border.
+ * The lower-edge color and width mirror the button hooks (button.css).
+ * Text controls also take a lower-edge style so inline editors can mark
+ * the editable area with a dashed underline.
  *
  * --control-default-border is the inherited resting edge, the twin of
  * --control-default-bg: theme.css sets both (the quiet --border, and
@@ -37,6 +37,7 @@
  * --control-shadow
  * --control-border-block-end-color
  * --control-border-block-end-width
+ * --control-border-block-end-style
  * --control-hover-border
  * --control-hover-bg
  */
@@ -59,6 +60,7 @@
     var(--control-border-block-end-color, var(--control-border))
   );
   border-block-end-width: var(--control-border-block-end-width, var(--border-width));
+  border-block-end-style: var(--control-border-block-end-style, solid);
   border-radius: var(--radius);
   background: var(--control-bg);
   color: var(--control-fg);
@@ -119,6 +121,7 @@
   --control-bg: var(--surface-subtle);
   --control-border: var(--border);
   --control-border-block-end-color: initial;
+  --control-border-block-end-style: initial;
 }
 
 .input:disabled,
@@ -128,6 +131,7 @@
   --control-fg: var(--state-disabled);
   --control-border: var(--border);
   --control-border-block-end-color: initial;
+  --control-border-block-end-style: initial;
   --control-cursor: not-allowed;
 }
 

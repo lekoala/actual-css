@@ -207,8 +207,8 @@ disabled and validation fills.
 Fields rest on the quiet `--border` edge, and on the 3:1 `--border-control`
 edge under increased contrast. Set `--control-default-border: var(--border-control)`
 for strong identification everywhere, and `--control-border-block-end-color` /
-`-width` for a different lower edge; readonly and disabled fields drop that
-lower edge. Recipes: Foundations · Theming (field borders).
+`-width` / `-style` for a different lower edge. Readonly and disabled fields
+restore the quiet, solid edge. See [field border recipes](../foundations/theming.md).
 
 `.input`, `.textarea` and `.select` share one hover: the border darkens and the
 fill stays. Set `--control-hover-border` to tune that border, and
@@ -222,6 +222,28 @@ and segmented rails ([Elevation](../foundations/tokens.md#elevation)).
 
 Set `--check-radius` to reshape every `.check` inside a theme or region; the
 radio keeps its circle.
+
+## Underlined fields
+
+Use an underlined field for inline editing on a settings page or in a property
+list. Set the lower-edge style, color and width on a field or a region.
+
+```css
+.inline-editor {
+  --control-default-bg: transparent;
+  --control-default-border: transparent;
+  --control-hover-bg: var(--surface-subtle);
+  --control-hover-border: transparent;
+  --control-border-block-end-color: var(--border-control);
+  --control-border-block-end-style: dashed;
+  --radius: 0;
+}
+```
+
+The recipe reaches `.input`, `.textarea`, `.select` and `.join-addon`.
+An attached button keeps its own edges. For a date picker, the recipe reaches
+the editable `.input`; a combobox with its own painted shell needs a
+[theme bridge](combobox.md). Readonly and disabled fields restore a solid edge.
 
 ## Notes
 

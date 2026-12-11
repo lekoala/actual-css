@@ -1,6 +1,10 @@
 # Actual CSS Changelog
 
 ## [Unreleased]
+### Added
+- Add `--control-border-block-end-style` for text controls and `.join-addon` edges.
+- Add `.drawer.inset`, `--drawer-inset` and `--drawer-radius` for floating side drawers and bottom sheets.
+
 ### Changed
 - The dialog corner `.close` has no resting fill; `--close-bg` sets one where a band needs it.
 - `.close` follows `--btn-radius`; the Plush and Material themes set it on `.close` too, so their close is round.

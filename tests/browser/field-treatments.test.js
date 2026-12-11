@@ -30,6 +30,7 @@ const read = (id) => `(() => {
     bg: s.backgroundColor,
     start: s.borderInlineStartColor,
     end: s.borderBlockEndColor,
+    endStyle: s.borderBlockEndStyle,
     endWidth: parseFloat(s.borderBlockEndWidth),
     shadow: s.boxShadow,
     outline: s.outlineStyle === "none" ? null : s.outlineColor,
@@ -40,6 +41,31 @@ const read = (id) => `(() => {
     focus: el.matches(":focus-visible"),
   };
 })()`;
+
+it("underlines editable fields through their compositions and keeps the focus and validation cues", async () => {
+  await withBrowserPage(FIXTURE, async (view) => {
+    const ref = await view.evaluate(REFS);
+    for (const id of ["input", "textarea", "select", "icon", "addon", "joined"]) {
+      const field = await view.evaluate(read(`line-${id}`));
+      expect(field.endStyle).toBe("dashed");
+      expect(field.end).toBe(ref.edge);
+    }
+    for (const id of ["button", "readonly", "disabled"]) {
+      expect((await view.evaluate(read(`line-${id}`))).endStyle).toBe("solid");
+    }
+    expect(await tabUntil(view, 'document.activeElement?.id === "line-joined"', { max: 40 })).toBe(
+      true,
+    );
+    expect((await view.evaluate(read("line-joined"))).outline).toBe(ref.focus);
+    expect(await tabUntil(view, 'document.activeElement?.id === "line-invalid"')).toBe(true);
+    const invalid = await view.evaluate(read("line-invalid"));
+    expect([invalid.start, invalid.end, invalid.outline]).toEqual([
+      ref.danger,
+      ref.danger,
+      ref.danger,
+    ]);
+  });
+});
 
 const REFS = `Object.fromEntries(
   [...document.querySelectorAll("[data-ref]")].map((el) => [el.dataset.ref, getComputedStyle(el).color]),

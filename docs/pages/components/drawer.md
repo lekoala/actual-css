@@ -2,7 +2,7 @@
 
 > Modal side or bottom sheet that overlays the page for navigation, filters or actions.
 
-**Related terms:** off-canvas, side panel, side sheet, navigation drawer, bottom sheet, action sheet.
+**Related terms:** off-canvas, side panel, side sheet, navigation drawer, bottom sheet, action sheet, floating drawer.
 
 ```html demo
 <button class="btn ghost"
@@ -55,7 +55,7 @@
   content gets.
 - Permanent desktop sidebars belong in layout, not here.
 
-The panel is `--viewport-block` tall, so it follows the space a mobile browser
+The side panel uses `--viewport-block`, so it follows the space a mobile browser
 actually leaves on screen as its URL bar collapses. A shell that fakes a
 viewport (an embedded preview) overrides that token rather than the drawer.
 
@@ -67,10 +67,11 @@ your intended target `autofocus`; otherwise the body claims initial focus.
 
 ## Class reference
 
-| Class     | Kind        | Description                                          |
-| --------- | ----------- | ---------------------------------------------------- |
-| `.drawer` | Component   | Modal side or bottom sheet on the native `<dialog>`. |
-| `.close`  | Composition | Icon-only close button, at the top end.              |
+| Class     | Kind        | Description                                           |
+| --------- | ----------- | ----------------------------------------------------- |
+| `.drawer` | Component   | Modal side or bottom sheet on the native `<dialog>`.  |
+| `.inset`  | Variant     | Detached panel with a full frame and rounded corners. |
+| `.close`  | Composition | Icon-only close button, at the top end.               |
 
 ## Non-dismissible drawer
 
@@ -163,10 +164,43 @@ No drag handle and no swipe to close: those are gestures, not layout. When the
 same task is a flyout on a desktop and a sheet on a phone, the page picks the
 surface; see [Adaptive filter surface](../../demo/templates/adaptive-surface.html).
 
+## Inset drawers
+
+Add `.inset` for a floating drawer with a viewport gap, a full border and
+rounded corners. It works with `start`, `end` and `bottom`.
+
+```html demo
+<button class="btn outline" type="button" command="show-modal" commandfor="inset-filters"
+        aria-haspopup="dialog" aria-controls="inset-filters">
+  Filters
+</button>
+<dialog class="drawer inset" data-side="end" id="inset-filters"
+        aria-labelledby="inset-filters-title" closedby="any" data-dialog-dismissible>
+  <form method="dialog">
+    <header>
+      <strong id="inset-filters-title">Filters</strong>
+      <button class="close" type="submit" aria-label="Close"></button>
+    </header>
+    <div class="stack">
+      <label class="field">
+        <span class="field-label">Service</span>
+        <select class="select"><option>All services</option><option>API</option></select>
+      </label>
+    </div>
+    <footer><button class="btn primary" type="submit">Apply</button></footer>
+  </form>
+</dialog>
+```
+
+Set `--drawer-inset` and `--drawer-radius` on a theme or region to apply
+the geometry to its drawers, including plain `.drawer` elements.
+
 ## CSS hooks
 
 - `--drawer-size` — panel width; the maximum height of a bottom sheet.
 - `--drawer-pad` — panel padding.
+- `--drawer-inset` — viewport gap as a length. A positive gap frames the panel on every side.
+- `--drawer-radius` — radius for all four corners, independent of the gap.
 - `--close-size` / `--close-icon-size` — size of the corner [`.close`](close.md)
   and of its X. The header reserves the close size plus `--space-30` on its
   inline end so the title never runs under it.

@@ -103,6 +103,7 @@
       "--control-shadow",
       "--control-border-block-end-color",
       "--control-border-block-end-width",
+      "--control-border-block-end-style",
       "--control-hover-border",
       "--control-hover-bg"
     ],

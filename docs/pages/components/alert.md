@@ -246,6 +246,24 @@ full-bleed notice.
 </div>
 ```
 
+### Wide and framed callouts
+
+Set `--alert-border-inline-start-width` to widen the leading edge. Use it with
+`.outline` and `--alert-border-inline-start-color` to keep the surrounding frame.
+The examples show soft, callout, outline and wide outline in that order.
+
+```html demo
+<div class="stack">
+  <div class="alert warning soft"><strong>Payment requires attention</strong></div>
+  <div class="alert warning callout"><strong>Payment requires attention</strong></div>
+  <div class="alert warning outline"><strong>Payment requires attention</strong></div>
+  <div class="alert warning outline"
+       style="--alert-border-inline-start-width: 0.75rem; --alert-border-inline-start-color: var(--intent)">
+    <strong>Payment requires attention</strong>
+  </div>
+</div>
+```
+
 ## Admonition
 
 An admonition is a structured box with a tinted title bar, an optional icon, and body content on the page surface — like the `!!! note` callouts in mkdocs. Use `.alert-title` for the header and `.alert-body` for the content. An icon in the title takes `.alert-icon`, so `--alert-icon-nudge` reaches it too. Intent classes tint the title bar background and the border; shared variants paint the title bar, so `.solid` fills it — and keeps the body's frame neutral — for a notification that needs to stand out.

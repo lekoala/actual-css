@@ -40,6 +40,16 @@
       --shadow-inset: inset 0 1px 2px rgb(0 0 0 / 0.2);
     }
 
+    .underlined {
+      --control-default-bg: transparent;
+      --control-default-border: transparent;
+      --control-hover-bg: var(--surface-subtle);
+      --control-hover-border: transparent;
+      --control-border-block-end-color: var(--border-control);
+      --control-border-block-end-style: dashed;
+      --radius: 0;
+    }
+
     @media (prefers-contrast: more) {
       .filled {
         --control-default-border: var(--border-control);
@@ -89,6 +99,24 @@
       <input class="input" id="recessed-disabled" aria-label="Disabled" disabled>
     </section>
   </div>
+
+  <section class="stack underlined">
+    <input class="input" id="line-input" aria-label="Name">
+    <textarea class="textarea" id="line-textarea" aria-label="Notes"></textarea>
+    <select class="select" id="line-select" aria-label="Service"><option>API</option></select>
+    <div class="input-icon">
+      <span aria-hidden="true">@</span>
+      <input class="input" id="line-icon" aria-label="Account">
+    </div>
+    <div class="join">
+      <span class="join-addon" id="line-addon">https://</span>
+      <input class="input" id="line-joined" aria-label="Host">
+      <button class="btn outline" id="line-button" type="button">Check</button>
+    </div>
+    <input class="input" id="line-invalid" aria-label="Invalid" aria-invalid="true">
+    <input class="input" id="line-readonly" aria-label="Readonly" readonly>
+    <input class="input" id="line-disabled" aria-label="Disabled" disabled>
+  </section>
 
   <!-- Expected colors, resolved by the same engine as the fields. -->
   <span data-ref="edge" style="color: var(--border-control)"></span>

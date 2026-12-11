@@ -940,16 +940,16 @@ test("dialog surfaces stay fixed to the viewport", () => {
 
   expect(modalCss).toMatch(/:where\(dialog\)\.modal\s*\{[^}]*position:\s*fixed;/);
   expect(drawerCss).toMatch(/:where\(dialog\)\.drawer\s*\{[^}]*position:\s*fixed;/);
-  expect(drawerCss).toMatch(/:where\(dialog\)\.drawer\s*\{[^}]*inset-block-start:\s*0;/);
-  // The drawer reaches both viewport edges, so it follows the dynamic token
+  expect(drawerCss).toMatch(/inset-block-start:\s*var\(--drawer-gap\);/);
+  // The drawer spans the available viewport, so it follows the dynamic token
   // rather than a percentage of the layout viewport, which mobile browsers
   // size as if the URL bar were hidden. The modal pins the small viewport
   // instead: it floats, and a stable height beats one that breathes.
   expect(drawerCss).toMatch(
-    /:where\(dialog\)\.drawer\s*\{[^}]*block-size:\s*var\(--viewport-block\);/,
+    /--drawer-available-block:\s*calc\(var\(--viewport-block\) - 2 \* var\(--drawer-gap\)\);/,
   );
   expect(drawerCss).toMatch(
-    /:where\(dialog\)\.drawer\s*\{[^}]*max-block-size:\s*var\(--viewport-block\);/,
+    /:where\(dialog\)\.drawer\s*\{[^}]*max-block-size:\s*var\(--drawer-available-block\);/,
   );
 });
 
