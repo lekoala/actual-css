@@ -536,6 +536,53 @@ it("a tall bottom sheet caps its height, keeps the footer on screen and scrolls 
   );
 });
 
+it("drawer presets and inherited hooks resolve independently on every side", async () => {
+  await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
+    const results = await view.evaluate(`(() => {
+      const region = document.createElement("section");
+      const probe = document.createElement("div");
+      probe.style.cssText = "position: absolute; inline-size: var(--space-30); block-size: var(--radius-lg)";
+      document.body.append(region, probe);
+      const tokens = probe.getBoundingClientRect();
+      const cases = [
+        { name: "edge", gap: 0 },
+        { name: "preset", inset: true, gap: tokens.width, radius: tokens.height },
+        { name: "inherited", hooks: "--drawer-inset: 20px; --drawer-radius: 12px", gap: 20, radius: 12 },
+        { name: "overridden preset", inset: true, hooks: "--drawer-inset: 20px; --drawer-radius: 12px", gap: 20, radius: 12 },
+        { name: "square preset", inset: true, hooks: "--drawer-radius: 0px", gap: tokens.width, radius: 0 },
+      ];
+      return cases.flatMap(({ name, inset, hooks, gap, radius }) => {
+        region.style.cssText = hooks ?? "";
+        return ["start", "end", "bottom"].map((side) => {
+          const drawer = document.createElement("dialog");
+          drawer.className = inset ? "drawer inset" : "drawer";
+          drawer.dataset.side = side;
+          drawer.style.transition = "none";
+          drawer.textContent = "Filters";
+          region.append(drawer);
+          drawer.showModal();
+          const box = drawer.getBoundingClientRect();
+          const style = getComputedStyle(drawer);
+          const viewportWidth = document.documentElement.clientWidth;
+          const gaps = side === "bottom" ? [box.left, viewportWidth - box.right, innerHeight - box.bottom]
+            : [box.top, innerHeight - box.bottom, side === "start" ? box.left : viewportWidth - box.right];
+          const corners = ["StartStart", "StartEnd", "EndStart", "EndEnd"].map((corner) =>
+            parseFloat(style["border" + corner + "Radius"]));
+          const expectedCorners = radius === undefined && side === "bottom"
+            ? [tokens.height, tokens.height, 0, 0] : Array(4).fill(radius ?? 0);
+          drawer.close();
+          drawer.remove();
+          return { name, side, gap, gaps, corners, expectedCorners };
+        });
+      });
+    })()`);
+    for (const { name, side, gap, gaps, corners, expectedCorners } of results) {
+      for (const actual of gaps) expect(actual, `${name} ${side} gap`).toBeCloseTo(gap, 0);
+      expect(corners, `${name} ${side} corners`).toEqual(expectedCorners);
+    }
+  });
+});
+
 it("inset drawers fit a small viewport and slide past the nearest edge", async () => {
   await withBrowserPage(
     fixtureUrl(FIXTURE),

@@ -7,6 +7,7 @@
 import { expect, test } from "bun:test";
 import {
   browserAvailable,
+  clickAt,
   clickSelector,
   fixtureUrl,
   waitForBrowser,
@@ -20,6 +21,40 @@ const TIMEOUT = 60_000;
 const bundle = await Bun.build({ entrypoints: ["src/js/dialog.js"], format: "iife", write: false });
 if (!bundle.success) throw new AggregateError(bundle.logs, "Dialog test bundle failed");
 const source = await bundle.outputs[0].text();
+
+it(
+  "clicking between an inset drawer and its viewport edge dismisses it through the runtime",
+  async () => {
+    await withBrowserPage(fixtureUrl("tests/browser/dialog-open.html"), async (view) => {
+      await view.evaluate(`(() => {
+        const dialog = document.getElementById("notice");
+        dialog.removeAttribute("open");
+        dialog.removeAttribute("data-dialog-open");
+        dialog.className = "drawer inset";
+        dialog.style.transition = "none";
+        dialog.setAttribute("closedby", "any");
+        dialog.setAttribute("data-dialog-dismissible", "");
+        ${source}
+      })()`);
+      await clickSelector(view, "#reopen");
+      await waitForBrowser(
+        view,
+        `document.getElementById("notice").matches(":modal") &&
+        document.getElementById("notice").getAttribute("closedby") === "closerequest"`,
+      );
+      const { left, top, width, height } = await view.evaluate(
+        'document.getElementById("notice").getBoundingClientRect().toJSON()',
+      );
+      expect(left).toBeGreaterThan(0);
+      await clickAt(view, left + width / 2, top + 4);
+      expect(await view.evaluate('document.getElementById("notice").open')).toBe(true);
+
+      await clickAt(view, left / 2, top + height / 2);
+      await waitForBrowser(view, '!document.getElementById("notice").open');
+    });
+  },
+  TIMEOUT,
+);
 
 const state = `(() => {
   const dialog = document.getElementById("notice");
