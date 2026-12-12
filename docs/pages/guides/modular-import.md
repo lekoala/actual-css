@@ -36,16 +36,17 @@ When an interactive state replaces the outline, it must preserve a visible focus
 
 ## Start from the full entry
 
-Deleting is easier than adding, and it keeps the cascade order right. Copy the
-package's full entry into your project, rewrite its relative imports to
-package paths, then delete what you do not need:
+To preserve the cascade, copy the imports you need from the package's full
+entry in their original order. Convert relative paths to package exports.
 
-- CSS: `src/css/actual.full.css`. Prefix each import with `actual-css/css/`
-  and drop `.css` and `/index`; `./actual.css` is `actual-css/css`. To go below
-  family level, replace a family line with the imports of its `index.css`,
-  rewritten the same way.
-- JS: `src/js/full.js`. Prefix each import with `actual-css/js/` and drop
-  `.js`; `./index.js` is `actual-css/js`.
+- In `src/css/actual.full.css`, use `actual-css/css` for `./actual.css` and
+  `actual-css/css/<family>` for each family’s `index.css`, with one exception.
+  **`./forms/index.css` maps to `actual-css/css/forms/all`**.
+  Use `actual-css/css/forms` for the native control baseline alone.
+- To select individual modules, expand a family’s `index.css` into imports
+  like `actual-css/css/components/button`.
+- In `src/js/full.js`, replace `./` with `actual-css/js/` and drop `.js`.
+  Keep `./index.js` as `actual-css/js` only if you use enhancement manifests.
 
 ```css
 /* app/index.css — actual.full.css, rewritten, components expanded and pruned */
@@ -66,7 +67,6 @@ import "actual-css/js/flyout";
 import "actual-css/js/dialog";
 import "actual-css/js/dismiss";
 import "actual-css/js/tooltip";
-import "actual-css/js";
 ```
 
 JS modules import what they depend on. CSS modules do not, and three are
@@ -200,20 +200,21 @@ application-specific component name.
 
 ## Family manifests
 
-Each family is one import. The contents are enumerations rather than table
-cells, so they read as a list:
+Import the core once, then add the families you need in this order.
+Choose one forms entry since `forms/all` already includes the baseline.
 
 - **Core** — `actual-css/css`
   reset, tokens, theme, base, intents, variants, focus, print
 - **Typography** — `actual-css/css/typography`
   prose, overline, fluid
 - **Layout** — `actual-css/css/layout`
-  stack, cluster, center, frame, media, switcher, sidebar-layout, grid,
-  scroller, scroll-snap, topbar, container-query, app-shell
+  container-query, stack, cluster, center, frame, app-shell, sidebar-shell,
+  app-layout, media, switcher, sidebar-layout, grid, column-layout, scroller,
+  scroll-snap, scroll-target, topbar, measure
 - **Forms** — `actual-css/css/forms`
   native control baseline
 - **Forms (complete)** — `actual-css/css/forms/all`
-  base plus input-icon, switch, range, choice-card, custom-select,
+  base plus input-icon, switch, range, choice-card, color-swatch, custom-select,
   floating-field, otp
 - **Components** — `actual-css/css/components`
   buttons, surfaces, overlays, feedback, navigation, data and composed controls

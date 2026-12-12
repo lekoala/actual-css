@@ -9,7 +9,7 @@ The `<form>` is the bounding parent. The sticky stays pinned to the viewport bot
 Scroll the page to see the actions stay reachable.
 
 ```html demo sticky
-<form class="stack" novalidate>
+<form class="stack">
   <div class="stack">
     <label class="field">
       <span class="field-label">Full name <span class="required-mark" aria-hidden="true">*</span></span>
@@ -94,7 +94,7 @@ Scroll the page to see the detached footer stay reachable.
 
 ```html demo sticky
 <div class="stack">
-  <form id="account-form" novalidate>
+  <form id="account-form">
     <div class="stack">
       <label class="field">
         <span class="field-label">Full name <span class="required-mark" aria-hidden="true">*</span></span>

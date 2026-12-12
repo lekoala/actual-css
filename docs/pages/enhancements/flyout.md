@@ -30,37 +30,31 @@
 
 ## Usage
 
-Flyout and context menu share one action-surface runtime:
+Load `actual-css/js/flyout` or the full runtime for the example above.
+Without JavaScript the panel stays hidden. To let the browser handle
+opening and dismissal, use the [native popover recipe](#native-popover-lifecycle);
+it still needs a positioner.
 
-- Flyout = a visible trigger opens a surface.
-- Context menu = right click or a keyboard context action opens that same surface.
-- Flyouts and context menus remain anchored, non-modal popovers at every viewport size.
+Use a flyout for a visible trigger and a [context menu](#context-menu) for
+right-click or a keyboard context action. Both stay non-modal on small
+screens. For a modal task, choose a [bottom sheet](../components/drawer.md#bottom-sheet)
+or a [centered dialog](../components/dialog.md).
 
-One surface is open at a time. Opening any of them closes the others, so a
-trigger placed inside an open panel replaces that panel instead of opening a
-second level. Submenus and other nested panels are outside the current
-contract.
+Only one flyout or context menu stays open at a time. A trigger inside an
+open panel replaces that panel, so it cannot open a nested submenu.
 
 ### Trigger wiring
 
-The runtime resolves the panel from the trigger, so the wiring is part of the
-contract:
-
-- Put `data-enhance="flyout"` on the **trigger** (the button, link, or other
-  clickable element), never on a wrapper around it.
-- The trigger references its panel with `aria-controls="…"` and the panel owns
-  the matching `id`. The runtime reads `aria-controls` to find the panel — a
-  trigger without the pairing never opens anything.
-- Wrap the trigger and panel in `.flyout-trigger`. It is the positioning
-  context for the no-JS fallback: without it the panel lays out against the
-  nearest positioned ancestor (or the page edge) instead of under the trigger.
-- Start the panel with `hidden` so it does not flash open before the runtime
-  takes it over. The runtime then removes the attribute: a closed panel is
-  hidden by the popover transport, and `[hidden]` would outrank it.
+- Put `data-enhance="flyout"` on the **trigger**. Set `aria-controls` to
+  the **panel’s** ID. The runtime looks up that exact ID in the document.
+- Start the panel with `hidden` to prevent a flash before setup. The runtime
+  removes it and uses the popover state to show and hide the panel.
+- Wrap the pair in `.flyout-trigger` for local CSS positioning. The wrapper
+  does not open the panel or connect it to the trigger.
 
 ```html
 <div class="flyout-trigger">
-  <button data-enhance="flyout"
+  <button type="button" data-enhance="flyout"
           aria-expanded="false"
           aria-controls="my-panel">
     Menu
@@ -69,16 +63,12 @@ contract:
 </div>
 ```
 
-For a modal bottom sheet or action sheet, use `dialog.drawer`; use
-`dialog.modal` for a centered modal. Those components own modal focus,
-dismissal, scroll locking, and backdrop behavior explicitly.
-
-Use `data-flyout-placement` for the preferred anchored placement: a side
+Set `data-flyout-placement` on the panel to choose a side
 (`top`, `bottom`, `left`, `right`), optionally followed by `-start` or `-end`,
 such as `bottom-start` or `right`. An unknown value logs a console warning and
 falls back to `bottom-start`.
 
-Use `data-flyout-distance` for the trigger gap in pixels. The default is `4`.
+Set `data-flyout-distance` on the panel for the trigger gap in pixels.
 
 ### Native popover lifecycle
 
@@ -95,15 +85,10 @@ with document coordinates (and may write `--available-height` and
 fallback when Actual owns the lifecycle too. A bare `[popover]` without
 `.flyout` or `.tooltip` keeps its platform appearance.
 
-The Popover lifecycle is guaranteed across Minimal, so choosing it is a
-behavior decision rather than a support one: native light dismiss closes on
-outside clicks only, which cannot express `data-flyout-auto-close`. The two
-lifecycles are alternatives, not layers.
-
-`surface.js` itself uses `popover="manual"` as its transport — the panel is
-promoted to the top layer where it stands, so a scoped theme, density, or
-custom property still reaches it. That transport supplies no behavior, so the
-runtime keeps owning dismissal, Escape ordering, focus and placement.
+Native `popover="auto"` supports Escape and outside clicks. For control over
+inside clicks or focus leaving the panel, use [Actual’s dismissal options](#automatic-closing).
+Both paths keep the panel in its original DOM location, so it inherits the
+surrounding theme, density, and custom properties.
 
 #### Choose one lifecycle owner
 
@@ -112,7 +97,7 @@ placement:
 
 ```html
 <div class="flyout-trigger">
-  <button data-enhance="flyout" aria-controls="actions" aria-expanded="false">
+  <button type="button" data-enhance="flyout" aria-controls="actions" aria-expanded="false">
     Actions
   </button>
 
@@ -125,7 +110,7 @@ placement:
 The native path, where the browser owns the lifecycle and the top layer:
 
 ```html
-<button popovertarget="actions">Actions</button>
+<button type="button" popovertarget="actions">Actions</button>
 
 <ul id="actions" class="flyout menu" popover>
   <li><button class="menu-item" type="button">Rename</button></li>
@@ -171,10 +156,10 @@ CSS Anchor Positioning will eventually cover the simple anchored case from the
 stylesheet alone, using that implicit anchor reference. It is still only
 partially supported and is not the documented recipe yet.
 
-**When `surface.js` owns the lifecycle**, use `data-flyout-auto-close` if the
-default click dismissal behavior is not right. Escape still follows the shared
-surface lifecycle. These options do not reach a natively managed
-`popover="auto"`, whose dismissal belongs to the browser.
+### Automatic closing
+
+Set `data-flyout-auto-close` on a runtime-managed **panel** to control which
+clicks close it. Native popovers ignore this attribute.
 
 - `true` is the default. Clicks inside or outside close the flyout.
 - `inside` closes on inside clicks only.

@@ -1,14 +1,18 @@
 # Forms
 
-> Cohesive set of form elements that share focus styles, helpers, and validation patterns.
+> Combine native controls with labels, help text, and inline errors, then use a stack to space the fields.
 
-- Form controls are styled with explicit classes, not by parent scope.
-- Control classes: `.input`, `.textarea`, `.select`, `.check`, `.radio`, `.switch`, `.range`, `.file`, `.color`.
-- Reusable layout classes: `.field`, `.field-label`, `.field-help`, `.field-error`, `.field-group`, `.choice`, `.form-actions`, `.form-actions.sticky`.
-- Floating labels available as optional CSS via `.floating-field` — standard `.field` labels remain the recommended default.
-- Proper focus style that preserves keyboard navigation.
-- `.field-group` and `.choice` provide layout without depending on parent scope.
-- Customizable select is progressive enhancement only — the native select remains the baseline.
+Put the control class directly on each element, such as `.input` on a text
+input or `.select` on a native select. Wrap the control and its label in
+`.field` or use [floating labels](floating-field.md) when space is tight.
+
+For [modular imports](../guides/modular-import.md#family-manifests), use
+`actual-css/css/forms` for native controls, field layout, validation styles,
+and actions. Choose `actual-css/css/forms/all` for the complete example below,
+including switches and other specialized controls. Add
+`actual-css/css/layout` and `actual-css/css/components/button` for the
+example’s `.stack`, `.cluster` and `.btn`.
+
 - Searchable selects, tags and autocomplete are a JavaScript widget concern; theme an external combobox with Actual tokens — see the [combobox template](../../demo/templates/combobox.html).
 - A date is native `<input type="date">` first; use `data-mask` for a fixed text shape, or theme an external picker — see [date picker](date-picker.md) and the [date fields template](../../demo/templates/date-fields.html).
 - Formatted text (bold, lists, links) is a hosted-editor concern; the native textarea stays the baseline and an external engine is themed the same way — see the [rich-text template](../../demo/templates/rich-text.html) and the [composer template](../../demo/templates/composer.html) for the plain-text case.
@@ -20,7 +24,7 @@
 A full form using the control classes, field wrappers, and form actions:
 
 ```html demo
-<form class="stack" novalidate>
+<form class="stack">
   <div class="stack">
 
     <label class="field">
@@ -257,7 +261,7 @@ the editable `.input`; a combobox with its own painted shell needs a
 - `.choice` is the choice-label API. Use `.check` or `.radio` on the nested control. The control goes first, the label group second, so multi-line labels align the control with the first line.
 - For a switch, use `class="switch"` and `role="switch"`.
 - `.range` skins the native range control (`appearance: none` track, thumb, and focus ring). Add `data-enhance="range"` for the fill share, named `datalist` values, and output sync.
-- `.form-actions` is the role of a `.cluster` row (`class="cluster form-actions"`) and carries no outer margin: `.stack` on the form spaces it from the fields. It is class-only and may live inside or outside `<form>`. See Detached Actions below.
+- Group buttons in `class="cluster form-actions"`. A `.stack` on the form spaces the row from the fields. For buttons outside the form, see [Detached actions](detached-actions.md).
 - `.join` visually joins adjacent controls into a single unit. Use `.join-addon` for static prefix/suffix content. The container carries `role="group"` and a label only when it holds several controls acting as a set.
 
 ## Optional automatic required marks

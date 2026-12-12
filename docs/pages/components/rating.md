@@ -55,7 +55,7 @@ the `.field-error` appears once the reader leaves the stars empty or submits,
 never on page load, and picking a star clears it.
 
 ```html demo
-<form class="stack needs-validation" data-enhance="validation" novalidate>
+<form class="stack needs-validation" data-enhance="validation">
   <fieldset class="field field-group flush">
     <legend class="field-label">Rate your stay</legend>
     <div class="rating">

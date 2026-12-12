@@ -2,12 +2,9 @@
 
 > The optional JavaScript runtime that progressively enhances Actual's semantic markup — self-registering side-effect modules, the `enhance()` DOM lifecycle, stateless command routing, and the floating and surface contracts for custom widgets.
 
-Actual's JavaScript modules are optional. Importing `actual-css/js/full`
-registers the full runtime — every built-in enhancer, including
-validation and status. Importing `actual-css/js` registers only the enhancement
-manifest loader; importing a specific module registers only that behavior. The
-runtime does not require `DOMContentLoaded` or manual init calls, and it never
-touches `window`: there is no global object to call into.
+Import `actual-css/js/full` for every built-in behavior and the
+[enhancement manifest loader](#enhancement-manifests). The shorter
+`actual-css/js` entry starts only the loader.
 
 ## Browser support
 
@@ -30,12 +27,11 @@ in the browser-support design note.
 
 ## Overview
 
-All JS modules are side-effect modules: importing them registers behavior
-automatically. There is no init call, public global object, or configuration.
-This keeps imports declarative and tree-shakeable.
+For a smaller bundle, import just the behaviors your page uses. Each enhancer
+registers itself in the browser without an init call or a `DOMContentLoaded`
+listener in your code.
 
 ```js
-import "actual-css/js";
 import "actual-css/js/dialog";
 import "actual-css/js/filter";
 import "actual-css/js/mask";

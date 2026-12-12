@@ -97,6 +97,22 @@ asymmetric fractional tracks, or mixed intrinsic/flexible tracks. See
 `.status-bar` is transient feedback only; persistent metrics or application
 state belong in normal content such as cards, badges and alerts.
 
+## Choosing a component
+
+Pick by the outcome the interface needs, then read the page:
+
+- Contextual actions from a visible trigger → [flyout](docs/pages/enhancements/flyout.md);
+  from a right click or a long press on the item → `data-context-menu` on the same page.
+- A confirmation or a focused task that blocks the page →
+  [`<dialog>`](docs/pages/components/dialog.md).
+- A form, filters or navigation beside the page →
+  [drawer](docs/pages/components/drawer.md); the same panel from the bottom
+  edge is `data-side="bottom"`.
+- Navigation that stays beside the content on wide screens →
+  [`.sidebar-shell`](docs/pages/layout/sidebar-shell.md).
+- A measurement within a known range → [meter](docs/pages/components/meter.md);
+  task completion → [progress](docs/pages/components/progress.md).
+
 ## Before generating application CSS
 
 Read [Building with Actual CSS](docs/pages/guides/integrating-actual-css.md)

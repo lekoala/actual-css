@@ -46,26 +46,27 @@ primitives below.
 | Fixed media followed by flexible content                     | `.media`          |
 | Explicit region placement on a shared 12-column canvas       | `.column-layout`  |
 
-For cards, products, results, and galleries, start with `.grid`. Use a fixed
-`.grid-N` only when N columns remain part of the structure at every width. If
-all peers should move together rather than form a partial row, use `.switcher`.
+For cards, products, and galleries, use [`.grid`](grid.md) when the minimum
+card width determines how many fit. Use a preset such as `.grid-4` to cap
+the row at four columns. Both adapt to the available width.
 
-For a main region plus an aside, use `.sidebar-layout`.
+If all peers should switch from one row to a single column together, use
+[`.switcher`](switcher.md).
 
 Use `.column-layout` for deliberate placement on a shared 12-column canvas:
 an inset article, aligned sections, or an editorial composition. It keeps
 twelve columns at every width; add application CSS to rearrange it in narrow
 containers.
 
-Use `--grid-columns` for exact track templates that do not match a built-in
-layout contract: arbitrary structural counts such as seven calendar days,
-asymmetric fractional tracks, or mixed intrinsic/flexible tracks. Once set, the
-application owns narrow-container behavior.
+For an exact count such as seven calendar days, set
+[`--grid-columns` on `.grid`](grid.md#exact-templates). This replaces the
+automatic sizing, so define how the tracks should fit narrow containers.
 
 `.measure` caps a single block at a readable width without centering it, for
 content inside a wider region. When the reading column is the page column, use
 `.center` instead. See [Measure](../utilities/list.md#measure).
 
-`.container-query` is a low-level opt-in for a component that changes its own
-representation according to allocated space. It does not enable responsive
-behavior for layout primitives and never changes their meaning.
+For four cards that should wrap into two pairs, put `.container-query` on
+an ancestor of `.grid-4`. This enables [balanced subdivision](grid.md#balanced-subdivision)
+so the grid skips the three-column layout. The same named container can
+also control [step labels](../components/steps.md).

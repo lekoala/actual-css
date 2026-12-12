@@ -104,7 +104,7 @@ international number must match one of the allowed prefixes. It analyzes a copy
 of the value and never rewrites it.
 
 ```html demo
-<form class="needs-validation stack" data-enhance="validation" novalidate>
+<form class="needs-validation stack" data-enhance="validation">
   <label class="field">
     <span class="field-label">Phone</span>
     <input

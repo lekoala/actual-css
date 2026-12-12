@@ -4,13 +4,13 @@
 
 **Related terms:** inline validation, field error, telephone input.
 
-- `.field-error` is the canonical error message. It is wired to `aria-invalid="true"` via the input, so the visual border and the assistive-tech announcement move together.
-- `.field-help` is the canonical helper text. It carries supporting copy before and after validation.
-- Set `aria-invalid="true"` on the input. The `.field-error` element is linked via `aria-describedby`.
-- `role="alert"` on `.field-error` is only required when the message is inserted dynamically. Static messages do not need it.
+For a server-rendered error, set `aria-invalid="true"` on the control and
+put `.field-error` directly inside the same `.field`. Connect the control
+to the message by referencing its ID in `aria-describedby`. Use `.field-help`
+for guidance that should stay visible after correction.
 
 ```html demo
-<form novalidate>
+<form>
   <div class="stack">
     <label class="field">
       <span class="field-label">Email</span>
@@ -18,7 +18,7 @@
              value="jane@"
              aria-invalid="true"
              aria-describedby="email-error" />
-      <span class="field-error" id="email-error" role="alert">
+      <span class="field-error" id="email-error">
         Enter a valid email address
       </span>
     </label>
@@ -36,14 +36,14 @@
 
 ## Class reference
 
-| Class               | Kind        | Description                                  |
-| ------------------- | ----------- | -------------------------------------------- |
-| `.field-error`      | Composition | Canonical inline error message.              |
-| `.field-help`       | Composition | Canonical helper text.                       |
-| `.field.danger`     | Modifier    | Manual invalid marking on the wrapper.       |
-| `.needs-validation` | Modifier    | Opt-in for the enhancer and `:user-invalid`. |
-| `.was-validated`    | Modifier    | Set by the enhancer after a submit attempt.  |
-| `.status-bar`       | Component   | Optional form-level status element.          |
+| Class               | Kind        | Description                                 |
+| ------------------- | ----------- | ------------------------------------------- |
+| `.field-error`      | Composition | Canonical inline error message.             |
+| `.field-help`       | Composition | Canonical helper text.                      |
+| `.field.danger`     | Modifier    | Manual invalid marking on the wrapper.      |
+| `.needs-validation` | Modifier    | Enables native validation feedback styles.  |
+| `.was-validated`    | Modifier    | Set by the enhancer after a submit attempt. |
+| `.status-bar`       | Component   | Optional form-level status element.         |
 
 `.field-error` shows while the field is invalid; `.field-help` carries
 supporting copy before and after validation. `.status-bar` shows
@@ -51,13 +51,19 @@ supporting copy before and after validation. `.status-bar` shows
 
 ## Optional JavaScript enhancer
 
-Native validation first; the enhancer only adds state and focus behavior.
+For CSS feedback alone, add `.needs-validation` to the form. Both forms
+entrypoints include styles for controls that match `:user-invalid`.
 
-Actual CSS ships validation *styles*. Invalid fields are marked with `aria-invalid="true"` (or the manual `.field.danger` wrapper class). The default forms bundle imports `forms/validation.css`; custom builds may omit that file when validation styling is app-owned. A small enhancer (`actual-css/js/validation`), included in the full runtime (`actual-css/js/full`) and also importable on its own, prevents premature error display, marks invalid fields on blur and submit, focuses the first invalid field on submit, and supports a few custom rules. It is not a validation framework — server and AJAX validation stay in app code.
+For inline checks on blur and submit, add `data-enhance="validation"` and
+load `actual-css/js/validation` or the full runtime. On an invalid submit,
+the enhancer blocks submission and focuses the first invalid control.
 
-Opt in with `data-enhance="validation"` on the form; `.needs-validation` alone
-only enables the CSS feedback. Importing the module registers the behavior;
-there is no init call. To opt in forms you cannot mark up, call
+Leave `novalidate` out of the HTML. The enhancer adds it when it connects,
+so native validation still works if JavaScript fails to load. To let users
+[save an incomplete draft](detached-actions.md), put `formnovalidate` on
+that submit button.
+
+If you cannot edit the form markup, call
 `applyEnhancement("validation", "form.needs-validation")` from
 `actual-css/js/enhance`.
 
@@ -173,10 +179,12 @@ Custom rules live in `data-validation-rules` as a comma-separated list; each rul
 
 `starts-with` and `ends-with` options are literal tokens: no quoting, no escaping, and a token cannot contain whitespace. Without a token they fail rather than passing silently. `tel-prefix` without a prefix is instead a deliberate local-only policy.
 
-Add your own with `FormValidator.registerRule(name, (value, el, ...opts) => boolean)`. The built-in rules treat empty values as valid so optional fields stay optional; custom rules should do the same when that behavior is wanted.
+The enhancer skips every rule in `data-validation-rules` for empty or
+whitespace-only values. Use `required` for missing values. If spaces alone
+are invalid, check for them separately in application and server code.
 
 ```html demo
-<form class="needs-validation stack" data-enhance="validation" novalidate>
+<form class="needs-validation stack" data-enhance="validation">
   <label class="field">
     <span class="field-label">Invoice reference</span>
     <input class="input" name="reference"
@@ -209,7 +217,7 @@ More specific telephone policies — determining the actual region, validating n
 The `date` rule pairs naturally with `data-mask` — the mask structures input, the rule validates meaning. Same rule, different formats:
 
 ```html demo
-<form class="stack needs-validation" data-enhance="validation" novalidate>
+<form class="stack needs-validation" data-enhance="validation">
   <label class="field">
     <span class="field-label">Date (ISO)</span>
     <input class="input" name="date-iso"
@@ -253,11 +261,15 @@ The `date` rule pairs naturally with `data-mask` — the mask structures input, 
 </form>
 ```
 
-Custom rules only run when the field has a value. Empty fields skip all custom rules — `required` is the sole gatekeeper for empty values. A custom date rule for a stricter app-specific format could look like:
+Register a rule with `FormValidator.registerRule(name, (value, el, ...opts) => boolean)`.
+For example, `data-validation-rules="date yyyy-mm-dd, min-year 2000"` lets
+the built-in rule check the calendar date and adds a minimum year.
 
 ```js
-FormValidator.registerRule("iso-date", (value) => {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+import { FormValidator } from "actual-css/js/validation";
+
+FormValidator.registerRule("min-year", (value, el, year) => {
+  return Number(value.trim().slice(0, 4)) >= Number(year);
 });
 ```
 
