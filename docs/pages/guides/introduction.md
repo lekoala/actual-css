@@ -7,6 +7,47 @@ components define structure, variants change the style, and intents set the
 color. It is designed for new projects and can coexist in existing ones through
 cascade layers, import order, or a project-owned build-time prefix transform.
 
+## First page
+
+One stylesheet link, semantic markup, no JavaScript.
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My first Actual CSS page</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/actual-css@0.22/dist/actual.full.min.css">
+  </head>
+  <body>
+    <main class="center">
+      <article class="card stack">
+        <h2>Account settings</h2>
+
+        <form class="stack">
+          <label class="field">
+            <span class="field-label">Email</span>
+            <input class="input" type="email" name="email" required>
+          </label>
+
+          <div class="cluster form-actions">
+            <button class="btn primary">Save changes</button>
+          </div>
+        </form>
+      </article>
+    </main>
+  </body>
+</html>
+```
+
+`.center` gives the column its measure, `.card` is the surface, and `.stack`
+sets the rhythm inside it. The form is ordinary HTML: `required` and
+`type="email"` validate before any script runs, and the classes only describe
+layout and appearance. Load the
+[JavaScript runtime](#the-javascript-runtime) and add a `data-enhance` token
+when a component needs behavior.
+
 ## CSS-first philosophy
 
 - CSS owns layout, surfaces, state styling, and transitions.
