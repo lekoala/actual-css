@@ -58,7 +58,7 @@ async function main() {
   // One flatten, two artifacts: minifying the same string cannot drift from
   // the source bundle. A distribution artifact is closed, so an external
   // import is an error rather than a preserved statement.
-  const css = await bundleCss(FULL_ENTRY, { allowExternalImports: false });
+  const css = await bundleCss(FULL_ENTRY, { outDir: DIST, allowExternalImports: false });
   const minified = minifyCss(css);
   const fullDevPath = join(DIST, "actual.full.css");
   const fullMinPath = join(DIST, "actual.full.min.css");

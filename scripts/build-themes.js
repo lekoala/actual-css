@@ -25,6 +25,7 @@ function formatBytes(bytes) {
 // The demo palette bundle is a closed artifact too: refuse a surviving
 // external import instead of shipping one nothing resolves.
 const code = await bundleCss(THEMES_ENTRY, {
+  outDir: OUT_DIR,
   minify: true,
   allowExternalImports: false,
 });
