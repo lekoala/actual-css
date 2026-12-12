@@ -147,6 +147,38 @@ test("remote imports keep layer order after a layer statement", async () => {
   expect(bundled).toContain('@import "/theme.css" layer(theme);');
 });
 
+test("a remote import may follow a local import that emits no rule", async () => {
+  const root = await fixture({
+    "entry.css": [
+      '@import "./order.css";',
+      '@import "https://example.com/fonts.css";',
+      ".app { color: red; }",
+    ].join("\n"),
+    "order.css": "@layer base, theme;\n",
+  });
+
+  const bundled = await bundleCss(join(root, "entry.css"));
+
+  // Only emitted rules close the window: a layer order statement does not.
+  expect(bundled.indexOf("@layer base, theme;")).toBeLessThan(
+    bundled.indexOf('@import "https://example.com/fonts.css";'),
+  );
+});
+
+test("a layered local import cannot precede a remote import", async () => {
+  const root = await fixture({
+    "entry.css": [
+      '@import "./local.css" layer(base);',
+      '@import "https://example.com/fonts.css";',
+    ].join("\n"),
+    "local.css": ".app { color: red; }\n",
+  });
+
+  await expect(bundleCss(join(root, "entry.css"))).rejects.toThrow(
+    /External CSS @import cannot stay in cascade order/,
+  );
+});
+
 test("bundleCss keeps @charset ahead of remote imports", async () => {
   const root = await fixture({
     "entry.css": [

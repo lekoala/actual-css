@@ -305,7 +305,7 @@ A layered import is flattened into the block it stands for, so `@import "actual-
 
 The same file imported twice is inlined twice, in order: the bundler does not deduplicate, because that would change the cascade.
 
-Remote and absolute imports are preserved rather than fetched. They must precede every local import, layered ones included, and stay outside layers, because inlining the local rules first would leave the import after ordinary rules, where browsers drop it. Their modifiers and repeats are kept in source order. A layer order statement before them keeps its place:
+Remote and absolute imports are preserved rather than fetched and stay where they are. That position must precede every rule the bundle produces and stay outside layers: a local import flattened above them would leave the import after ordinary rules, where browsers drop it. Only a local import that produces no rule, such as a bare `@layer` order statement, can precede them; a layered import cannot. Their modifiers and repeats are kept in source order. A layer order statement before them keeps its place:
 
 ```css
 @layer base, theme;
