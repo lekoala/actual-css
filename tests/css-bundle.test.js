@@ -1,4 +1,5 @@
 import { afterAll, expect, test } from "bun:test";
+import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -411,6 +412,67 @@ test("bundling keeps authored fallback declarations and repeated values", async 
   expect(await bundleSnippet(snippet)).toContain(snippet);
 });
 
+test("a modular consumer keeps layers, package subpaths and local fonts", async () => {
+  const root = await fixture({
+    "entry.css": [
+      "@layer reset, actual, app;",
+      '@import "https://example.com/fonts.css";',
+      '@import "actual-css/css" layer(actual);',
+      '@import "sample-kit/theme" layer(app);',
+      '@import "./fonts.css";',
+      '@import "./app.css";',
+    ].join("\n"),
+    "node_modules/sample-kit/package.json": JSON.stringify({
+      exports: { "./theme": "./theme.css" },
+    }),
+    "node_modules/sample-kit/theme.css": ".kit { color: green; }\n",
+    "fonts.css": '@font-face { src: url("./fonts/sans.woff2"); }\n',
+    "app.css": '.app { background: url("./img/hero.webp"); }\n',
+    "fonts/sans.woff2": "",
+    "img/hero.webp": "",
+  });
+  const output = join(root, "public/build/app.css");
+
+  const bundled = await bundleCss(join(root, "entry.css"), { outDir: dirname(output) });
+
+  expect(bundled.startsWith("@layer reset, actual, app;")).toBe(true);
+  expect(bundled).toContain('@import "https://example.com/fonts.css";');
+  expect(bundled).toContain(".kit { color: green; }");
+  expect(bundled).toMatch(/@layer actual \{[\s\S]*@layer app \{/);
+  expect(resolveUrls(bundled, output)).toEqual(
+    expect.arrayContaining([
+      fileUrl(join(root, "fonts/sans.woff2")),
+      fileUrl(join(root, "img/hero.webp")),
+    ]),
+  );
+});
+
+test("a full-framework recipe composes with local block CSS", async () => {
+  const root = await fixture({
+    // The source equivalent of the compiled `actual-css/full` a consumer
+    // imports; the tarball's compiled artifact is exercised by the packaging
+    // suite.
+    "entry.css": '@import "actual-css/css/full";\n@import "./block.css";\n',
+    "block.css": ".studio-hero { padding: 2rem; }\n",
+  });
+
+  const bundled = await bundleCss(join(root, "entry.css"));
+
+  expect(bundled).toContain(".studio-hero { padding: 2rem; }");
+  expect(bundled).toContain(".btn {");
+  expect(bundled).not.toContain("@import");
+});
+
+test("the CLI help documents the bundle command", async () => {
+  const run = await spawn("node", [join(ROOT, "src", "cli", "actual-css.js"), "bundle", "--help"], {
+    cwd: ROOT,
+  });
+
+  expect(run.code, run.stderr).toBe(0);
+  expect(run.stdout).toContain("actual-css bundle INPUT --out FILE");
+  expect(run.stdout).toContain("conditional modifiers are rejected");
+});
+
 test("the public CLI bundles custom stylesheets", async () => {
   const root = await fixture({
     "entry.css": '@import "actual-css/css/components/button";\n@import "./local.css";\n',
@@ -554,21 +616,18 @@ test("the CLI rejects package stylesheet assets even when the URL is escaped", a
     "node_modules/pkg/icon svg.svg": "",
   });
 
+  const out = join(root, "public", "app.css");
   const run = await spawn(
     "node",
-    [
-      join(ROOT, "src", "cli", "actual-css.js"),
-      "bundle",
-      join(root, "entry.css"),
-      "--out",
-      join(root, "public", "app.css"),
-    ],
+    [join(ROOT, "src", "cli", "actual-css.js"), "bundle", join(root, "entry.css"), "--out", out],
     { cwd: ROOT },
   );
 
   expect(run.code).not.toBe(0);
   expect(run.stderr).toContain("node_modules");
   expect(run.stderr).toContain("cannot serve");
+  // The policy runs before the write, so a rejected input leaves no artifact.
+  expect(existsSync(out)).toBe(false);
 });
 
 test("the CLI rejects a local stylesheet referencing an asset inside node_modules", async () => {
@@ -577,20 +636,16 @@ test("the CLI rejects a local stylesheet referencing an asset inside node_module
     "node_modules/pkg/icon.svg": "",
   });
 
+  const out = join(root, "public", "app.css");
   const run = await spawn(
     "node",
-    [
-      join(ROOT, "src", "cli", "actual-css.js"),
-      "bundle",
-      join(root, "entry.css"),
-      "--out",
-      join(root, "public", "app.css"),
-    ],
+    [join(ROOT, "src", "cli", "actual-css.js"), "bundle", join(root, "entry.css"), "--out", out],
     { cwd: ROOT },
   );
 
   expect(run.code).not.toBe(0);
   expect(run.stderr).toContain("node_modules");
+  expect(existsSync(out)).toBe(false);
 });
 
 test("the CLI rebases url() from the --out directory", async () => {
