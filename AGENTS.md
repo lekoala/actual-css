@@ -192,6 +192,20 @@ Add relevant guards for future-us when needed based on traps and discoveries.
   `Usage` heading after that first example, where a reader who has already seen
   the thing can read them.
 
+### Documentation responsibilities
+
+Each surface answers one question; put content where a reader would look for it.
+
+- Getting started — how do I start?
+- Guides — how do I solve this problem?
+- Component pages — how do I use this component?
+- API and catalogues — what is available?
+- Design notes — why is it built this way?
+- Skills and `llms.txt` — how do I produce correct Actual CSS code?
+
+Document the intended outcome before the underlying mechanism, and show the
+common case before customization and edge cases.
+
 ## Documentation and implementation
 
 - The CSS source is canonical for exact values and fallback chains. Do not
