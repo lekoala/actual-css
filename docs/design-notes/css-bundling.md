@@ -14,8 +14,10 @@ color functions and custom property values survive verbatim.
 `tests/css-bundle.test.js` holds that contract.
 
 The CLI adds Actual's deployment policy through the bundler's public
-`validateUrl` option: a relative reference authored in, or resolving into,
-`node_modules` is refused before any output is written. `build-dist.js`
+`validateUrl` option: a relative `url()` asset reference authored in, or
+resolving into, `node_modules` is refused before any output is written. CSS
+`@import` targets are resolved and inlined by the bundler and never reach that
+callback. `build-dist.js`
 flattens Full once and minifies that same string, so the two artifacts cannot
 drift. `build-themes.js` reuses the engine for the demo palette bundle. Both
 builds pass `allowExternalImports: false`: a distribution artifact has no
