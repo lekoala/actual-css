@@ -28,8 +28,8 @@
  * Pairs are close in purpose, not identical in behavior: read ratios as a
  * signal, absolute bytes as the cost.
  *
- * Both sides go through the same minifier (src/tooling minifyCss for CSS,
- * Bun's for JS) and the same compressors (gzip 9, brotli default); the
+ * Both sides go through the same minifier (minifyCss from @lekoala/web-utils for
+ * CSS, Bun's for JS) and the same compressors (gzip 9, brotli default); the
  * reference's shipped files, when named, are a check on that parity. Actual is
  * measured from src/, so the working tree is what is reported.
  *
