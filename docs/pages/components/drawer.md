@@ -41,19 +41,23 @@
 
 ## Usage
 
-- Use `dialog.drawer` for modal side-sheets that overlay the page.
-- Use `command="show-modal"` and `commandfor="<id>"` to open the drawer without JavaScript.
-- Use `form method="dialog"` for close buttons inside the drawer.
-- Use `data-dialog-dismissible` when backdrop click should close the drawer. It
-  only gates backdrop click: Escape and the close button always close.
-- Use `closedby="none"` when the drawer must not be dismissed by the user at all
-  (e.g. a form with unsaved changes): no backdrop close and no Escape close.
-- Use `[data-side="end"]` for a right-side drawer, `[data-side="bottom"]` for
+A drawer is a native `<dialog class="drawer">`. It shares the
+[opening and closing controls](dialog.md#usage) of a centered modal.
+
+- Set `command="show-modal"` and `commandfor="<id>"` on the opener.
+  Load `actual-css/js/dialog` or the full runtime for browsers without
+  native invoker commands.
+- For a navigation drawer, pair `closedby="any"` with `data-dialog-dismissible`
+  so a backdrop click can close it with the runtime or native `closedby` support.
+- For a close button inside the drawer, use a small `<form method="dialog">`.
+  Inside an existing form, use a `type="button"` with `command="request-close"`
+  and `commandfor` pointing to the drawer.
+- Use `data-side="end"` for the inline end (right in LTR), `data-side="bottom"` for
   a [bottom sheet](#bottom-sheet).
 - Put the body between a `header` and a `footer`: the panel is a three-row grid
   whose middle region scrolls, so the footer stays reachable however long the
   content gets.
-- Permanent desktop sidebars belong in layout, not here.
+- For a permanent desktop sidebar, see [Sidebar shell](../layout/sidebar-shell.md).
 
 The side panel uses `--viewport-block`, so it follows the space a mobile browser
 actually leaves on screen as its URL bar collapses. A shell that fakes a
@@ -75,10 +79,9 @@ your intended target `autofocus`; otherwise the body claims initial focus.
 
 ## Non-dismissible drawer
 
-For drawers with unsaved settings or critical actions, use `closedby="none"` so
-the user cannot dismiss the drawer by accident: backdrop click shows a static
-indicator instead of closing, and Escape does nothing. Only the explicit footer
-actions and the close button can close the drawer.
+To require a button press, set `closedby="none"` and leave off
+`data-dialog-dismissible`. This blocks Escape and backdrop dismissal
+with the runtime or native `closedby` support. Keep a visible way to exit.
 
 ```html demo
 <button class="btn"
@@ -112,14 +115,9 @@ actions and the close button can close the drawer.
 </dialog>
 ```
 
-Backdrop click dismissal and Escape come from the native dialog element and
-follow its `closedby` value. Add `data-dialog-dismissible` when you want the
-optional runtime to take over backdrop click and close with the drawer's
-transition; the runtime rewrites `closedby="any"` to `closedby="closerequest"`
-so the two never double-handle. Without `data-dialog-dismissible`, a native
-`closedby="any"` dialog keeps its own light dismiss, and dialogs without
-light dismiss briefly flash instead of closing when the backdrop is clicked —
-useful for drawers that should not be dismissed accidentally.
+Here, Save closes the drawer and sets `returnValue` to `"save"`. Your
+application still needs to persist the settings. See [Closing a dialog](dialog.md#closing-a-dialog)
+for the other dismissal options.
 
 ## Bottom sheet
 

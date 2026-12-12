@@ -1,11 +1,11 @@
 # Detached actions
 
-> `.form-actions` is class-only. It may live inside or outside the `<form>`. Use the native `form` attribute to connect a detached submit button to its form.
+> Submit a form from a separate footer by setting the button’s `form` attribute to the form’s ID.
 
 The simplest case stays inside the form.
 
 ```html
-<form class="stack" novalidate>
+<form class="stack">
   <div class="stack">
     <!-- fields -->
   </div>
@@ -17,11 +17,12 @@ The simplest case stays inside the form.
 </form>
 ```
 
-For sticky page footers, dialog footers, card footers, and split layouts, detach the actions and connect the submit button with `form="<id>"`.
+In a sticky footer, dialog, or card, put `form` on each detached submit or
+reset button. Buttons do not inherit the association from the footer.
 
 ```html
 <div class="stack">
-  <form id="profile-form" novalidate>
+  <form id="profile-form">
     <div class="stack">
       <!-- long form fields -->
     </div>
@@ -39,7 +40,9 @@ For sticky page footers, dialog footers, card footers, and split layouts, detach
 The wrapper that holds the form and its detached actions owns the distance
 between them: give it `.stack`.
 
-For multiple submit intents, pair the `form` attribute with `formaction`. The form has one action; each submit button can override it.
+Use `formaction` to send a draft to a different endpoint. Add `formnovalidate`
+to the draft button if users can save incomplete work. Publish still uses the
+form’s action and [validation](validation.md).
 
 ```html
 <div class="stack">
@@ -53,7 +56,7 @@ For multiple submit intents, pair the `form` attribute with `formaction`. The fo
     <button type="submit"
             class="btn outline"
             form="article-form"
-            formaction="/articles/draft">
+            formaction="/articles/draft" formnovalidate>
       Save draft
     </button>
     <button type="submit"

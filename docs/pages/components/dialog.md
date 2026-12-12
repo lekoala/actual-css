@@ -21,6 +21,7 @@ has no action button; the header close button dismisses the dialog.
 
 <dialog class="modal"
         id="details-dialog"
+        aria-labelledby="details-title"
         closedby="any"
         data-dialog-dismissible>
   <button class="close"
@@ -33,7 +34,7 @@ has no action button; the header close button dismisses the dialog.
   <div class="stack">
     <header>
       <hgroup>
-        <h3>Release details</h3>
+        <h3 id="details-title">Release details</h3>
         <p>Changes included in this version.</p>
       </hgroup>
     </header>
@@ -48,28 +49,42 @@ has no action button; the header close button dismisses the dialog.
 
 ## Usage
 
-Modals use the platform-native `<dialog class="modal">` element with `commandfor` and `command` buttons.
+Set `command="show-modal"` on the opening button. Point both `commandfor`
+and `aria-controls` at the dialog’s ID and add `aria-haspopup="dialog"`.
+On the dialog, point `aria-labelledby` at its visible heading.
 
-Use `command="show-modal"` to open a modal dialog, or `command="--show"` to open
-it non-modally.
+Browsers with [native invoker commands](#without-javascript) can open the
+modal directly. Load `actual-css/js/dialog` or the full runtime for command
+support across the supported range and for the non-modal `command="--show"`.
+Ordinary page dialogs are enhanced automatically.
 
-Add `aria-haspopup="dialog"` and `aria-controls="<id>"` to opening buttons so
-their semantics are present before either native or framework JavaScript runs.
-The command runtime is stateless and does not pre-scan triggers.
-
-Use `command="request-close"` for cancel-style buttons so close requests go
-through the dialog's cancel lifecycle.
-
-When a flyout command opens a dialog, closing the dialog returns focus to the
+When a flyout command opens a dialog, the runtime returns focus to that
 command if it can still receive focus, or to the button that opened the flyout.
 
-Use `closedby="any"` as the no-JavaScript light-dismiss path: the native dialog
-closes on backdrop click and Escape. Add `data-dialog-dismissible` so the
-optional runtime takes over backdrop click and closes with the dialog's
-transition; it rewrites `closedby="any"` to `closedby="closerequest"` so the
-native dialog and the runtime never double-handle. `data-dialog-dismissible`
-only gates backdrop click — Escape and explicit close requests always close,
-unless the application cancels the `actual:dialog-cancel` event.
+### Closing a dialog
+
+Choose how users can dismiss a modal or [drawer](drawer.md). These are the
+native options in browsers that support `closedby`.
+
+| On the dialog             | Escape | Backdrop click |
+| ------------------------- | ------ | -------------- |
+| `closedby="any"`          | Yes    | Yes            |
+| `closedby="closerequest"` | Yes    | No             |
+| `closedby="none"`         | No     | No             |
+
+For backdrop dismissal with or without the runtime, pair `closedby="any"`
+with `data-dialog-dismissible`. When the runtime connects, it changes
+`any` to `closerequest` and handles the backdrop click itself.
+
+**To require an explicit action**, use `closedby="none"` and omit
+`data-dialog-dismissible`. That flag lets the runtime request a close on
+backdrop click even when native dismissal is disabled.
+
+- Use `command="request-close"` for Cancel. With the runtime, call
+  `preventDefault()` on `actual:dialog-cancel` to keep the dialog open.
+- Use `command="close"` to close directly without a cancel request.
+- Use `<form method="dialog">` for a choice. On submission the dialog closes
+  and its `returnValue` holds the submit button’s value. No request is sent.
 
 ## Class reference
 
@@ -510,29 +525,16 @@ promoted above it and still unclickable.
 
 ## JavaScript options
 
-Add options directly on the dialog element. Without JavaScript, modern browsers
-still use the native dialog behavior; the runtime adds declarative command
-handling, focus restoration, controlled light dismiss, and optional view
-transitions.
+Set these options on the dialog element.
 
-Available options:
-
-* `data-dialog-dismissible` gates backdrop click only: the runtime takes over
-  light dismiss and closes the dialog (or rewrites `closedby="any"` to
-  `closedby="closerequest"` so the native dialog does not double-handle).
-  It never affects Escape or explicit close requests.
+* `data-dialog-dismissible` enables [backdrop dismissal](#closing-a-dialog)
+  through the runtime. It does not change how Escape works.
 * `data-dialog-modal="false"` makes direct `openDialog()` calls use `show()`
   instead of `showModal()`. The `show-modal` and `--show` commands override
   this default.
 * `data-dialog-open` opens the dialog once after parsing, using its
   `data-dialog-modal` mode. See [Open on load](#open-on-load).
 * `data-dialog-view-transition` enables a view transition that morphs the dialog to/from its trigger. Only active when the browser supports `document.startViewTransition` and the user allows motion.
-* `closedby` keeps its native meaning: `"any"` closes on backdrop click and
-  Escape, `"closerequest"` closes on Escape only, `"none"` disables both. The
-  runtime rewrites `closedby="any"` to `closedby="closerequest"` only when
-  `data-dialog-dismissible` opts it into light dismiss, and never overrides
-  `closedby="none"`. Use `closedby="none"` for critical dialogs that must be
-  closed by an explicit action.
 
 Set a `data-dialog-*` toggle to `false` to disable it, in any letter case.
 An empty attribute enables the option.
@@ -573,12 +575,10 @@ reach its Open settings button and reopen it with a command.
 
 ## Without JavaScript
 
-A page can show dialogs without loading the runtime. In a browser that
-implements invoker commands (`commandfor`) and `closedby`, the markup above
-already opens the modal, closes it on Escape, on a `request-close` button and,
-with `closedby="any"`, on a backdrop click, and returns focus to the element
-that had it before opening (Safari does not focus a clicked button, so a mouse
-opening may return focus to the page).
+Browsers with invoker commands handle `show-modal`, `request-close` and
+`close` directly. Where supported, `closedby` controls Escape and backdrop
+clicks [as shown above](#closing-a-dialog). Focus returns to the previously
+focused element. In Safari a mouse click may leave focus on the page.
 
 Without the runtime, the page gives up:
 

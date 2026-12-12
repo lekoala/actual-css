@@ -2,7 +2,9 @@
 
 > Read-only, disabled, and shared size modifiers for form controls.
 
-Use `readonly` for text-like values that can still be focused, selected, and submitted. Use `disabled` for unavailable controls that should not receive focus or submit a value.
+Use `readonly` to let users focus and copy text without editing it. Give the
+control a `name` to include its value in the form submission. A `disabled`
+control skips focus and submission even when it has a name.
 
 The `.sm` and `.lg` modifiers set the shared control tokens used by inputs,
 selects, textareas, buttons, and inline choices. Put the modifier on the control
@@ -14,7 +16,7 @@ Apply `.sm` or `.lg` to the `.choice` wrapper so its label and control scale
 together. Density contexts leave both unchanged.
 
 ```html demo
-<form class="stack" novalidate>
+<form class="stack">
   <fieldset class="field-group">
     <legend class="field-label">Text control states</legend>
     <div class="stack">
@@ -26,7 +28,7 @@ together. Density contexts leave both unchanged.
 
         <label class="field">
           <span class="field-label">Read-only</span>
-          <input class="input" type="text" value="INV-2048" readonly />
+          <input class="input" type="text" name="invoice" value="INV-2048" readonly />
           <span class="field-help">Focusable and submitted with the form.</span>
         </label>
 

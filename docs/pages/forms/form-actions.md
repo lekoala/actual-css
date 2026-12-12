@@ -1,15 +1,13 @@
 # Form actions
 
-> `.form-actions` is the role of the `.cluster` row that closes a form. It may
-> live inside or outside the `<form>` (see Detached Actions) and has an opt-in
-> sticky variant (see Sticky Actions).
+> Keep submit and cancel buttons together in a row that wraps when space runs out.
 
-`.cluster` owns the row: flex, wrap and gap. `.form-actions` adds the alignment
-policy for form actions and the sticky behaviour. The space before the row
-belongs to the parent layout: put `.stack` on the form.
+Use `.cluster` for wrapping and gaps, `.form-actions` for alignment, and
+`.stack` on the form for space above the row. The row can also sit
+[outside the form](detached-actions.md) or [stay visible while scrolling](sticky-actions.md).
 
 ```html demo
-<form class="stack" novalidate>
+<form class="stack">
   <label class="field">
     <span class="field-label">Project name</span>
     <input class="input" type="text" value="Atlas" />
@@ -39,7 +37,7 @@ keeps its start alignment.
     <span class="badge">Internal</span>
   </div>
 
-  <form class="stack" novalidate>
+  <form class="stack">
     <label class="field">
       <span class="field-label">Release title</span>
       <input class="input" type="text" value="Autumn update" />
@@ -68,7 +66,7 @@ A split pair keeps the dismissive action at the leading edge and the committing
 one at the trailing edge:
 
 ```html demo
-<form class="stack" novalidate>
+<form class="stack">
   <label class="field">
     <span class="field-label">Display name</span>
     <input class="input" type="text" value="Jane Doe" />
@@ -89,7 +87,7 @@ stretched to the column keeps that line only with its label at the start; an
 icon after it goes to the far end. Centered stays the default everywhere else.
 
 ```html demo
-<form class="stack" novalidate>
+<form class="stack">
   <label class="field">
     <span class="field-label">Hostname</span>
     <input class="input" type="text" value="baremetal.example.com" />

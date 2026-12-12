@@ -30,9 +30,16 @@ principles and how to compose components.
 npm install actual-css
 ```
 
-Import what you use. The simplest start is the package's full entry, copied
-into your project and pruned — see
-[Start from the full entry](modular-import.md#start-from-the-full-entry):
+If your build tool resolves npm packages in CSS, add this to your stylesheet
+for the complete framework (`actual-css/full` is an alias).
+
+```css
+@import "actual-css";
+```
+
+For a smaller stylesheet, replace that import with the core followed by the
+families and components you use. For example, a page with forms and cards
+could start with these imports.
 
 ```css
 @import "actual-css/css";                   /* core */
@@ -43,20 +50,14 @@ into your project and pruned — see
 @import "actual-css/css/utilities";
 ```
 
-`actual-css/css` is the core (reset, tokens, theme, base, intents, variants,
-focus, print). Each family and module is its own import; the
-[modular import guide](modular-import.md) has the full map.
+See [modular imports](modular-import.md) for the full list and the
+[CLI bundler](modular-import.md#optional-cli-bundler) for projects without a CSS pipeline.
 
-For zero-config use — prototypes, CDN, or when bundle size is not worth
-optimizing — the bare `actual-css` entrypoint and `actual-css/full` both resolve
-to the complete compiled framework:
+To skip npm and the build step, put this link in the document’s `<head>`.
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/actual-css@0.22/dist/actual.full.min.css">
 ```
-
-The package does not maintain separate partial bundles. Modular entrypoints map
-to source files, so each project composes the framework shape it needs.
 
 ## Class grammar
 
@@ -85,14 +86,15 @@ classes belong to the runtime.
 
 ## The JavaScript runtime
 
-Some components can be enhanced with JavaScript: dialog, drawer, flyout,
-tooltip, tabs, scrollspy, context menu, floating UI, opt-in `data-filter` input
-filtering, and input masks. Presentation and behavior are separate layers —
-import the full runtime or any primitive independently to build custom widgets.
+The stylesheet includes no JavaScript. For all built-in behaviors, import
+`actual-css/js/full` in your JavaScript entry file or load the CDN script once.
 
 ```html
-<script src="actual.full.js" type="module"></script>
+<script src="https://cdn.jsdelivr.net/npm/actual-css@0.22/dist/actual.full.js" type="module"></script>
 ```
+
+To load only selected behaviors, use individual imports in place of the full
+runtime. Each registers itself in the browser.
 
 ```js
 import "actual-css/js/dialog";
