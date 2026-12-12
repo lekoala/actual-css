@@ -10,7 +10,8 @@
 import { mkdir, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { bundledCssIssues, inlineImports, minifyCss } from "../src/tooling/css-bundle.js";
+import { bundleCss } from "@lekoala/web-utils/css/bundle";
+import { bundleIssues } from "./utils/bundle-check.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -22,9 +23,8 @@ function formatBytes(bytes) {
   return `${(bytes / 1024).toFixed(1)} KB`;
 }
 
-const css = await inlineImports(THEMES_ENTRY);
-const code = minifyCss(css);
-const issues = bundledCssIssues(code);
+const code = await bundleCss(THEMES_ENTRY, { minify: true });
+const issues = bundleIssues(code);
 if (issues.length > 0) {
   throw new Error(
     `Theme bundle verification failed:\n${issues.map((issue) => `- ${issue}`).join("\n")}`,

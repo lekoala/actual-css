@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
-import { inlineImports, minifyCss } from "../tooling/css-bundle.js";
+import { dirname, resolve, sep } from "node:path";
+import { bundleCss } from "@lekoala/web-utils/css/bundle";
 
 function usage() {
   return [
@@ -19,9 +19,10 @@ function usage() {
     "",
     "bundle: flatten plain CSS @import chains from relative files and actual-css/css/*",
     "subpaths. A layer or layer(name) import is flattened into the @layer block it",
-    "stands for. Remote imports are kept and hoisted to the top of the bundle.",
-    "Relative url() references are rewritten to resolve from the output file; the",
-    "assets are not copied, so keep them and the bundle in the served tree.",
+    "stands for; conditional modifiers are rejected. Remote imports must precede",
+    "every local rule and stay outside layers, and are kept in order. Relative url()",
+    "references are rewritten to resolve from the output file; an asset under",
+    "node_modules is rejected and no asset is copied.",
     "Leaves modern CSS syntax untouched; this is a bundler, not a transpiler.",
     "",
     "design: export a theme's tokens for Figma, Penpot and a portable DTCG profile,",
@@ -166,11 +167,29 @@ async function contrast({ themeFile, name }) {
   }
 }
 
+/* Actual's deployment policy for the public CLI: a bundle is served without its
+   source tree, so a relative reference that lands in node_modules can only
+   404. Check both ends: the stylesheet that authored the URL and the asset it
+   resolves to. Assets must be copied into the served tree and referenced
+   there. */
+const NODE_MODULES = `${sep}node_modules${sep}`;
+
+function rejectPackageAssets({ file, url, target }) {
+  if (!file.includes(NODE_MODULES) && !target.includes(NODE_MODULES)) return;
+
+  throw new Error(
+    `Relative url() must not reference node_modules, which the bundle cannot serve (${file}): ${url}`,
+  );
+}
+
 async function bundle({ input, out, minify }) {
   const inputPath = resolve(input);
   const outputPath = resolve(out);
-  const css = await inlineImports(inputPath, { outDir: dirname(outputPath) });
-  const code = minify ? minifyCss(css) : css;
+  const code = await bundleCss(inputPath, {
+    outDir: dirname(outputPath),
+    minify,
+    validateUrl: rejectPackageAssets,
+  });
 
   await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, code);

@@ -15,7 +15,8 @@ import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync } from "node:zlib";
-import { inlineImports, minifyCss } from "../src/tooling/css-bundle.js";
+import { minifyCss } from "@lekoala/web-utils/css";
+import { bundleCss } from "@lekoala/web-utils/css/bundle";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -94,7 +95,7 @@ async function main() {
 
   rows.sort((a, b) => b.raw - a.raw || a.file.localeCompare(b.file, "en"));
 
-  const coreCode = Buffer.from(minifyCss(await inlineImports(join(SRC, "actual.css"))));
+  const coreCode = Buffer.from(minifyCss(await bundleCss(join(SRC, "actual.css"))));
   const core = { bytes: coreCode.length, brotli: brotliCompressSync(coreCode).length };
 
   const dist = await distMetrics(["actual.full.css", "actual.full.min.css", "actual.full.js"]);

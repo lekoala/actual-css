@@ -3,8 +3,8 @@
  * root, not on the core's light/dark islands.
  */
 import { expect, test } from "bun:test";
+import { bundleCss } from "@lekoala/web-utils/css/bundle";
 import { browserAvailable } from "../../scripts/utils/browser.js";
-import { inlineImports } from "../../src/tooling/css-bundle.js";
 import {
   formatContrast,
   measureContrast,
@@ -15,7 +15,7 @@ const TIMEOUT = 60_000;
 const baseTest = (await browserAvailable()) ? test : test.skip;
 const it = (name, run) => baseTest(name, run, TIMEOUT);
 
-const framework = await inlineImports("src/css/actual.full.css");
+const framework = await bundleCss("src/css/actual.full.css");
 
 // Trap: a theme on :root measured through [data-theme="light"|"dark"]
 // islands, where the core redeclares its own palette, reported the default

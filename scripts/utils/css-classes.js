@@ -20,43 +20,7 @@
  * the shared size modifier — and none of the participant names.
  */
 
-export function stripComments(css) {
-  let out = "";
-  let quote = "";
-
-  for (let i = 0; i < css.length; i += 1) {
-    const char = css[i];
-    const next = css[i + 1];
-
-    if (quote) {
-      out += char;
-      if (char === "\\") {
-        out += next ?? "";
-        i += 1;
-      } else if (char === quote) {
-        quote = "";
-      }
-      continue;
-    }
-
-    if (char === '"' || char === "'") {
-      quote = char;
-      out += char;
-      continue;
-    }
-
-    if (char === "/" && next === "*") {
-      i += 2;
-      while (i < css.length && !(css[i] === "*" && css[i + 1] === "/")) i += 1;
-      i += 1;
-      continue;
-    }
-
-    out += char;
-  }
-
-  return out;
-}
+import { stripComments } from "../../src/tooling/css-source.js";
 
 export function selectorPreludes(css) {
   const preludes = [];

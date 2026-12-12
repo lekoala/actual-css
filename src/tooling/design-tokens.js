@@ -12,7 +12,7 @@
  * Bun only: Bun.WebView drives the browser.
  */
 import { readFile } from "node:fs/promises";
-import { stripComments } from "./css-bundle.js";
+import { stripComments } from "./css-source.js";
 
 const CORE_TOKEN_FILES = ["../css/core/tokens.css", "../css/core/theme.css"];
 

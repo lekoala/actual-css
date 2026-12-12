@@ -9,6 +9,13 @@
 - The dialog corner `.close` has no resting fill; `--close-bg` sets one where a band needs it.
 - `.close` follows `--btn-radius`; the Plush and Material themes set it on `.close` too, so their close is round.
 - `.close` hovers with the ghost-button wash tinted from its ink, the dialog corner included.
+- `actual-css bundle` flattens and minifies through `@lekoala/web-utils`; remote imports stay in place and must precede local imports.
+- The CLI accepts CSS escapes and quoted `image-set()` URLs, and resolves query-only `url()` values against their source stylesheet.
+- Without `--out`, relative `url()` values are rebased to the entry's directory instead of copied as written.
+- The CLI refuses a relative `url()` authored in or resolving into `node_modules`.
+
+### Removed
+- `src/tooling/css-bundle.js`; `stripComments()` ships from `src/tooling/css-source.js`.
 
 ### Fixed
 - A `.drawer` header drops its first and last child's margins, so a heading centers on the corner `.close`.

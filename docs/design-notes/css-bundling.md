@@ -1,44 +1,38 @@
 # CSS bundling
 
-When Actual can replace its own CSS flattener with Bun, and what Bun's CSS
-bundler does to a stylesheet — a reference for any project that compiles CSS
-with Bun.
+Why Actual's CSS artifacts come from `@lekoala/web-utils`, and how its
+pass-through guarantees meet Actual's deployment policy.
 
 ## Decision
 
-Keep `src/tooling/css-bundle.js`: `inlineImports()` resolves `@import` and
-rebases `url()`, `minifyCss()` strips comments and whitespace, and neither
-parses or reprints CSS. `tests/css-bundle.test.js` holds that pass-through
-contract. Bun's `target: "bun"` output is more compact — 11 % smaller raw,
-1.5 % after Brotli — from merged rules and shorter values; the switch would
-also drop custom code.
+Actual uses `bundleCss()` and `minifyCss()` from `@lekoala/web-utils`.
+Both are pass-through: a tokenizer finds top-level rules, the bundler inlines
+import graphs and rebases URLs, and the minifier collapses comments and
+whitespace. Neither parses declarations or reprints values, so authored
+selectors, media queries, fallback declaration order, native nesting, modern
+color functions and custom property values survive verbatim.
+`tests/css-bundle.test.js` holds that contract.
 
-| Full bundle, minified |   Current | Bun `target: "bun"` | Bun `target: "browser"` |
-| --------------------- | --------: | ------------------: | ----------------------: |
-| Raw                   | 169,512 B |           151,612 B |               229,511 B |
-| Brotli                |  23,523 B |            23,181 B |                25,215 B |
-| Rule blocks           |     1,256 |               1,241 |                   1,558 |
+The CLI adds Actual's deployment policy through the bundler's public
+`validateUrl` option: a relative reference authored in, or resolving into,
+`node_modules` is refused before any output is written. `build-dist.js`
+flattens Full once and minifies that same string, so the two artifacts cannot
+drift. `build-themes.js` reuses the engine for the demo palette bundle and runs
+the closed-bundle check there too. Size and composition reports use the same
+minifier as distribution, so both sides of a comparison are measured alike.
 
-Switch to `Bun.build({ target: "bun" })` when all of these hold:
+The alternative — a hand-written minifier per consumer of the report scripts —
+was rejected: a second engine means two answers to "what does the bundle
+weigh", and the tokens that tooling reads (`stripComments`) only need to be
+string-aware, not a parser.
 
-1. A stable release parses the full framework (1.4.5 fails, canary passes; see
-   the `selector()` trap below).
-2. Bun keeps `min-width`/`max-width` media features, or Actual authors those
-   queries as ranges on purpose.
-3. The build passes the browser suite and the visual checks.
-4. The CLI's layer imports and `url()` rebasing are covered by Bun or accepted
-   as a regression.
-5. The pass-through tests are rewritten deliberately, not deleted to make the
-   switch pass.
-
-To re-check, run `Bun.build({ entrypoints: ["src/css/actual.full.css"], target:
-"bun", write: false })` under `bunx bun@canary`; `write: false` keeps `dist/`
-untouched.
+Bun's CSS bundler stays out. Any target, even with `minify: false`, parses and
+reprints every declaration; that is a compatibility decision, not a size one.
+The traps below are why.
 
 ## Bun CSS traps
 
-Last checked on 1.4.5 (`a7733435c`) and 1.4.6 canary (`b4928cbc2`),
-2026-12-06.
+Last checked on 1.4.5 (`a7733435c`) and 1.4.6 canary (`b4928cbc2`).
 
 ### Any target, even with `minify: false`
 

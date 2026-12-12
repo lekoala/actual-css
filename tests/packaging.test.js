@@ -7,13 +7,25 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, posix } from "node:path";
+import { dirname, join, posix } from "node:path";
+import { fileURLToPath } from "node:url";
 import { publicJsExports, sourceModuleForJsExport } from "./helpers/package-exports.js";
 
 const ROOT = join(import.meta.dir, "..");
+
+// The packed CLI imports its CSS engine from the declared dependency. Link
+// whatever this checkout resolved (local file link or registry install) into
+// the consumer tree: the tarball proves the package layout, not npm's
+// resolution.
+function linkWebUtils(modules) {
+  mkdirSync(join(modules, "@lekoala"), { recursive: true });
+  const source = dirname(fileURLToPath(import.meta.resolve("@lekoala/web-utils/package.json")));
+  symlinkSync(source, join(modules, "@lekoala", "web-utils"), "junction");
+}
 
 function readJson(path) {
   return JSON.parse(readFileSync(join(ROOT, path), "utf8"));
@@ -247,7 +259,7 @@ packTest("packed tarball ships public exports with usable JS declarations", asyn
       "package/src/cli/actual-css.js", // actual-css bin
       "package/src/css/layout/index.css", // actual-css/css/layout
       "package/src/css/layout/column-layout.css", // actual-css/css/layout/column-layout
-      "package/src/tooling/css-bundle.js", // shared bundler for CLI and build scripts
+      "package/src/tooling/css-source.js", // shared comment stripping for the tooling
       "package/src/css/actual.full.css", // measured by `actual-css design`
       "package/src/tooling/design-export.js", // actual-css design
       "package/src/tooling/penpot-plugin/plugin.js", // copied next to the export
@@ -291,6 +303,7 @@ packTest("packed tarball ships public exports with usable JS declarations", asyn
     const extract = await spawn("tar", ["-xzf", tarball, "-C", "node_modules"], { cwd: dir });
     expect(extract.code, `tar failed:\n${extract.stderr}`).toBe(0);
     renameSync(join(modules, "package"), join(modules, "actual-css"));
+    linkWebUtils(modules);
     const imports = publicJsExports().map((path) => `import "actual-css${path.slice(1)}";`);
     const fixture = readFileSync(join(ROOT, "tests/fixtures/consumer-types.mjs"), "utf8");
     writeFileSync(join(dir, "consumer.mjs"), [...imports, fixture].join("\n"));
@@ -333,13 +346,14 @@ packTest("the packed CLI bundles a consumer stylesheet from node_modules", async
     const extract = await spawn("tar", ["-xzf", tarball, "-C", "node_modules"], { cwd: dir });
     expect(extract.code, `tar failed:\n${extract.stderr}`).toBe(0);
     renameSync(join(modules, "package"), join(modules, "actual-css"));
+    linkWebUtils(modules);
 
     writeFileSync(
       join(dir, "entry.css"),
       [
+        '@import "https://example.com/fonts.css";',
         '@import "actual-css/css" layer(actual);',
         '@import "actual-css/css/components/button" layer(actual);',
-        '@import "https://example.com/fonts.css";',
         '@import "app.css";',
         '@import "./theme.css";   /* project theme */',
       ].join("\n"),
