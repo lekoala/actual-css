@@ -175,6 +175,6 @@
   },
   "dependencies": {
     "@lekoala/floating": "^0.3.1",
-    "@lekoala/web-utils": "file:../web-utils"
+    "@lekoala/web-utils": "^0.5.0"
   }
 }

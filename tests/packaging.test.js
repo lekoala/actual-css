@@ -17,29 +17,20 @@ import { publicJsExports, sourceModuleForJsExport } from "./helpers/package-expo
 
 const ROOT = join(import.meta.dir, "..");
 
-// The packed CLI imports its CSS engine from the declared dependency. Link
-// whatever this checkout resolved (local file link or registry install) into
-// the consumer tree: the tarball proves the package layout, not npm's
-// resolution.
+// The packed CLI imports its CSS engine from the declared dependency. Link the
+// installed copy into the consumer tree: the tarball proves the package layout,
+// not npm's resolution.
 function linkWebUtils(modules) {
   mkdirSync(join(modules, "@lekoala"), { recursive: true });
   const source = dirname(fileURLToPath(import.meta.resolve("@lekoala/web-utils/package.json")));
   symlinkSync(source, join(modules, "@lekoala", "web-utils"), "junction");
 }
 
-// A published package must install from a registry version. Until web-utils
-// 0.5.0 is published, the migration branch pins the sibling checkout; that one
-// specifier is allowed, and nothing else may leak into a packed manifest.
+// A packed manifest must install from a registry version: a link or workspace
+// specifier would dangle for anyone who installs the tarball.
 function expectInstallableEngine(spec) {
   expect(spec, "@lekoala/web-utils must be a production dependency").toBeTruthy();
-  expect(spec, "link: and workspace: are never publishable").not.toMatch(/^(?:link:|workspace:)/);
-  if (spec.startsWith("file:")) {
-    expect(spec, "only the migration's sibling checkout may use a file link").toBe(
-      "file:../web-utils",
-    );
-    return;
-  }
-  expect(spec).toMatch(/^\^?\d+\.\d+\.\d+/);
+  expect(spec, "a packed manifest must install from the registry").toMatch(/^\^?\d+\.\d+\.\d+/);
 }
 
 function readJson(path) {
