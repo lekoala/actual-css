@@ -12,12 +12,11 @@
  *   bun run build:dist
  */
 import { existsSync } from "node:fs";
-import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { minifyCss } from "@lekoala/web-utils/css";
 import { bundleCss } from "@lekoala/web-utils/css/bundle";
-import { bundleIssues } from "./utils/bundle-check.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -29,16 +28,8 @@ async function verifyDist(distDir) {
   let ok = true;
 
   for (const file of distFiles) {
-    const path = join(distDir, file);
-    if (!existsSync(path)) {
+    if (!existsSync(join(distDir, file))) {
       console.error(`FAIL ${file}: missing`);
-      ok = false;
-      continue;
-    }
-    const content = await readFile(path, "utf8");
-
-    for (const issue of bundleIssues(content)) {
-      console.error(`FAIL ${file}: ${issue}`);
       ok = false;
     }
   }
@@ -65,8 +56,9 @@ async function main() {
   }
 
   // One flatten, two artifacts: minifying the same string cannot drift from
-  // the source bundle.
-  const css = await bundleCss(FULL_ENTRY);
+  // the source bundle. A distribution artifact is closed, so an external
+  // import is an error rather than a preserved statement.
+  const css = await bundleCss(FULL_ENTRY, { allowExternalImports: false });
   const minified = minifyCss(css);
   const fullDevPath = join(DIST, "actual.full.css");
   const fullMinPath = join(DIST, "actual.full.min.css");

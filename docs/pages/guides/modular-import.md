@@ -338,8 +338,6 @@ ends up in the bundle as:
 src: url("../../src/fonts/files/sans.woff2");
 ```
 
-Without `--out`, the bundle sits beside the entry and URLs are rewritten from the entry's directory.
-
 Only the reference changes: the assets are not copied, so the emitted URL still leads to the source location. The bundle and every referenced file must therefore sit in the tree your server publishes. In the example above, `src/` itself would have to be served; when only `public/` is published, keep the referenced files under `public/` too — fonts in `public/fonts/` referenced from a bundle in `public/build/` come out as `url("../fonts/…")`.
 
 Quoting and percent encoding may change; the resolved asset does not. Query strings and fragments stay on the emitted URL. A bare query such as `url(?v=1)` resolves against the stylesheet that declares it, so it is rebased with that file. Correctly escaped paths (`url(a\ b.png)`) are decoded and rewritten, and quoted `image-set()` sources are rebased like `url()`.
@@ -351,8 +349,6 @@ Refused rather than guessed:
 - a relative `url()` authored in a stylesheet under `node_modules`, or resolving into one: the output cannot serve that directory. Copy those assets into your published tree and reference them there;
 - a target on another Windows drive than the output, which no relative path can reach;
 - a relative `url()` in an untyped custom property when stylesheets merge or the output moves, because the value resolves where it is used, not where it is declared.
-
-A `url()` split over several lines is not rewritten.
 
 ## Cascade layers
 

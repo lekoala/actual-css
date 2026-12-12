@@ -17,9 +17,11 @@ The CLI adds Actual's deployment policy through the bundler's public
 `validateUrl` option: a relative reference authored in, or resolving into,
 `node_modules` is refused before any output is written. `build-dist.js`
 flattens Full once and minifies that same string, so the two artifacts cannot
-drift. `build-themes.js` reuses the engine for the demo palette bundle and runs
-the closed-bundle check there too. Size and composition reports use the same
-minifier as distribution, so both sides of a comparison are measured alike.
+drift. `build-themes.js` reuses the engine for the demo palette bundle. Both
+builds pass `allowExternalImports: false`: a distribution artifact has no
+upstream resolver, so a surviving external import is an error rather than a
+preserved statement. Size and composition reports use the same minifier as
+distribution, so both sides of a comparison are measured alike.
 
 The alternative — a hand-written minifier per consumer of the report scripts —
 was rejected: a second engine means two answers to "what does the bundle

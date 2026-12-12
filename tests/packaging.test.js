@@ -27,6 +27,21 @@ function linkWebUtils(modules) {
   symlinkSync(source, join(modules, "@lekoala", "web-utils"), "junction");
 }
 
+// A published package must install from a registry version. Until web-utils
+// 0.5.0 is published, the migration branch pins the sibling checkout; that one
+// specifier is allowed, and nothing else may leak into a packed manifest.
+function expectInstallableEngine(spec) {
+  expect(spec, "@lekoala/web-utils must be a production dependency").toBeTruthy();
+  expect(spec, "link: and workspace: are never publishable").not.toMatch(/^(?:link:|workspace:)/);
+  if (spec.startsWith("file:")) {
+    expect(spec, "only the migration's sibling checkout may use a file link").toBe(
+      "file:../web-utils",
+    );
+    return;
+  }
+  expect(spec).toMatch(/^\^?\d+\.\d+\.\d+/);
+}
+
 function readJson(path) {
   return JSON.parse(readFileSync(join(ROOT, path), "utf8"));
 }
@@ -73,6 +88,7 @@ test("package ships built assets, not theme demo sources", () => {
   }
   expect(pkg.bin["actual-css"]).toBe("./src/cli/actual-css.js");
   expect(existsSync(join(ROOT, pkg.bin["actual-css"]))).toBe(true);
+  expectInstallableEngine(pkg.dependencies?.["@lekoala/web-utils"]);
 
   // The preset palettes are reference/demo material, not importable
   // entrypoints and not shipped sources: the theme contract is the
@@ -304,6 +320,10 @@ packTest("packed tarball ships public exports with usable JS declarations", asyn
     expect(extract.code, `tar failed:\n${extract.stderr}`).toBe(0);
     renameSync(join(modules, "package"), join(modules, "actual-css"));
     linkWebUtils(modules);
+    const shippedManifest = JSON.parse(
+      readFileSync(join(modules, "actual-css", "package.json"), "utf8"),
+    );
+    expectInstallableEngine(shippedManifest.dependencies?.["@lekoala/web-utils"]);
     const imports = publicJsExports().map((path) => `import "actual-css${path.slice(1)}";`);
     const fixture = readFileSync(join(ROOT, "tests/fixtures/consumer-types.mjs"), "utf8");
     writeFileSync(join(dir, "consumer.mjs"), [...imports, fixture].join("\n"));

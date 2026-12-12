@@ -170,8 +170,10 @@ async function contrast({ themeFile, name }) {
 /* Actual's deployment policy for the public CLI: a bundle is served without its
    source tree, so a relative reference that lands in node_modules can only
    404. Check both ends: the stylesheet that authored the URL and the asset it
-   resolves to. Assets must be copied into the served tree and referenced
-   there. */
+   resolves to. Paths are compared as resolved, never through realpath: a
+   linked package that resolves into a workspace, or a symlinked asset
+   directory kept inside the served tree, stays publishable. Assets must be
+   copied into the served tree and referenced there. */
 const NODE_MODULES = `${sep}node_modules${sep}`;
 
 function rejectPackageAssets({ file, url, target }) {

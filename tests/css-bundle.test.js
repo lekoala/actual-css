@@ -1,6 +1,6 @@
 import { afterAll, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { minifyCss } from "@lekoala/web-utils/css";
@@ -646,6 +646,55 @@ test("the CLI rejects a local stylesheet referencing an asset inside node_module
   expect(run.code).not.toBe(0);
   expect(run.stderr).toContain("node_modules");
   expect(existsSync(out)).toBe(false);
+});
+
+test("the CLI accepts a linked package that resolves into a workspace", async () => {
+  const root = await fixture({
+    "entry.css": '@import "linked/theme.css";\n',
+    "packages/linked/package.json": JSON.stringify({
+      name: "linked",
+      exports: { "./theme.css": "./theme.css" },
+    }),
+    "packages/linked/theme.css": ".linked { background: url(icon.svg); }\n",
+    "packages/linked/icon.svg": "",
+  });
+  await mkdir(join(root, "node_modules"), { recursive: true });
+  await symlink(join(root, "packages/linked"), join(root, "node_modules/linked"), "dir");
+  const out = join(root, "public", "app.css");
+
+  const run = await spawn(
+    "node",
+    [join(ROOT, "src", "cli", "actual-css.js"), "bundle", join(root, "entry.css"), "--out", out],
+    { cwd: ROOT },
+  );
+
+  expect(run.code, run.stderr).toBe(0);
+  // The package resolves to its physical workspace path, which is publishable.
+  expect(resolveUrls(await readFile(out, "utf8"), out)).toEqual([
+    fileUrl(join(root, "packages/linked/icon.svg")),
+  ]);
+});
+
+test("the CLI accepts a local asset directory that symlinks into node_modules", async () => {
+  const root = await fixture({
+    "entry.css": '.app { background: url("./assets/icon.svg"); }\n',
+    "node_modules/pkg/icon.svg": "",
+  });
+  await symlink(join(root, "node_modules/pkg"), join(root, "assets"), "dir");
+  const out = join(root, "public", "app.css");
+
+  const run = await spawn(
+    "node",
+    [join(ROOT, "src", "cli", "actual-css.js"), "bundle", join(root, "entry.css"), "--out", out],
+    { cwd: ROOT },
+  );
+
+  expect(run.code, run.stderr).toBe(0);
+  // The logical path is inside the served tree, so it passes even though the
+  // physical target lives in node_modules.
+  expect(resolveUrls(await readFile(out, "utf8"), out)).toEqual([
+    fileUrl(join(root, "assets/icon.svg")),
+  ]);
 });
 
 test("the CLI rebases url() from the --out directory", async () => {
