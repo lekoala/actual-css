@@ -32,7 +32,8 @@
 
 Load `actual-css/js/flyout` or the full runtime for the example above.
 Without JavaScript the panel stays hidden. To let the browser handle
-opening and dismissal, use the [native popover recipe](#native-popover-lifecycle).
+opening and dismissal, use the [native popover recipe](#native-popover-lifecycle);
+it still needs a positioner.
 
 Use a flyout for a visible trigger and a [context menu](#context-menu) for
 right-click or a keyboard context action. Both stay non-modal on small

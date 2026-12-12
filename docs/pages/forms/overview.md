@@ -9,7 +9,9 @@ input or `.select` on a native select. Wrap the control and its label in
 For [modular imports](../guides/modular-import.md#family-manifests), use
 `actual-css/css/forms` for native controls, field layout, validation styles,
 and actions. Choose `actual-css/css/forms/all` for the complete example below,
-including switches and other specialized controls.
+including switches and other specialized controls. Add
+`actual-css/css/layout` and `actual-css/css/components/button` for the
+example’s `.stack`, `.cluster` and `.btn`.
 
 - Searchable selects, tags and autocomplete are a JavaScript widget concern; theme an external combobox with Actual tokens — see the [combobox template](../../demo/templates/combobox.html).
 - A date is native `<input type="date">` first; use `data-mask` for a fixed text shape, or theme an external picker — see [date picker](date-picker.md) and the [date fields template](../../demo/templates/date-fields.html).

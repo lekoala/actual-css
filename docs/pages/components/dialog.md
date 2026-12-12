@@ -58,8 +58,9 @@ modal directly. Load `actual-css/js/dialog` or the full runtime for command
 support across the supported range and for the non-modal `command="--show"`.
 Ordinary page dialogs are enhanced automatically.
 
-When a flyout command opens a dialog, the runtime returns focus to that
-command if it can still receive focus, or to the button that opened the flyout.
+When a runtime-managed flyout command opens a dialog, the runtime returns focus
+to that command if it can still receive focus, or to the button that opened the
+flyout. A native `popover="auto"` flyout does not get that focus return.
 
 ### Closing a dialog
 

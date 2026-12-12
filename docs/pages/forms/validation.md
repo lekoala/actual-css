@@ -269,7 +269,7 @@ the built-in rule check the calendar date and adds a minimum year.
 import { FormValidator } from "actual-css/js/validation";
 
 FormValidator.registerRule("min-year", (value, el, year) => {
-  return Number(value.slice(0, 4)) >= Number(year);
+  return Number(value.trim().slice(0, 4)) >= Number(year);
 });
 ```
 
