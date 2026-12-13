@@ -242,12 +242,12 @@
    forgiving list: an engine without :has() or :target-current drops that
    branch, not the rule. The link stays the subject, so the band is its slot. */
 .nav-list.rail
-.nav-link:is(
-  [aria-current="page"],
-  [aria-current="location"],
-  [aria-current="true"],
-  .nav-list.rail:not(:has([aria-current="location"])) :target-current
-)::before {
+  .nav-link:is(
+    [aria-current="page"],
+    [aria-current="location"],
+    [aria-current="true"],
+    .nav-list.rail:not(:has([aria-current="location"])) :target-current
+  )::before {
   content: "";
   position: absolute;
   inset-block: 0;
@@ -296,12 +296,12 @@
      so the band differs by shape, not by a repainted color: it grows inward
      past the rail, into the link's inline padding. */
   .nav-list.rail
-  .nav-link:is(
-    [aria-current="page"],
-    [aria-current="location"],
-    [aria-current="true"],
-    .nav-list.rail:not(:has([aria-current="location"])) :target-current
-  )::before {
+    .nav-link:is(
+      [aria-current="page"],
+      [aria-current="location"],
+      [aria-current="true"],
+      .nav-list.rail:not(:has([aria-current="location"])) :target-current
+    )::before {
     border-inline-start-width: calc(var(--nav-list-rail-width) * 2.5);
     border-radius: 0;
   }

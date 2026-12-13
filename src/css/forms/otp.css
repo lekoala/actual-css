@@ -113,7 +113,9 @@
   --otp-cell-border: var(--danger);
 }
 
-/* biome-ignore lint/style/noDescendingSpecificity: all invalid routes write the same border, so their order cannot change the state. Keep :user-invalid separate so unsupported engines retain the other routes. */
+/* All invalid routes write the same border, so their order cannot change the
+   state. Keep :user-invalid separate so unsupported engines retain the other
+   routes. */
 .needs-validation .otp > input:user-invalid ~ span {
   --otp-cell-border: var(--danger);
 }
@@ -123,12 +125,11 @@
   cursor: not-allowed;
 }
 
-/* biome-ignore lint/style/noDescendingSpecificity: disabled must come last of
-   the cell states, and the reorder the rule asks for would invert that. A
-   disabled input is barred from constraint validation, so `:invalid` and
-   `:focus` cannot reach it at all; the only overlap left is an authored
-   aria-invalid, where equal specificity and source order are what make
-   disabled — not danger — the colour a dead field reads as. */
+/* Disabled must come last of the cell states: a disabled input is barred from
+   constraint validation, so `:invalid` and `:focus` cannot reach it at all; the
+   only overlap left is an authored aria-invalid, where equal specificity and
+   source order are what make disabled — not danger — the colour a dead field
+   reads as. */
 .otp > input:disabled ~ span {
   --otp-cell-bg: var(--surface-subtle);
   --otp-cell-border: var(--state-disabled);
@@ -145,10 +146,9 @@
     --otp-cell-border: Mark;
   }
 
-  /* biome-ignore lint/style/noDescendingSpecificity: the :user-invalid route
-     mirrors the non-forced-colors block above and must come last — the three
-     invalid markers write the same value, so source order is inert. An engine
-     without the pseudo drops this rule alone. */
+  /* The :user-invalid route mirrors the non-forced-colors block above and must
+     come last — the three invalid markers write the same value, so source order
+     is inert. An engine without the pseudo drops this rule alone. */
   .needs-validation .otp > input:user-invalid ~ span {
     --otp-cell-border: Mark;
   }

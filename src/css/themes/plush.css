@@ -143,7 +143,7 @@
      would bring back the edges the theme removes. An explicit intent keeps
      the core outline. */
   [data-theme="plush"]
-  .btn:is(.outline, .surface):not(:where(.primary, .secondary, .success, .warning, .danger)) {
+    .btn:is(.outline, .surface):not(:where(.primary, .secondary, .success, .warning, .danger)) {
     --ui-bg: var(--surface-subtle);
     --ui-hover-bg: color-mix(in oklab, var(--surface-subtle) 92%, var(--text));
     --ui-border: transparent;

@@ -131,24 +131,24 @@
    the cuts meet across the box, and a circle (the choice card's check badge)
    collapsed into a diagonal sliver. */
 [data-theme="cyberdeck"]
-:is(
-  .card,
-  .alert,
-  .segmented,
-  .segment,
-  .choice-card:not(.chip),
-  .field-group,
-  .table-wrap,
-  .tab-panel,
-  .modal,
-  .drawer,
-  .flyout,
-  .navbar,
-  .list.grouped,
-  .accordion,
-  .accordion.separated > details,
-  .switch
-),
+  :is(
+    .card,
+    .alert,
+    .segmented,
+    .segment,
+    .choice-card:not(.chip),
+    .field-group,
+    .table-wrap,
+    .tab-panel,
+    .modal,
+    .drawer,
+    .flyout,
+    .navbar,
+    .list.grouped,
+    .accordion,
+    .accordion.separated > details,
+    .switch
+  ),
 [data-theme="cyberdeck"] .switch::before {
   corner-shape: bevel square;
 }
@@ -157,7 +157,7 @@
    button carries its tab instead. A .btn.circle keeps the diamond above: the
    one cut on a full radius slices it into a triangle. */
 [data-theme="cyberdeck"]
-:is(.input, .textarea, .select, .otp > span, .btn:not(.circle), .choice-card.chip) {
+  :is(.input, .textarea, .select, .otp > span, .btn:not(.circle), .choice-card.chip) {
   corner-shape: square square bevel;
 }
 
@@ -182,18 +182,18 @@
 /* The deck's voice: names and actions are uppercase and tracked. Terms
    (dt) are names too: a data list reads as labelled readouts. */
 [data-theme="cyberdeck"]
-:is(
-  .field-label,
-  .field-group > legend,
-  .btn,
-  .choice-card.chip,
-  .badge:not(:empty),
-  .tab,
-  .segment,
-  .overline,
-  thead th,
-  dt
-) {
+  :is(
+    .field-label,
+    .field-group > legend,
+    .btn,
+    .choice-card.chip,
+    .badge:not(:empty),
+    .tab,
+    .segment,
+    .overline,
+    thead th,
+    dt
+  ) {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -296,15 +296,15 @@
    chevron is a background image. The :has() forms are a rule of their own,
    so an engine without :has() keeps this one. */
 [data-theme="cyberdeck"]
-:is(
-  .btn:is(:disabled, [aria-disabled="true"]),
-  .input:disabled,
-  .textarea:disabled,
-  .check:disabled,
-  .radio:disabled,
-  .switch:disabled,
-  .segment:is(:disabled, [aria-disabled="true"])
-) {
+  :is(
+    .btn:is(:disabled, [aria-disabled="true"]),
+    .input:disabled,
+    .textarea:disabled,
+    .check:disabled,
+    .radio:disabled,
+    .switch:disabled,
+    .segment:is(:disabled, [aria-disabled="true"])
+  ) {
   background-image: repeating-linear-gradient(
     -45deg,
     color-mix(in oklab, currentColor 30%, transparent) 0 1px,

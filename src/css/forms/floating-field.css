@@ -80,7 +80,7 @@
 /* :autofill covers prefilled values before interaction, when the browser may
    not have propagated the value to the placeholder state yet. */
 .floating-field:has(> :is(.input, .textarea):is(:focus, :autofill, :not(:placeholder-shown)))
-> .field-label {
+  > .field-label {
   inset-block-start: var(--floating-label-top);
   transform: none;
   font-size: var(--font-size-xs);
@@ -91,15 +91,16 @@
    select always, and date/time inputs whose placeholder rendering is
    inconsistent across engines (Firefox shows none). */
 .floating-field:has(
-  > :is(
-      .select,
-      .input[type="date"],
-      .input[type="time"],
-      .input[type="datetime-local"],
-      .input[type="month"],
-      .input[type="week"]
-    )
-) > .field-label {
+    > :is(
+        .select,
+        .input[type="date"],
+        .input[type="time"],
+        .input[type="datetime-local"],
+        .input[type="month"],
+        .input[type="week"]
+      )
+  )
+  > .field-label {
   inset-block-start: var(--floating-label-top);
   transform: none;
   font-size: var(--font-size-xs);
