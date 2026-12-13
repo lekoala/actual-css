@@ -3,15 +3,15 @@
  * scheme detection on a named theme, and alias confirmation by value.
  */
 import { expect, test } from "bun:test";
+import { bundleCss } from "@lekoala/web-utils/css/bundle";
 import { browserAvailable } from "../../scripts/utils/browser.js";
-import { inlineImports } from "../../src/tooling/css-bundle.js";
 import { coreTokenCss, linkTokens, resolveTokens } from "../../src/tooling/design-tokens.js";
 
 const TIMEOUT = 60_000;
 const baseTest = (await browserAvailable()) ? test : test.skip;
 const it = (name, run) => baseTest(name, run, TIMEOUT);
 
-const framework = await inlineImports("src/css/actual.css");
+const framework = await bundleCss("src/css/actual.css");
 const core = await coreTokenCss();
 
 it("the default theme exports both schemes with their own values", async () => {
@@ -74,7 +74,7 @@ it("a :root theme exports its own values in both schemes", async () => {
 });
 
 it("a light-dark theme exports two modes", async () => {
-  const theme = await inlineImports("src/css/themes/ocean.css");
+  const theme = await bundleCss("src/css/themes/ocean.css");
   const resolved = await resolveTokens({ css: `${framework}\n${theme}`, theme: "ocean" });
   expect(Object.keys(resolved.modes)).toEqual(["light", "dark"]);
   expect(resolved.modes.dark.primary).not.toEqual(resolved.modes.light.primary);

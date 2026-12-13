@@ -17,7 +17,7 @@
 
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { inlineImports } from "../src/tooling/css-bundle.js";
+import { bundleCss } from "@lekoala/web-utils/css/bundle";
 import { formatContrast, measureContrast } from "../src/tooling/theme-contrast.js";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -31,7 +31,7 @@ const sheets = [
   join(ROOT, "src", "css", "actual.full.css"),
   ...names.map((n) => join(THEMES_DIR, `${n}.css`)),
 ];
-const css = (await Promise.all(sheets.map((file) => inlineImports(file)))).join("\n");
+const css = (await Promise.all(sheets.map((file) => bundleCss(file)))).join("\n");
 
 const rows = await measureContrast({ css, themes: names });
 console.log("Report only — no gate.\n");

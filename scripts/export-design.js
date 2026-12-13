@@ -8,7 +8,7 @@
  * http://localhost:3000/tmp/design/<theme>/penpot/plugin/manifest.json.
  */
 import { join } from "node:path";
-import { inlineImports } from "../src/tooling/css-bundle.js";
+import { bundleCss } from "@lekoala/web-utils/css/bundle";
 import { exportDesign } from "../src/tooling/design-export.js";
 import { themeNameOf } from "../src/tooling/design-tokens.js";
 import { readFlags } from "./utils/browser.js";
@@ -23,8 +23,7 @@ if (args.length > 0) throw new Error(`Unknown arguments: ${args.join(" ")}`);
 
 const themeFile = flags["--theme"];
 const name =
-  flags["--name"] ??
-  (themeFile ? (themeNameOf(await inlineImports(themeFile)) ?? "root") : "default");
+  flags["--name"] ?? (themeFile ? (themeNameOf(await bundleCss(themeFile)) ?? "root") : "default");
 const out = flags["--out"] ?? join("tmp", "design", name);
 
 for (const file of await exportDesign({ themeFile, name: flags["--name"], out })) {

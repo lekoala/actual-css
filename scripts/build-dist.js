@@ -6,46 +6,30 @@
  * artifact would reopen the alias `./core` was removed to avoid. Its size
  * budget is measured in memory by build-size.js. Demo-only assets (the theme
  * palettes bundle) are built separately by build-themes.js into demo/assets/.
- * CSS stays on the pass-through flattener in src/tooling/css-bundle.js; the
- * evaluated Bun alternative and its open conditions are in
- * docs/design-notes/css-bundling.md.
+ * CSS flattening and minification come from @lekoala/web-utils; the open
+ * alternatives are in docs/design-notes/css-bundling.md.
  *
  *   bun run build:dist
  */
 import { existsSync } from "node:fs";
-import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { bundledCssIssues, inlineImports, minifyCss } from "../src/tooling/css-bundle.js";
+import { minifyCss } from "@lekoala/web-utils/css";
+import { bundleCss } from "@lekoala/web-utils/css/bundle";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 const FULL_ENTRY = join(ROOT, "src", "css", "actual.full.css");
 const DIST = join(ROOT, "dist");
 
-async function build({ entry = FULL_ENTRY, minify, naming }) {
-  const css = await inlineImports(entry);
-  const code = minify ? minifyCss(css) : css;
-  const outPath = join(DIST, naming);
-  await writeFile(outPath, code);
-  return outPath;
-}
-
 async function verifyDist(distDir) {
   const distFiles = ["actual.full.css", "actual.full.min.css"];
   let ok = true;
 
   for (const file of distFiles) {
-    const path = join(distDir, file);
-    if (!existsSync(path)) {
+    if (!existsSync(join(distDir, file))) {
       console.error(`FAIL ${file}: missing`);
-      ok = false;
-      continue;
-    }
-    const content = await readFile(path, "utf8");
-
-    for (const issue of bundledCssIssues(content)) {
-      console.error(`FAIL ${file}: ${issue}`);
       ok = false;
     }
   }
@@ -71,8 +55,14 @@ async function main() {
     }
   }
 
-  const fullDevPath = await build({ minify: false, naming: "actual.full.css" });
-  const fullMinPath = await build({ minify: true, naming: "actual.full.min.css" });
+  // One flatten, two artifacts: minifying the same string cannot drift from
+  // the source bundle. A distribution artifact is closed, so an external
+  // import is an error rather than a preserved statement.
+  const css = await bundleCss(FULL_ENTRY, { outDir: DIST, allowExternalImports: false });
+  const minified = minifyCss(css);
+  const fullDevPath = join(DIST, "actual.full.css");
+  const fullMinPath = join(DIST, "actual.full.min.css");
+  await Promise.all([writeFile(fullDevPath, css), writeFile(fullMinPath, minified)]);
 
   const [fullDevStat, fullMinStat] = await Promise.all([stat(fullDevPath), stat(fullMinPath)]);
   const fullRatio = ((1 - fullMinStat.size / fullDevStat.size) * 100).toFixed(1);

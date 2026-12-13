@@ -262,7 +262,7 @@ Actual CSS intentionally does not require a particular bundler or transpiler.
 
 ## Optional CLI bundler
 
-For projects without a CSS pipeline, Actual CSS includes a small zero-dependency import flattener:
+For projects without a CSS pipeline, Actual CSS includes a small import flattener built on [`@lekoala/web-utils`](https://github.com/lekoala/web-utils):
 
 ```sh
 npx actual-css bundle src/app.css --out public/app.css
@@ -292,7 +292,7 @@ It deliberately does **not** transpile CSS. Modern syntax such as nesting, `@con
 
 The CLI is a simple flattener, not a general-purpose CSS build pipeline.
 
-### Limitations
+### Imports
 
 Local and package imports may be plain imports, or carry a layer modifier:
 
@@ -302,7 +302,18 @@ Local and package imports may be plain imports, or carry a layer modifier:
 @import "./local.css" layer;
 ```
 
-A layered import is flattened into the block it stands for, so `@import "actual-css/css" layer(actual)` becomes `@layer actual { … }`. A layer declared inside the imported file becomes a sublayer of that wrapper, exactly as the import did.
+A layered import is flattened into the block it stands for, so `@import "actual-css/css" layer(actual)` becomes `@layer actual { … }`. A layer declared inside the imported file becomes a sublayer of that wrapper, exactly as the import did. `layer()` with empty parentheses is not the same declaration and is rejected.
+
+The same file imported twice is inlined twice, in order: the bundler does not deduplicate, because that would change the cascade.
+
+Remote and absolute imports are preserved rather than fetched and stay where they are. That position must precede every rule the bundle produces and stay outside layers: a local import flattened above them would leave the import after ordinary rules, where browsers drop it. Only a local import that produces no rule, such as a bare `@layer` order statement, can precede them; a layered import cannot. Their modifiers and repeats are kept in source order. A layer order statement before them keeps its place:
+
+```css
+@layer base, theme;
+@import "/theme.css" layer(theme);
+```
+
+An import that cannot keep its place is rejected with the offending file and reference.
 
 Conditional modifiers are not flattened:
 
@@ -312,9 +323,9 @@ Conditional modifiers are not flattened:
 @import "./local.css" layer(components) supports(display: grid);
 ```
 
-Use an existing CSS pipeline when these features are required.
+Use an existing CSS pipeline when these features are required. A remote import inside a layered subtree is refused for the same reason: it cannot be lifted out without changing its layer.
 
-One further case is refused rather than guessed: a remote import inside a layered subtree, because hoisting it before ordinary rules would move it out of its layer.
+### URLs
 
 The CLI rewrites relative `url()` references so they still point at the same file from the output's directory. With `--out public/build/app.css`, a stylesheet at `src/fonts/sans.css` that declares:
 
@@ -330,17 +341,15 @@ src: url("../../src/fonts/files/sans.woff2");
 
 Only the reference changes: the assets are not copied, so the emitted URL still leads to the source location. The bundle and every referenced file must therefore sit in the tree your server publishes. In the example above, `src/` itself would have to be served; when only `public/` is published, keep the referenced files under `public/` too — fonts in `public/fonts/` referenced from a bundle in `public/build/` come out as `url("../fonts/…")`.
 
-Left as written: `data:` and other URLs with a scheme, root-relative (`/fonts/sans.woff2`) and protocol-relative paths, a bare query or fragment (`url(?v=1)`, `url(#clip)`), and anything inside a comment or a string, such as a `url()` nested in a quoted data URI or a `content` value.
+Quoting and percent encoding may change; the resolved asset does not. Query strings and fragments stay on the emitted URL. A bare query such as `url(?v=1)` resolves against the stylesheet that declares it, so it is rebased with that file. Correctly escaped paths (`url(a\ b.png)`) are decoded and rewritten, and quoted `image-set()` sources are rebased like `url()`.
+
+Left as written: `data:` and other URLs with a scheme, root-relative (`/fonts/sans.woff2`) and protocol-relative paths, fragments (`url(#clip)`), and anything inside a comment or a string, such as a `url()` nested in a quoted data URI or a `content` value.
 
 Refused rather than guessed:
 
-- a relative `url()` in a stylesheet under `node_modules`, which is never served: copy those assets into your published tree and reference them there;
-- a relative `url()` containing CSS escapes (`url(a\ b.png)`);
-- a target on another Windows drive than the output, which no relative path can reach.
-
-A `url()` split over several lines is not rewritten, and neither are the bare-string URLs of `image-set()`, `-webkit-image-set()` or `src()`: they break when the bundle moves.
-
-Remote and absolute imports are preserved rather than fetched and are moved before ordinary rules so they remain valid CSS.
+- a relative `url()` authored in a stylesheet under `node_modules`, or resolving into one: the output cannot serve that directory. Copy those assets into your published tree and reference them there;
+- a target on another Windows drive than the output, which no relative path can reach;
+- a relative `url()` in an untyped custom property when stylesheets merge or the output moves, because the value resolves where it is used, not where it is declared.
 
 ## Cascade layers
 

@@ -25,8 +25,8 @@
  * Bun only: Bun.WebView drives the browser.
  */
 import { fileURLToPath } from "node:url";
+import { bundleCss } from "@lekoala/web-utils/css/bundle";
 import { composite, contrast, RASTERIZE } from "./color.js";
-import { inlineImports } from "./css-bundle.js";
 import { themeNameOf } from "./design-tokens.js";
 
 const FRAMEWORK = fileURLToPath(new URL("../css/actual.full.css", import.meta.url));
@@ -303,9 +303,9 @@ export async function measureContrast({ css, themes, label = "default" }) {
  * that declares none is a :root theme.
  */
 export async function measureThemeFile({ themeFile, name }) {
-  const themeCss = themeFile ? await inlineImports(themeFile) : "";
+  const themeCss = themeFile ? await bundleCss(themeFile) : "";
   const theme = themeFile ? themeNameOf(themeCss, name) : null;
-  const css = `${await inlineImports(FRAMEWORK)}\n${themeCss}`;
+  const css = `${await bundleCss(FRAMEWORK)}\n${themeCss}`;
   return measureContrast({ css, themes: [theme], label: themeFile ? ":root" : "default" });
 }
 

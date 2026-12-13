@@ -40,8 +40,9 @@ needs none. See
 [when a token, when a data-*](https://github.com/lekoala/actual-css/blob/master/docs/design-notes/enhancement-contract.md).
 
 Behaviour primitives are independently importable for building custom widgets,
-including `enhance`, `surface`, `floating`, `focus-group`, `keys`, `input`,
-`command`, `menu`, `focus`, `escape`, and `events`. See
+including `enhance`, `surface`, `focus-group`, `keys`, `input`, `command`,
+`menu`, `focus`, `escape`, and `events`. Positioning is
+`@lekoala/floating` (`autoUpdate`, `reposition`), imported directly. See
 [widget primitives](https://github.com/lekoala/actual-css/blob/master/docs/design-notes/widget-primitives.md).
 
 ## What the vocabulary does not have

@@ -7,7 +7,7 @@
 import { copyFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { inlineImports } from "./css-bundle.js";
+import { bundleCss } from "@lekoala/web-utils/css/bundle";
 import { measureComponents } from "./design-components.js";
 import {
   coreTokenCss,
@@ -32,9 +32,9 @@ const PLUGIN = fileURLToPath(new URL("./penpot-plugin/", import.meta.url));
  * data-theme name read from the theme file. Returns the written paths.
  */
 export async function exportDesign({ themeFile, name, out }) {
-  const themeCss = themeFile ? await inlineImports(themeFile) : "";
+  const themeCss = themeFile ? await bundleCss(themeFile) : "";
   const theme = themeFile ? themeNameOf(themeCss, name) : null;
-  const css = `${await inlineImports(FRAMEWORK)}\n${themeCss}`;
+  const css = `${await bundleCss(FRAMEWORK)}\n${themeCss}`;
 
   const resolved = await resolveTokens({
     css,

@@ -98,12 +98,8 @@ import { existsSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  generatedPseudoElements,
-  preludeClasses,
-  selectorPreludes,
-  stripComments,
-} from "./utils/css-classes.js";
+import { stripComments } from "../src/tooling/css-source.js";
+import { generatedPseudoElements, preludeClasses, selectorPreludes } from "./utils/css-classes.js";
 import { loadReservedClasses } from "./utils/load-reserved-classes.js";
 import { parseHookSections } from "./utils/parse-hook-sections.js";
 

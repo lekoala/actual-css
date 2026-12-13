@@ -28,8 +28,8 @@
  * Pairs are close in purpose, not identical in behavior: read ratios as a
  * signal, absolute bytes as the cost.
  *
- * Both sides go through the same minifier (src/tooling minifyCss for CSS,
- * Bun's for JS) and the same compressors (gzip 9, brotli default); the
+ * Both sides go through the same minifier (minifyCss from @lekoala/web-utils for
+ * CSS, Bun's for JS) and the same compressors (gzip 9, brotli default); the
  * reference's shipped files, when named, are a check on that parity. Actual is
  * measured from src/, so the working tree is what is reported.
  *
@@ -41,7 +41,8 @@
 import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { brotliCompressSync, gzipSync } from "node:zlib";
-import { inlineImports, minifyCss } from "../src/tooling/css-bundle.js";
+import { minifyCss } from "@lekoala/web-utils/css";
+import { bundleCss } from "@lekoala/web-utils/css/bundle";
 import { browserAvailable, readFlags, withBrowserPage } from "./utils/browser.js";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -71,7 +72,7 @@ const measure = (text) => {
 
 // An adopter's composed entry: the core once, then the families or files.
 const actualCss = async (files) =>
-  minifyCss((await Promise.all(files.map((f) => inlineImports(join(SRC_CSS, f))))).join("\n"));
+  minifyCss((await Promise.all(files.map((f) => bundleCss(join(SRC_CSS, f))))).join("\n"));
 
 const refCss = async (files) =>
   minifyCss((await Promise.all(files.map((f) => readFile(refPath(f), "utf8")))).join("\n"));

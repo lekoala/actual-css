@@ -10,7 +10,7 @@
 import { mkdir, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { bundledCssIssues, inlineImports, minifyCss } from "../src/tooling/css-bundle.js";
+import { bundleCss } from "@lekoala/web-utils/css/bundle";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -22,14 +22,13 @@ function formatBytes(bytes) {
   return `${(bytes / 1024).toFixed(1)} KB`;
 }
 
-const css = await inlineImports(THEMES_ENTRY);
-const code = minifyCss(css);
-const issues = bundledCssIssues(code);
-if (issues.length > 0) {
-  throw new Error(
-    `Theme bundle verification failed:\n${issues.map((issue) => `- ${issue}`).join("\n")}`,
-  );
-}
+// The demo palette bundle is a closed artifact too: refuse a surviving
+// external import instead of shipping one nothing resolves.
+const code = await bundleCss(THEMES_ENTRY, {
+  outDir: OUT_DIR,
+  minify: true,
+  allowExternalImports: false,
+});
 await mkdir(OUT_DIR, { recursive: true });
 const outPath = join(OUT_DIR, "actual-themes.min.css");
 await writeFile(outPath, code);

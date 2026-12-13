@@ -4,8 +4,8 @@
  * paints it, or to a recipe when no theme token does.
  */
 import { expect, test } from "bun:test";
+import { bundleCss } from "@lekoala/web-utils/css/bundle";
 import { browserAvailable } from "../../scripts/utils/browser.js";
-import { inlineImports } from "../../src/tooling/css-bundle.js";
 import { measureComponents } from "../../src/tooling/design-components.js";
 import { coreTokenCss, linkTokens, resolveTokens } from "../../src/tooling/design-tokens.js";
 
@@ -13,7 +13,7 @@ const TIMEOUT = 60_000;
 const baseTest = (await browserAvailable()) ? test : test.skip;
 const it = (name, run) => baseTest(name, run, TIMEOUT);
 
-const css = await inlineImports("src/css/actual.full.css");
+const css = await bundleCss("src/css/actual.full.css");
 const resolved =
   baseTest === test ? await resolveTokens({ css, aliasSources: [await coreTokenCss()] }) : null;
 const spec =
