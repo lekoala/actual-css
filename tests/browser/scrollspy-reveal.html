@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Scrollspy reveals the active link</title>
+  <link rel="stylesheet" href="../../src/css/actual.full.css">
+  <style>
+    body { margin: 0; }
+    /* The TOC is shorter than its list, so later links start scrolled out. */
+    #toc { position: fixed; inset: 0 auto auto 0; block-size: 120px; overflow: auto; }
+    main { margin-inline-start: 12rem; }
+    section { block-size: 400px; }
+  </style>
+</head>
+<body>
+  <aside id="toc">
+    <nav class="scrollspy" data-enhance="scrollspy" aria-label="Page sections">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="#s1">One</a></li>
+        <li><a class="nav-link" href="#s2">Two</a></li>
+        <li><a class="nav-link" href="#s3">Three</a></li>
+        <li><a class="nav-link" href="#s4">Four</a></li>
+        <li><a class="nav-link" href="#s5">Five</a></li>
+        <li><a class="nav-link" href="#s6">Six</a></li>
+        <li><a class="nav-link" href="#s7">Seven</a></li>
+        <li><a class="nav-link" href="#s8">Eight</a></li>
+      </ul>
+    </nav>
+  </aside>
+  <main>
+    <section id="s1"><h2>One</h2></section>
+    <section id="s2"><h2>Two</h2></section>
+    <section id="s3"><h2>Three</h2></section>
+    <section id="s4"><h2>Four</h2></section>
+    <section id="s5"><h2>Five</h2></section>
+    <section id="s6"><h2>Six</h2></section>
+    <section id="s7"><h2>Seven</h2></section>
+    <section id="s8"><h2>Eight</h2></section>
+  </main>
+</body>
+</html>

@@ -21,6 +21,8 @@
  *
  * Optional root: data-scrollspy-root="#scroll-container" measures against a
  * scroll container instead of the viewport.
+ * A nav inside its own scroll container scrolls the active link into view.
+ *
  * Optional offset: data-scrollspy-offset="24" | "24px" | "20%" moves the
  * activation line. Invalid values fall back to 20%; negatives clamp to 0.
  *
@@ -105,6 +107,43 @@ function activationOffset(nav, height) {
   return Math.max(0, raw.endsWith("%") ? (height * value) / 100 : value);
 }
 
+/*
+ * Keeps the active link visible when the nav sits in its own scroll container
+ * (a sticky table of contents taller than the viewport). Hand-rolled rather
+ * than scrollIntoView(): that also scrolls the page and the spy root, which
+ * would move the very geometry the spy measures. Walks up to, never into, the
+ * spy root and the document scroller. behavior "auto" defers to the
+ * container's CSS scroll-behavior, so reduced motion is the stylesheet's call.
+ */
+function reveal(link, root) {
+  const doc = link.ownerDocument;
+  const stop = root ?? doc.scrollingElement ?? doc.documentElement;
+
+  for (let el = link.parentElement; el && el !== stop && el !== doc.body; el = el.parentElement) {
+    const style = doc.defaultView.getComputedStyle(el);
+    const scrollsY = el.scrollHeight > el.clientHeight && /auto|scroll/.test(style.overflowY);
+    const scrollsX = el.scrollWidth > el.clientWidth && /auto|scroll/.test(style.overflowX);
+    if (!scrollsY && !scrollsX) continue;
+
+    const box = el.getBoundingClientRect();
+    const rect = link.getBoundingClientRect();
+    // Nearest edge: no movement while the link is fully visible. A link
+    // larger than the viewport aligns its start.
+    const nearest = (start, end, min, size) => {
+      if (start < min) return start - min;
+      return end > min + size ? Math.min(end - min - size, start - min) : 0;
+    };
+    const top = scrollsY
+      ? nearest(rect.top, rect.bottom, box.top + el.clientTop, el.clientHeight)
+      : 0;
+    const left = scrollsX
+      ? nearest(rect.left, rect.right, box.left + el.clientLeft, el.clientWidth)
+      : 0;
+    if (top || left) el.scrollBy({ top, left, behavior: "auto" });
+    return;
+  }
+}
+
 function setupNav(nav) {
   const controller = new AbortController();
   let sections = [];
@@ -122,6 +161,7 @@ function setupNav(nav) {
     for (const entry of sections) {
       if (entry.section === section) {
         entry.link.setAttribute("aria-current", "location");
+        reveal(entry.link, rootFor(nav));
       } else {
         entry.link.removeAttribute("aria-current");
       }

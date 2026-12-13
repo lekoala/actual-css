@@ -1,6 +1,8 @@
 # Actual CSS Changelog
 
 ## [Unreleased]
+### Fixed
+- `scrollspy` scrolls the active link into view inside the nav's own scroll container, never the page.
 
 ## [0.23.0] - 2026-12-13
 ### Added

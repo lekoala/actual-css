@@ -8,6 +8,33 @@ import {
 
 const it = (await browserAvailable()) ? test : test.skip;
 
+// Exercise the source runtime without depending on a rebuilt distribution.
+const bundle = await Bun.build({ entrypoints: ["src/js/full.js"], format: "iife", write: false });
+if (!bundle.success) throw new AggregateError(bundle.logs, "Runtime test bundle failed");
+const source = await bundle.outputs[0].text();
+
+it("scrolls the nav's own container to the active link, never the page", async () => {
+  await withBrowserPage(fixtureUrl("tests/browser/scrollspy-reveal.html"), async (view) => {
+    await view.evaluate(`(() => { ${source} })()`);
+    const visible = (href) => `(() => {
+      const toc = document.getElementById("toc").getBoundingClientRect();
+      const link = document.querySelector('[aria-current="location"]');
+      if (link?.getAttribute("href") !== ${JSON.stringify(href)}) return false;
+      const rect = link.getBoundingClientRect();
+      return rect.top >= toc.top && rect.bottom <= toc.bottom;
+    })()`;
+
+    const end = await view.evaluate(
+      "(() => { const el = document.scrollingElement; el.scrollTop = el.scrollHeight; return el.scrollTop; })()",
+    );
+    await waitForBrowser(view, visible("#s8"));
+    expect(await view.evaluate("document.scrollingElement.scrollTop")).toBe(end);
+
+    await view.evaluate("document.scrollingElement.scrollTop = 0");
+    await waitForBrowser(view, `window.scrollY === 0 && ${visible("#s1")}`);
+  });
+}, 60_000);
+
 it("visits each trailing section in order instead of jumping to the last item", async () => {
   await withBrowserPage(fixtureUrl("tests/browser/scrollspy-sequence.html"), async (view) => {
     for (const [top, target] of [

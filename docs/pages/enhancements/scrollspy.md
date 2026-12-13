@@ -37,6 +37,7 @@ or style `[aria-current="location"]` yourself.
 - The JS enhancer toggles `aria-current="location"` on the active link. Without JavaScript, the links remain regular anchor links.
 - The active section is the last heading past the activation line. Over the final viewport of scroll travel, the line advances to the bottom so short trailing sections become active in order. Above the first section, no link is active.
 - `data-scrollspy-root="#container"` measures a scroll container instead of the viewport.
+- A nav taller than its own scroll container, such as a sticky table of contents, scrolls the active link into view there; the page never moves.
 - `data-scrollspy-offset` moves the activation line: a bare number or `px` value is pixels, a `%` value is a share of the root's visible height. Invalid values fall back to `20%`, and negatives clamp to `0`.
 - The same markup also works with the CSS-native scroll markers path (see below).
 - Add `.rail` to the `.nav-list` for a table of contents: the current band
