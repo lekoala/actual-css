@@ -1,6 +1,8 @@
 # Actual CSS Changelog
 
 ## [Unreleased]
+
+## [0.23.0] - 2026-12-13
 ### Added
 - Add `--control-border-block-end-style` for text controls and `.join-addon` edges.
 - Add `.drawer.inset`, `--drawer-inset` and `--drawer-radius` for floating side drawers and bottom sheets.
