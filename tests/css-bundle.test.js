@@ -50,7 +50,7 @@ function resolveUrls(css, outputFile) {
 }
 
 function fileUrl(path) {
-  return new URL(`file://${path}`).href;
+  return pathToFileURL(path).href;
 }
 
 afterAll(async () => {
@@ -160,6 +160,8 @@ test("a remote import may follow a local import that emits no rule", async () =>
   const bundled = await bundleCss(join(root, "entry.css"));
 
   // Only emitted rules close the window: a layer order statement does not.
+  expect(bundled).toContain("@layer base, theme;");
+  expect(bundled).toContain('@import "https://example.com/fonts.css";');
   expect(bundled.indexOf("@layer base, theme;")).toBeLessThan(
     bundled.indexOf('@import "https://example.com/fonts.css";'),
   );
