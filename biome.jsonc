@@ -26,6 +26,14 @@
       "complexity": {
         "noImportantStyles": "off"
       },
+      "style": {
+        // why: state rules are grouped by state, not by specificity, and a
+        // component base rule often follows the variants it supports. The rule
+        // compares selectors, not declarations, so it flags siblings that set
+        // different properties or the same value under mutually exclusive
+        // conditions. Cascade order is a documented design decision here.
+        "noDescendingSpecificity": "off"
+      },
       "suspicious": {
         "noDuplicateProperties": "off"
       }

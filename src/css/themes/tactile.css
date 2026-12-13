@@ -121,7 +121,7 @@
   /* Quiet actions become raised neutral keys rather than an outline on the
      page: the label identifies them, the relief says they press. */
   [data-theme="tactile"]
-  .btn:is(.outline, .surface):not(:where(.primary, .secondary, .success, .warning, .danger)) {
+    .btn:is(.outline, .surface):not(:where(.primary, .secondary, .success, .warning, .danger)) {
     --ui-bg: var(--surface-raised);
     --ui-hover-bg: color-mix(in oklab, var(--surface-raised) 94%, var(--text));
     --ui-border: var(--border);

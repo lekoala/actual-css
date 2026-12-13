@@ -33,7 +33,8 @@
   display: block;
 }
 
-/* biome-ignore lint/style/noDescendingSpecificity: every invalid route reveals the error; keep :user-invalid separate so unsupported engines retain the other routes. */
+/* Every invalid route reveals the error; keep :user-invalid separate so
+   unsupported engines retain the other routes. */
 .needs-validation .field:has(:user-invalid) > .field-error {
   display: block;
 }
