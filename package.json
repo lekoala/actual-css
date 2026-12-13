@@ -3,7 +3,7 @@
   "version": "0.22.0",
   "description": "Plain CSS component framework with semantic classes, universal variants, small tokens, theme hooks, and progressive enhancements.",
   "type": "module",
-  "packageManager": "bun@1.4.4",
+  "packageManager": "bun@1.4.5",
   "license": "MIT",
   "author": "Thomas <thomas@lekoala.be>",
   "repository": {
@@ -168,10 +168,10 @@
     "prepublishOnly": "bun run build:all"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.15",
-    "happy-dom": "^21.0.1",
-    "playwright": "1.65.1",
-    "typescript": "^7.0.0"
+    "@biomejs/biome": "^2.6.11",
+    "happy-dom": "^21.0.4",
+    "playwright": "1.66.0",
+    "typescript": "^7.0.2"
   },
   "dependencies": {
     "@lekoala/floating": "^0.3.1",
