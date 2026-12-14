@@ -20,7 +20,13 @@
 
 /* The chevron is a physical background on the inline-end side. A browser
    that cannot place it in RTL keeps the native arrow rather than a chevron
-   over the text. */
+   over the text: the shared control recipe removes that arrow, so it comes
+   back here, ungated, and the chevron below removes it again. */
+.select:not(:is([multiple], [size]:not([size="1"]))) {
+  appearance: auto;
+  -webkit-appearance: auto;
+}
+
 @supports selector(:dir(rtl)) {
   /* --select-icon-size is typographic (em), so the reserved slot and the
      pictogram scale with the control's font size, not a fixed rem sliver. */

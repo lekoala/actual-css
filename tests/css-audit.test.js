@@ -82,6 +82,16 @@ test("size=1 selects follow the single-select paths", () => {
   expect(customSelectCss).toContain('[size]:not([size="1"])');
 });
 
+/* control.css removes the native arrow from every .select. A browser that
+   skips the :dir()-gated chevron must get the arrow back, or a dropdown shows
+   no arrow at all. */
+test("a dropdown select restores the native arrow outside the chevron gate", () => {
+  const css = readCss("src/css/forms/select.css");
+  const ungated = css.slice(0, css.indexOf("@supports selector(:dir(rtl))"));
+
+  expect(ungated).toMatch(/appearance:\s*auto;/);
+});
+
 test("accordion and select share the chevron asset", () => {
   const tokensCss = readCss("src/css/core/tokens.css");
   const selectCss = readCss("src/css/forms/select.css");

@@ -10,7 +10,8 @@ import { browserSuite } from "./browser-suite.js";
 
 const { it, withBrowserPage } = await browserSuite();
 
-/* Each answer is the side, "left" or "right", a physical detail sits on. */
+/* Each answer is the side, "left" or "right", a physical detail sits on or
+   starts from. */
 const READ = `(scope) => {
   const part = (name) => document.querySelector(scope + ' [data-part="' + name + '"]');
   const side = (inner, outer) => {
@@ -34,6 +35,8 @@ const READ = `(scope) => {
     // Serialized as an offset from the left: "12px" or "calc(100% - 12px)".
     select: getComputedStyle(part("select")).backgroundPositionX.includes("100%") ? "right" : "left",
     range: getComputedStyle(part("range")).getPropertyValue("--range-fill-from").trim() === "to left" ? "right" : "left",
+    // The sweep runs from the start edge; RTL plays it in reverse.
+    progress: getComputedStyle(part("progress")).animationDirection === "reverse" ? "right" : "left",
     drawer: drawer(part("drawer")),
     drawerEnd: drawer(part("drawer-end")),
   };
@@ -49,6 +52,7 @@ const LTR = {
   avatar: "right",
   select: "right",
   range: "left",
+  progress: "left",
   drawer: "left",
   drawerEnd: "right",
 };
@@ -59,6 +63,7 @@ const RTL = {
   avatar: "left",
   select: "left",
   range: "right",
+  progress: "right",
   drawer: "right",
   drawerEnd: "left",
 };
