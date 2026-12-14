@@ -17,13 +17,14 @@ across Minimal and ships no compatibility layer or polyfill.
 | Tier        | Firefox  | Safari  | Chromium |
 | ----------- | -------- | ------- | -------- |
 | Degraded    | 78+      | 14+     | 88+      |
-| **Minimal** | **125+** | **17+** | **116+** |
+| **Minimal** | **125+** | **17+** | **120+** |
 | Recommended | 129+     | 17.5+   | 123+     |
 
 The floor is set by the native manual Popover transport (`popover="manual"`,
 `showPopover()`, `hidePopover()`), which interactive surfaces use to promote a
-panel to the top layer without moving it in the DOM. The tier definitions live
-in the browser-support design note.
+panel to the top layer without moving it in the DOM, and by `:dir()`, which
+carries right-to-left styling. The tier definitions live in the
+browser-support design note.
 
 ## Overview
 

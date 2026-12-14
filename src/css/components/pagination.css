@@ -48,17 +48,7 @@
 /* An icon in a pagination control is an arrow (previous, next, first, last),
    so it mirrors with the row in RTL; the author's chevron-left stays the
    "previous" glyph in both directions. The .btn is a flex container, so the
-   inline icon is blockified and takes a transform. Safari before 16.4 has no
-   :dir(); the ancestor-attribute path is the fallback, and the explicit ltr
-   rule undoes it for a nested direction change. */
-[dir="rtl"] .pagination .btn > :is(i, svg) {
-  transform: scaleX(-1);
-}
-
-.pagination:dir(ltr) .btn > :is(i, svg) {
-  transform: none;
-}
-
+   inline icon is blockified and takes a transform. */
 .pagination:dir(rtl) .btn > :is(i, svg) {
   transform: scaleX(-1);
 }

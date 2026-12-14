@@ -601,7 +601,7 @@ shift sideways by the scrollbar's width while the modal is open.
 ## Browser support
 
 Actual relies on the native `<dialog>` API in its supported JavaScript range
-(Safari 17+, Firefox 125+, Chromium 116+). No dialog polyfill or fallback shim
+(Safari 17+, Firefox 125+, Chromium 120+). No dialog polyfill or fallback shim
 is shipped.
 
 ## Animation

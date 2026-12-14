@@ -193,7 +193,7 @@
    knob width (switch.css), so the knob still ends flush with the track. */
 [data-theme="plush"] .switch::before {
   transition:
-    transform var(--duration),
+    inset-inline-start var(--duration),
     inline-size var(--duration),
     background-color var(--duration);
 }

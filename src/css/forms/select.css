@@ -18,43 +18,40 @@
   padding-block: calc(var(--space-10) / 2);
 }
 
-/* --select-icon-size is typographic (em), so the reserved slot and the
-   pictogram scale with the control's font size, not a fixed rem sliver. */
+/* The chevron is a physical background on the inline-end side. A browser
+   that cannot place it in RTL keeps the native arrow rather than a chevron
+   over the text: the shared control recipe removes that arrow, so it comes
+   back here, ungated, and the chevron below removes it again. */
 .select:not(:is([multiple], [size]:not([size="1"]))) {
-  --select-icon-size: 1em;
-  /* why: optical, not geometric. The chevron is drawn on the middle half of
-     its box (6..18 of 24), so a box at the pad left its ink a quarter icon
-     further in than the text on the other side and than the native date,
-     time and search icons, which fill their box. Shifting the box by that
-     margin puts the ink at the pad. A replacement --icon-chevron that fills
-     its box sets this to the pad. */
-  --select-icon-inset: calc(var(--control-pad-x) - var(--select-icon-size) * 0.25);
-
-  appearance: none;
-  -webkit-appearance: none;
-  padding-inline-end: calc(var(--control-pad-x) * 2 + var(--select-icon-size));
-  background-image: var(--icon-chevron);
-  background-position: center right var(--select-icon-inset);
-  background-size: var(--select-icon-size) auto;
-  background-repeat: no-repeat;
+  appearance: auto;
+  -webkit-appearance: auto;
 }
 
-/* The chevron sits on the inline-end side; flip it in RTL so it follows
-   the padding-inline-end space reserved for it. Safari before 16.4 has no
-   :dir(); the ancestor-attribute path is the Degraded-tier fallback and the
-   :dir() rules are dropped on their own there. :dir() follows inherited
-   directionality, so the explicit ltr rule neutralizes an outer RTL fallback
-   for a nested direction change. */
-[dir="rtl"] .select:not(:is([multiple], [size]:not([size="1"]))) {
-  background-position: center left var(--select-icon-inset);
-}
+@supports selector(:dir(rtl)) {
+  /* --select-icon-size is typographic (em), so the reserved slot and the
+     pictogram scale with the control's font size, not a fixed rem sliver. */
+  .select:not(:is([multiple], [size]:not([size="1"]))) {
+    --select-icon-size: 1em;
+    /* why: optical, not geometric. The chevron is drawn on the middle half
+       of its box (6..18 of 24), so a box at the pad left its ink a quarter
+       icon further in than the text on the other side and than the native
+       date, time and search icons, which fill their box. Shifting the box by
+       that margin puts the ink at the pad. A replacement --icon-chevron that
+       fills its box sets this to the pad. */
+    --select-icon-inset: calc(var(--control-pad-x) - var(--select-icon-size) * 0.25);
 
-.select:not(:is([multiple], [size]:not([size="1"]))):dir(ltr) {
-  background-position: center right var(--select-icon-inset);
-}
+    appearance: none;
+    -webkit-appearance: none;
+    padding-inline-end: calc(var(--control-pad-x) * 2 + var(--select-icon-size));
+    background-image: var(--icon-chevron);
+    background-position: center right var(--select-icon-inset);
+    background-size: var(--select-icon-size) auto;
+    background-repeat: no-repeat;
+  }
 
-.select:not(:is([multiple], [size]:not([size="1"]))):dir(rtl) {
-  background-position: center left var(--select-icon-inset);
+  .select:not(:is([multiple], [size]:not([size="1"]))):dir(rtl) {
+    background-position: center left var(--select-icon-inset);
+  }
 }
 
 /* Both forced-colors and prefers-contrast hand the arrow back to the

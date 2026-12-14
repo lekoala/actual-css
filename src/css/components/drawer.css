@@ -221,29 +221,9 @@
   overscroll-behavior: contain;
 }
 
-/* Safari before 16.4 does not support :dir(); keep the ancestor-attribute
-   path as the Degraded-tier fallback. The :dir() rules are dropped on their
-   own there, so they need no wrapper. :dir() follows inherited HTML
-   directionality and handles nested direction changes; the explicit ltr rules
-   neutralize an outer RTL fallback selector. Each specificity group keeps the
-   fallback before the :dir() rules. */
-[dir="rtl"] :where(dialog).drawer {
-  --drawer-closed-direction: 1;
-}
-
-:where(dialog).drawer:dir(ltr) {
-  --drawer-closed-direction: -1;
-}
-
+/* The panel is anchored logically; its slide is a physical translateX, so
+   RTL reverses it. */
 :where(dialog).drawer:dir(rtl) {
-  --drawer-closed-direction: 1;
-}
-
-[dir="rtl"] :where(dialog).drawer[data-side="end"] {
-  --drawer-closed-direction: -1;
-}
-
-:where(dialog).drawer[data-side="end"]:dir(ltr) {
   --drawer-closed-direction: 1;
 }
 

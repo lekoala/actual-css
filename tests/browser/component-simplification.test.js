@@ -51,9 +51,8 @@ it("a read-only rating lines up with the input and needs role=img to draw", asyn
   });
 });
 
-/* The [dir="rtl"] fallback and :dir() share a specificity, so source order
-   decides: an LTR island inside an RTL region must still fill from the left.
-   Forced colors reads the same --rating-direction. */
+/* An LTR island inside an RTL region must still fill from the left. Forced
+   colors reads the same --rating-direction. */
 it("a read-only rating fills from the inline start, LTR island included", async () => {
   await withBrowserPage(fixture, async (view) => {
     const result = await view.evaluate(`(() => {

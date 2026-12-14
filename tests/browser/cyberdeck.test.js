@@ -78,10 +78,11 @@ it("cyberdeck switch labels fit inside the track", async () => {
         probe.style.letterSpacing = label.letterSpacing;
         probe.textContent = label.content.match(/^"([^"]*)"/)?.[1] ?? "";
         // The track minus the knob and its two margins, minus the label's own
-        // inset from the track edge.
+        // inset from the track edge. The knob margin is read on the block
+        // axis: on the inline axis a checked knob's inset includes its travel.
         const inset = el.checked ? label.insetInlineStart : label.insetInlineEnd;
         const free = parseFloat(getComputedStyle(el).width) - parseFloat(knob.width) -
-          2 * parseFloat(knob.insetInlineStart) - parseFloat(inset);
+          2 * parseFloat(knob.insetBlockStart) - parseFloat(inset);
         return { id, text: probe.textContent, width: probe.getBoundingClientRect().width, free };
       });
     })()`);

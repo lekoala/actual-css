@@ -7,6 +7,27 @@ sections in order when skipping a release.
 
 **Related terms:** migration, breaking changes, update, version.
 
+## 0.23 to 0.24
+
+### Switch knob transition
+
+The `.switch` knob moves on `inset-inline-start`, no longer on `transform`. A
+theme that sets the knob's `transition` names the new property, or the knob
+jumps instead of sliding:
+
+```css
+[data-theme="mine"] .switch::before {
+  transition: inset-inline-start var(--duration), background-color var(--duration);
+}
+```
+
+### Rendering changes without an edit
+
+- The Minimal tier starts at Chromium 120. Right-to-left styling relies on
+  `:dir()`, so Chromium before 120 and Safari before 16.4 keep the logical
+  layout but no longer mirror arrows, fills or slide directions. There, a
+  dropdown `.select` shows the native arrow.
+
 ## 0.21 to 0.22
 
 ### Radius and edge hooks have no default value

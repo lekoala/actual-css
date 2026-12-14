@@ -16,6 +16,7 @@ const files = [
   "./tests/browser/field-treatments.test.js",
   "./tests/browser/grid.test.js",
   "./tests/browser/meter.test.js",
+  "./tests/browser/rtl.test.js",
   "./tests/browser/surface-lifecycle.test.js",
   "./tests/browser/theme-hooks.test.js",
   "./tests/browser/timeline.test.js",
