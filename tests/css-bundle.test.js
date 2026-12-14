@@ -693,7 +693,8 @@ test("the CLI accepts a linked package that resolves into a workspace", async ()
     "packages/linked/icon.svg": "",
   });
   await mkdir(join(root, "node_modules"), { recursive: true });
-  await symlink(join(root, "packages/linked"), join(root, "node_modules/linked"), "dir");
+  // "junction": a Windows dir symlink needs Developer Mode; POSIX ignores the type.
+  await symlink(join(root, "packages/linked"), join(root, "node_modules/linked"), "junction");
   const out = join(root, "public", "app.css");
 
   const run = await spawn(
@@ -714,7 +715,7 @@ test("the CLI accepts a local asset directory that symlinks into node_modules", 
     "entry.css": '.app { background: url("./assets/icon.svg"); }\n',
     "node_modules/pkg/icon.svg": "",
   });
-  await symlink(join(root, "node_modules/pkg"), join(root, "assets"), "dir");
+  await symlink(join(root, "node_modules/pkg"), join(root, "assets"), "junction");
   const out = join(root, "public", "app.css");
 
   const run = await spawn(
