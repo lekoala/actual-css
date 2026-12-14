@@ -49,6 +49,13 @@
       color: var(--text);
     }
 
+    /* A region on the subtle step. Listed with the [data-theme] form so it
+       outranks the island rule above, which paints --surface. */
+    .cc-context.cc-subtle,
+    .cc-context.cc-subtle[data-theme] {
+      background: var(--surface-subtle);
+    }
+
     /* The application recipe for a painted band (theming.md). */
     .cc-band {
       --heading: var(--surface-solid-fg);
@@ -282,6 +289,25 @@
       <div class="stack" id="contexts"></div>
     </section>
 
+    <section class="cc-section stack" aria-labelledby="separation-title">
+      <h2 id="separation-title">Neutral fills on neutral surfaces</h2>
+      <p class="measure">
+        A component draws its default fill from the surface scale, so on a
+        surface of that same step it can merge with the ground. Text contrast
+        does not catch it: the label still reads. <strong>fill</strong> is the
+        ratio between the component's fill and the surface around it (1.0 means
+        identical); a warning marks a fill that merges. Most of these keep a
+        label, initials or a selected segment to identify them, so merging is a
+        matter of rhythm. A field has nothing but its boundary:
+        <strong>edge</strong> is the stronger of its edge and its fill against
+        the surface. The default quiet field edge sits under 3:1 by design, a
+        warning like the one <code>actual-css contrast</code> prints; the strong
+        recipe in <a href="../../site/foundations/theming.html">Theming</a>
+        brings it to 3:1.
+      </p>
+      <div class="stack" id="surfaces"></div>
+    </section>
+
     <section class="cc-section stack" aria-labelledby="join-title">
       <h2 id="join-title">Joined fields need zero adaptation</h2>
       <p class="measure">
@@ -499,6 +525,48 @@
       ${context.close}`,
     ).join("");
 
+    // Neutral defaults on each step of the surface scale. edge: true marks a
+    // sample whose boundary is its only cue, held to 3:1 (WCAG 1.4.11).
+    const SURFACES = [
+      { name: "Page", code: "--surface", open: '<div class="cc-context">', close: "</div>" },
+      { name: "Card", code: '<article class="card">', open: '<article class="cc-context card">', close: "</article>" },
+      { name: "Soft card", code: '<article class="card soft">', open: '<article class="cc-context card soft">', close: "</article>" },
+      { name: "Subtle region", code: "background: var(--surface-subtle)", open: '<div class="cc-context cc-subtle">', close: "</div>" },
+      {
+        name: "Card inside the subtle region",
+        code: '<div class="subtle-region"><article class="card">',
+        open: '<div class="cc-context cc-subtle"><article class="card">',
+        close: "</article></div>",
+      },
+      {
+        name: "Subtle region in a dark island",
+        code: '<section data-theme="dark"> + --surface-subtle',
+        open: '<section class="cc-context cc-subtle" data-theme="dark">',
+        close: "</section>",
+      },
+    ];
+
+    const SEPARATION = [
+      { html: () => '<button class="btn soft" type="button">Soft button</button>' },
+      { html: () => '<span class="badge">Badge</span>' },
+      { html: () => '<span class="avatar"><abbr title="Ada Lovelace">AL</abbr></span>' },
+      {
+        html: (n) => `<fieldset class="segmented"><legend class="sr-only">Range</legend>
+          <label class="segment"><input type="radio" name="sep-range-${n}" checked>Day</label>
+          <label class="segment"><input type="radio" name="sep-range-${n}">Week</label></fieldset>`,
+      },
+      { html: () => '<input class="input" aria-label="Field" value="Field">', edge: true },
+    ];
+
+    document.getElementById("surfaces").innerHTML = SURFACES.map(
+      (surface, n) => `${surface.open}
+        <header class="cluster items-baseline justify-content-space-between"><strong>${surface.name}</strong><code>${surface.code.replace(/</g, "&lt;")}</code></header>
+        <div class="cc-samples">
+          ${SEPARATION.map((sample) => `<figure class="cc-sample cc-separation"${sample.edge ? " data-edge" : ""}>${sample.html(n)}<figcaption></figcaption></figure>`).join("")}
+        </div>
+      ${surface.close}`,
+    ).join("");
+
     // Colors come back from getComputedStyle in any CSS syntax (oklch,
     // color-mix results); a 1px canvas normalizes them to sRGB bytes.
     const canvas = document.createElement("canvas");
@@ -551,8 +619,33 @@
       return `<span class="badge solid ${ok ? "success" : "danger"}">${label} ${value.toFixed(1)}</span>`;
     }
 
+    // Under 1.1:1 two neutral fills read as one ground: a visual threshold for
+    // this bench, not a WCAG one.
+    const MERGES = 1.1;
+
+    function separation(figure) {
+      const el = figure.querySelector(":scope > :not(figcaption)");
+      const cs = getComputedStyle(el);
+      const around = backdrop(figure);
+      const fill = backdrop(el);
+      const fillRatio = ratio(fill, around);
+      if (!figure.hasAttribute("data-edge")) {
+        const merged = fillRatio < MERGES;
+        return `<span class="badge ${merged ? "warning solid" : "outline"}">fill ${fillRatio.toFixed(2)}${merged ? " merges" : ""}</span>`;
+      }
+      // A field is identified by its boundary alone, so it reports one number.
+      // The border paints over the element's own fill (border-box clip).
+      const width = parseFloat(cs.borderTopWidth);
+      const edge = width > 0 ? ratio(over(rgba(cs.borderTopColor), fill), around) : 1;
+      const identified = Math.max(edge, fillRatio);
+      return `<span class="badge solid ${identified >= 3 ? "success" : "warning"}">edge ${identified.toFixed(1)}</span>`;
+    }
+
     function measure() {
-      for (const figure of document.querySelectorAll(".cc-sample")) {
+      for (const figure of document.querySelectorAll(".cc-separation")) {
+        figure.lastElementChild.innerHTML = separation(figure);
+      }
+      for (const figure of document.querySelectorAll(".cc-sample:not(.cc-separation)")) {
         const el = figure.firstElementChild;
         const cs = getComputedStyle(el);
         const fill = backdrop(el);
