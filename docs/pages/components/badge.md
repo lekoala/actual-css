@@ -14,7 +14,7 @@ removable tag (see [combobox](../forms/combobox.md)).
 - Use `.sm` or `.lg` to scale the badge locally.
 - Use `.compact` or `.spacious` on a context to change geometry without changing the label or icon size.
 - Can be used inline in headings.
-- Can be used as a count badge.
+- Add `.count` for a numeric counter, see [Counter](#counter).
 - Can be used as a stable dot badge when empty and given an accessible name.
 - Empty badges render as dots. The element must be truly empty: no text and no whitespace.
 
@@ -46,6 +46,7 @@ optional `.inline-size-full` utility — when a full-width badge is intentional.
 | --------------- | ----------- | ----------------------------------------- |
 | `.badge`        | Component   | Compact label; soft by default.           |
 | `.badge:empty`  | Composition | Truly-empty badge renders as a solid dot. |
+| `.count`        | Modifier    | Numeric counter: a disc that grows.       |
 | `.dot`          | Composition | Status dot inside a badge.                |
 | `.avatar`       | Composition | Leading avatar sized to the badge.        |
 | Shared intents  | Intent      | `.primary`, `.secondary`, `.success`, …   |
@@ -67,13 +68,27 @@ The shared intents are `.primary`, `.secondary`, `.success`, `.warning` and
 ```html demo
 <button type="button" class="btn ghost" aria-label="Notifications">
   <i class="ti ti-bell" aria-hidden="true"></i>
-  <span class="badge danger solid" aria-label="12 unread notifications">12</span>
+  <span class="badge danger solid count" aria-label="12 unread notifications">12</span>
 </button>
 
 <button type="button" class="btn secondary soft" aria-label="Notifications">
   <i class="ti ti-bell" aria-hidden="true"></i>
   <span class="badge danger" aria-label="Errors!"></span>
 </button>
+```
+
+## Counter
+
+`.count` tightens the padding for a number (unread, notifications, items in a
+cart): one or two digits fill a disc, and a longer value such as `99+` grows
+into a pill. It works with every variant and size.
+
+```html demo
+<span class="badge primary count">8</span>
+<span class="badge primary count">12</span>
+<span class="badge primary count">99+</span>
+<span class="badge danger solid sm count">4</span>
+<span class="badge outline lg count">42</span>
 ```
 
 ## Status dot

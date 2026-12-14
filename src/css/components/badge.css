@@ -73,6 +73,8 @@
   flex: none;
   inline-size: fit-content;
   max-inline-size: 100%;
+  /* Never narrower than tall: a one-character label is a disc, not a sliver. */
+  min-inline-size: var(--badge-size);
   min-block-size: var(--badge-size);
   padding-inline: var(--badge-pad-x);
   border: var(--border-width) var(--ui-border-style, solid) var(--badge-border);
@@ -102,6 +104,15 @@
   --badge-size: 1.875rem;
   --badge-font-size: var(--font-size-sm);
   --badge-dot-size: 0.625rem;
+}
+
+/* A counter: the tight padding keeps one or two digits inside the disc that
+   min-inline-size draws, and longer values (99+) grow into a pill. Tabular
+   digits stop the width jumping as the count changes. Independent of the
+   variant and size classes: a count can be soft, solid, outline, sm or lg. */
+.badge.count {
+  --badge-pad-x: calc(var(--badge-size) / 6);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Decorative children follow the badge's optical size. Text, the .close
