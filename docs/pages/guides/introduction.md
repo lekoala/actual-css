@@ -18,7 +18,7 @@ One stylesheet link, semantic markup, no JavaScript.
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>My first Actual CSS page</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/actual-css@0.23/dist/actual.full.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/actual-css@0.24/dist/actual.full.min.css">
   </head>
   <body>
     <main class="center">
@@ -97,7 +97,7 @@ See [modular imports](modular-import.md) for the full list and the
 To skip npm and the build step, put this link in the document’s `<head>`.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/actual-css@0.23/dist/actual.full.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/actual-css@0.24/dist/actual.full.min.css">
 ```
 
 ## Class grammar
@@ -131,7 +131,7 @@ The stylesheet includes no JavaScript. For all built-in behaviors, import
 `actual-css/js/full` in your JavaScript entry file or load the CDN script once.
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/actual-css@0.23/dist/actual.full.js" type="module"></script>
+<script src="https://cdn.jsdelivr.net/npm/actual-css@0.24/dist/actual.full.js" type="module"></script>
 ```
 
 To load only selected behaviors, use individual imports in place of the full

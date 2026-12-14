@@ -1,6 +1,8 @@
 # Actual CSS Changelog
 
 ## [Unreleased]
+
+## [0.24.0] - 2026-12-14
 ### Added
 - `.dashed` and `--ui-border-style`: a stroke variant for `.card`, `.btn`, `.badge`, `.chat-bubble`, `.chat-event` and `hr`.
 - `.list-item.dashed`: a framed slot row (free time, invite, add step) that drops the dividers around it.
