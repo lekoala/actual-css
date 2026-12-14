@@ -51,20 +51,23 @@ it("a neutral outline matches the field border beside a field; intents keep thei
   );
 });
 
-it("--join-seam-color sets the line between filled buttons", async () => {
+it("filled buttons draw a seam that a plain application rule overrides", async () => {
   await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
     const seam = await view.evaluate(`(() => {
       const css = (id) => getComputedStyle(document.getElementById(id));
       return {
-        hook: css("seam-hook").borderInlineStartColor,
         defaultSeam: css("seam-default").borderInlineStartColor,
         defaultEnd: css("seam-default").borderInlineEndColor,
+        outlineSeam: css("seam-outline").borderInlineStartColor,
+        outlineEnd: css("seam-outline").borderInlineEndColor,
+        app: css("seam-app").borderInlineStartColor,
       };
     })()`);
 
-    expect(seam.hook).toBe("rgb(255, 0, 0)");
-    // Without the hook the derived hairline still draws a visible seam.
     expect(seam.defaultSeam).not.toBe(seam.defaultEnd);
+    expect(seam.outlineSeam).toBe(seam.outlineEnd);
+    // The seam rule weighs no more than .join > .btn + .btn, so no hook.
+    expect(seam.app).toBe("rgb(255, 0, 0)");
   });
 });
 

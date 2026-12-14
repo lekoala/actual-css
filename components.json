@@ -457,8 +457,7 @@
       "join-addon"
     ],
     "publicHooks": [
-      "--join-radius",
-      "--join-seam-color"
+      "--join-radius"
     ],
     "internalHooks": [
       "--join-ss",

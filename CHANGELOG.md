@@ -7,7 +7,6 @@
 - `.chat-event`: a centered system line between message rows (day change, assignment, status change).
 - `.avatar` takes the shared variants (`.soft`, `.outline`, `.surface`, `.solid`) and sizes a direct `<svg>` or `<i>` icon at half the disc.
 - `.badge.count`: a numeric counter that is a disc for one or two digits and grows into a pill for longer values.
-- `--join-seam-color`: the line between adjacent filled buttons in a `.join`, settable on the group, a region or a theme.
 
 ### Changed
 - `.chat` places every non-avatar child in the message column, so a plain `<p>` or `.prose` is an unpainted message.
@@ -15,6 +14,7 @@
 - `.avatar` is a treatment boundary: an ancestor's `.soft`, `.outline` or `.solid` no longer reaches it.
 - The resting `.avatar` disc and the `.segmented` track are a translucent neutral tint instead of `--surface-subtle`, so they stay visible on a soft card or a subtle region.
 - `.badge` is never narrower than its `--badge-size`, so a one-character label is a disc.
+- The `.join` seam between filled buttons weighs no more than `.join > .btn + .btn`, so an application rule recolors it.
 
 ### Fixed
 - `scrollspy` scrolls the active link into view inside the nav's own scroll container, never the page.

@@ -5,7 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Join outline border contract fixture</title>
   <link rel="stylesheet" href="../../src/css/actual.full.css">
-  <style>* { transition-duration: 0s !important; }</style>
+  <style>
+    * { transition-duration: 0s !important; }
+    /* An application recolors the seam with a plain rule, no hook. */
+    .app-seam > .btn + .btn { border-inline-start-color: rgb(255 0 0); }
+  </style>
 </head>
 <body>
   <!-- First in tab order: two adjacent fields share a 1px edge, so the
@@ -59,15 +63,19 @@
     <button class="btn outline icon-only" id="join-tall" type="button" aria-label="Go" style="min-block-size: 3.5rem">›</button>
   </div>
 
-  <!-- Filled buttons: the seam is a derived hairline unless the group sets
-       --join-seam-color, which must win over the specific seam selector. -->
+  <!-- Filled buttons draw a derived seam; edged variants keep their border;
+       an application rule at the group's own specificity overrides the seam. -->
   <div class="join" role="group">
     <button class="btn" type="button">Day</button>
     <button class="btn" id="seam-default" type="button">Week</button>
   </div>
-  <div class="join" role="group" style="--join-seam-color: rgb(255 0 0)">
+  <div class="join" role="group">
+    <button class="btn outline" type="button">Day</button>
+    <button class="btn outline" id="seam-outline" type="button">Week</button>
+  </div>
+  <div class="join app-seam" role="group">
     <button class="btn soft" type="button">Day</button>
-    <button class="btn soft" id="seam-hook" type="button">Week</button>
+    <button class="btn soft" id="seam-app" type="button">Week</button>
   </div>
 
   <!-- A stretched join: the full-width input takes the row, the button stays square. -->
