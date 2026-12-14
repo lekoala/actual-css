@@ -12,5 +12,14 @@
 <body>
   <!-- Transitions its colours, so the swap's restyle has something to animate. -->
   <button class="btn primary" type="button">Primary</button>
+  <!-- A page script that measures on load, as contrast-contexts does: it must
+       already run against the sources, with their imports loaded. A source
+       entry is a tree of @import rules; a built bundle has none. The sheet
+       keeps the built URL, since the request was answered, not redirected. -->
+  <script>
+    window.seenAtLoad = [...document.styleSheets].map((sheet) =>
+      [...sheet.cssRules].some((rule) => rule instanceof CSSImportRule && rule.styleSheet?.cssRules.length),
+    );
+  </script>
 </body>
 </html>

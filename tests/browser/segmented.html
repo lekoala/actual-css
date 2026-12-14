@@ -74,10 +74,23 @@
   </div>
 
   <!-- Dark scheme: the selected pill must rise above the rail, not sink. -->
-  <div data-theme="dark">
+  <!-- The island paints its surface: the rail is a translucent tint, so its
+       shade is what it darkens or lightens there. -->
+  <div data-theme="dark" id="dark-island" style="background: var(--surface); padding: 4px">
     <div class="segmented" id="dark-track" role="tablist" aria-label="Dark">
       <button class="segment" type="button" role="tab" aria-selected="true" id="dark-selected">On</button>
       <button class="segment" type="button" role="tab" aria-selected="false" tabindex="-1">Off</button>
+    </div>
+  </div>
+
+  <!-- A region on the rail's former step: the tint must still show on it. -->
+  <div id="subtle-region" style="background: var(--surface-subtle); padding: 4px">
+    <div class="segmented" id="on-subtle" role="tablist" aria-label="Subtle">
+      <button class="segment" type="button" role="tab" aria-selected="true">On</button>
+      <button class="segment" type="button" role="tab" aria-selected="false" tabindex="-1">Off</button>
+    </div>
+    <div class="segmented" id="author-fill" role="tablist" aria-label="Author" style="--segmented-bg: rgb(255 0 0)">
+      <button class="segment" type="button" role="tab" aria-selected="true">On</button>
     </div>
   </div>
 </body>

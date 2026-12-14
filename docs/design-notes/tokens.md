@@ -67,6 +67,33 @@ Actual ships a theme, not a palette. A palette lists available colors (`blue-100
 
 Color should reinforce structure and meaning, not carry them alone. Information hierarchy and semantic states should remain understandable when hue is removed or unavailable. Desaturating a composition is a useful review heuristic, not a conformance test.
 
+## Opaque structure, translucent marks
+
+**Structural surfaces take an opaque step of the surface scale; a light
+component that must stay distinct from whatever it sits on takes a translucent
+tint.** A step of the scale matches the surface of that same step: an avatar
+or a segmented track painted `--surface-subtle` vanished on a soft card or a
+subtle region, while the badge and the soft button, already tints, kept
+separating. A tint darkens or lightens what is under it, so it separates on
+every step without a context token, a region class or an inherited hook.
+
+The tint has costs, handled case by case rather than by reverting the default:
+
+- Overlap shows through it. `.avatar-stack` lays the tint over the opaque
+  role, so a neighbour never bleeds through.
+- Its contrast depends on the ground. A zone that may sit over an image
+  (`.card`, `.chat-bubble`, `.navbar`) keeps the opaque mix, so its text does
+  not take its contrast from the picture.
+- A theme may still choose an opaque or transparent fill through the
+  component hook (`--segmented-bg`, `--avatar-bg`).
+
+It is a default for new light components, not a rewrite rule. Tracks whose
+states carry meaning (`.progress`, `.meter`, `.range`, `.switch`) answer to
+their own contrast contracts and stay as they are. The
+[contrast contexts bench](../../demo/templates/contrast-contexts.html) measures
+the separation of the neutral fills on each step; its 1.1:1 mark is a reading
+aid, not a gate.
+
 ## Soft foreground calibration
 
 Calibrate soft text against the closest resting and hovered surfaces, not just

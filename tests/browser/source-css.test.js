@@ -69,3 +69,18 @@ baseTest(
   },
   60_000,
 );
+
+baseTest(
+  "a page script that measures on load already sees the sources",
+  async () => {
+    const seen = await withBrowserPage(
+      new URL("/tests/browser/source-css.html", server.url).href,
+      (view) => view.evaluate("window.seenAtLoad"),
+      { sourceCss: true },
+    );
+
+    // Both sheets hold a loaded source @import tree by the time the script runs.
+    expect(seen).toEqual([true, true]);
+  },
+  60_000,
+);

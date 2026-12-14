@@ -12,6 +12,7 @@
  *
  * Public hooks:
  * --join-radius
+ * --join-seam-color
  *
  * Internal:
  * --join-ss
@@ -106,12 +107,12 @@
    ink turns that edge into a hairline; the mix keeps a soft rim set by
    --soft-border-mix. Variants that already draw an edge, or have no fill, keep
    their border untouched. Chained :not(): a list inside :not() is above
-   the Firefox 78 floor. */
+   the Firefox 78 floor. --join-seam-color is fallback-only: this selector is
+   too specific to override, so a group, region or theme sets the hook. */
 .join > .btn + .btn:not(.outline):not(.surface):not(.ghost):not(.link) {
-  border-inline-start-color: color-mix(
-    in oklab,
-    var(--btn-border-color, var(--btn-border)),
-    var(--btn-fg) 25%
+  border-inline-start-color: var(
+    --join-seam-color,
+    color-mix(in oklab, var(--btn-border-color, var(--btn-border)), var(--btn-fg) 25%)
   );
 }
 

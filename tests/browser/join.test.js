@@ -51,6 +51,23 @@ it("a neutral outline matches the field border beside a field; intents keep thei
   );
 });
 
+it("--join-seam-color sets the line between filled buttons", async () => {
+  await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
+    const seam = await view.evaluate(`(() => {
+      const css = (id) => getComputedStyle(document.getElementById(id));
+      return {
+        hook: css("seam-hook").borderInlineStartColor,
+        defaultSeam: css("seam-default").borderInlineStartColor,
+        defaultEnd: css("seam-default").borderInlineEndColor,
+      };
+    })()`);
+
+    expect(seam.hook).toBe("rgb(255, 0, 0)");
+    // Without the hook the derived hairline still draws a visible seam.
+    expect(seam.defaultSeam).not.toBe(seam.defaultEnd);
+  });
+});
+
 it("icon-only buttons stretch to the height of labelled siblings", async () => {
   await withBrowserPage(
     fixtureUrl(FIXTURE),

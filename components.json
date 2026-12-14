@@ -107,6 +107,7 @@
     ],
     "internalHooks": [
       "--avatar-fg",
+      "--avatar-border",
       "--avatar-status-translate-x"
     ],
     "states": [
@@ -125,7 +126,8 @@
     "cssImport": "actual-css/css/components/badge",
     "docs": "https://lekoala.github.io/actual-css/site/components/badge.html",
     "classes": [
-      "badge"
+      "badge",
+      "count"
     ],
     "publicHooks": [
       "--badge-size",
@@ -455,7 +457,8 @@
       "join-addon"
     ],
     "publicHooks": [
-      "--join-radius"
+      "--join-radius",
+      "--join-seam-color"
     ],
     "internalHooks": [
       "--join-ss",

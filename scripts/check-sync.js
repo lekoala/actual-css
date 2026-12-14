@@ -12,6 +12,7 @@ const GROUPS = [
     name: "soft-tint",
     files: [
       "src/css/components/alert.css",
+      "src/css/components/avatar.css",
       "src/css/components/badge.css",
       "src/css/components/button.css",
     ],

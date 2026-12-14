@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Avatar variants fixture</title>
+  <link rel="stylesheet" href="../../src/css/actual.full.css">
+  <style>* { transition-duration: 0s !important; }</style>
+</head>
+<body>
+  <span class="avatar" id="plain"><span aria-hidden="true">JD</span></span>
+  <span class="avatar primary" id="intent"><span aria-hidden="true">JD</span></span>
+  <span class="avatar primary soft" id="soft"><svg id="soft-svg" aria-hidden="true" viewBox="0 0 24 24"></svg></span>
+  <span class="avatar primary outline" id="outline"><span aria-hidden="true">JD</span></span>
+  <span class="avatar lg" id="font-icon"><i id="font-glyph" aria-hidden="true">✓</i></span>
+
+  <!-- A treatment on an ancestor must stop at the avatar boundary. -->
+  <div class="card soft primary">
+    <span class="avatar" id="in-soft-card"><span aria-hidden="true">JD</span></span>
+  </div>
+
+  <div class="avatar-stack">
+    <span class="avatar primary soft" id="stacked-soft"><span aria-hidden="true">AB</span></span>
+    <span class="avatar outline" id="stacked-outline"><span aria-hidden="true">CD</span></span>
+  </div>
+</body>
+</html>
