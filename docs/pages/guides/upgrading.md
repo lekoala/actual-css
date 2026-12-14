@@ -27,6 +27,54 @@ jumps instead of sliding:
   `:dir()`, so Chromium before 120 and Safari before 16.4 keep the logical
   layout but no longer mirror arrows, fills or slide directions. There, a
   dropdown `.select` shows the native arrow.
+- `.avatar` is a treatment boundary: an avatar inside a `.card.soft` or a
+  `.badge.solid` no longer takes that treatment. To tint one, put the class on
+  the avatar: `.avatar.primary.soft`.
+- The resting `.avatar` disc and the `.segmented` track are a translucent
+  neutral tint instead of `--surface-subtle`, so they stay visible on a soft
+  card or a subtle region. To keep the opaque fill, redeclare the hooks on the
+  components in application CSS; the avatar keeps its variant chain:
+
+  ```css
+  .avatar { --avatar-bg: var(--ui-bg, var(--intent, var(--surface-subtle))); }
+  .segmented { --segmented-bg: var(--surface-subtle); }
+  ```
+- A `.badge` is never narrower than `--badge-size`: a one-character label
+  becomes a disc.
+
+## 0.22 to 0.23
+
+### `actual-css bundle` keeps remote imports in place
+
+The CLI bundler no longer moves a remote or absolute `@import` above the
+rules. It stays where it is written, and the bundle is refused when a local
+import flattened above it would leave it after a rule. Put remote imports at
+the top of the entry; only a bare `@layer` order statement may precede them:
+
+```css
+@layer base, theme;
+@import "https://fonts.example/inter.css";
+@import "./app.css";
+```
+
+### `actual-css bundle` refuses what it cannot rebase
+
+The bundle fails, naming the file and the reference, for:
+
+- `layer()` with empty parentheses: write `layer`, or name the layer;
+- a relative `url()` that resolves into `node_modules`, not only one authored
+  there: copy the asset into the published tree;
+- a relative `url()` in an untyped custom property when stylesheets merge or
+  the output moves: write the `url()` in the property that uses it, or make
+  it root-relative.
+
+### Rendering changes without an edit
+
+- The dialog corner `.close` has no resting fill; set `--close-bg` where a
+  band needs one.
+- `.close` follows `--btn-radius`, so it is round in the Plush and Material
+  themes.
+- A bare-query `url(?v=1)` is rebased with the stylesheet that declares it.
 
 ## 0.21 to 0.22
 
