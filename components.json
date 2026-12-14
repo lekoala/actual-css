@@ -108,8 +108,7 @@
     "internalHooks": [
       "--avatar-fg",
       "--avatar-border",
-      "--avatar-status-translate-x",
-      "--ui-"
+      "--avatar-status-translate-x"
     ],
     "states": [
       "aria-disabled",

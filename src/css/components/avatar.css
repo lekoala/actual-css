@@ -7,6 +7,9 @@
  * dots (an empty .badge child) compose around the avatar without changing its
  * meaning.
  *
+ * Shared variants (.solid, .soft, .outline, .surface) apply through --ui-*,
+ * so an icon in a tinted disc is `.avatar.primary.soft`, not a new component.
+ *
  * Public hooks:
  * --avatar-size
  * --avatar-radius
@@ -21,9 +24,6 @@
  * --avatar-fg
  * --avatar-border
  * --avatar-status-translate-x
- *
- * Shared variants (.solid, .soft, .outline, .surface) apply through --ui-*,
- * so an icon in a tinted disc is `.avatar.primary.soft`, not a new component.
  */
 /* Intent boundary — inherited intents and treatments do not tint this
    component: an avatar inside a .card.soft or a .badge.solid keeps its own.

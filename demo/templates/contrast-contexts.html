@@ -634,9 +634,12 @@
         return `<span class="badge ${merged ? "warning solid" : "outline"}">fill ${fillRatio.toFixed(2)}${merged ? " merges" : ""}</span>`;
       }
       // A field is identified by its boundary alone, so it reports one number.
-      // The border paints over the element's own fill (border-box clip).
-      const width = parseFloat(cs.borderTopWidth);
-      const edge = width > 0 ? ratio(over(rgba(cs.borderTopColor), fill), around) : 1;
+      // The border paints over the element's own fill (border-box clip). Some
+      // themes draw only one side (an underline field), so take the strongest.
+      const edge = ["Top", "Right", "Bottom", "Left"].reduce((best, side) => {
+        const painted = parseFloat(cs[`border${side}Width`]) > 0 && !["none", "hidden"].includes(cs[`border${side}Style`]);
+        return painted ? Math.max(best, ratio(over(rgba(cs[`border${side}Color`]), fill), around)) : best;
+      }, 1);
       const identified = Math.max(edge, fillRatio);
       return `<span class="badge solid ${identified >= 3 ? "success" : "warning"}">edge ${identified.toFixed(1)}</span>`;
     }
@@ -677,7 +680,13 @@
       }
     }
 
-    document.querySelector("theme-picker").addEventListener("theme-change", measure);
+    // Colors that transition would be read mid-flight: measure now, then again
+    // once every running transition has settled.
+    document.querySelector("theme-picker").addEventListener("theme-change", () => {
+      measure();
+      const running = document.getAnimations().filter((a) => a instanceof CSSTransition);
+      if (running.length) Promise.allSettled(running.map((a) => a.finished)).then(measure);
+    });
     document.getElementById("show-focus").addEventListener("change", (event) => {
       document.body.classList.toggle("cc-show-focus", event.target.checked);
     });

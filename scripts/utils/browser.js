@@ -121,18 +121,24 @@ const SOURCE_CSS = [
  * The sheet keeps the built URL as its base, so the source's own @import
  * rules are made absolute; nested imports load from src/ and resolve there.
  * Bun.WebView allows one cdp() call at a time and pauses both sheets at
- * once, so the handlers run in turn. Returns a stop function that waits for
- * them and disables the interception, which a test's own cdp() calls would
- * otherwise race.
+ * once, so the handlers run in turn. A handler that throws fails its request
+ * instead of leaving it paused, keeps the queue alive for the next one, and
+ * the stop function rethrows the first error. The stop function waits for the
+ * handlers and disables the interception, which a test's own cdp() calls
+ * would otherwise race. The patterns end in `*` so a cache-busting query
+ * still matches; answer() checks the pathname and lets the rest through.
  */
 async function serveSourceCss(view) {
   let queue = Promise.resolve();
+  let failure = null;
   const answer = async ({ requestId, request }) => {
     const built = new URL(request.url);
     const entry = SOURCE_CSS.find(([pattern]) => pattern.test(built.pathname));
     if (!entry) return view.cdp("Fetch.continueRequest", { requestId });
     const source = new URL(built.pathname.replace(entry[0], entry[1]), built);
-    const css = (await (await fetch(source)).text()).replace(
+    const response = await fetch(source);
+    if (!response.ok) throw new Error(`--src-css: ${source.href} answered ${response.status}`);
+    const css = (await response.text()).replace(
       /@import\s+(url\(\s*)?(["'])([^"']+)\2/g,
       (_, url, quote, href) => `@import ${url ?? ""}${quote}${new URL(href, source).href}${quote}`,
     );
@@ -144,20 +150,28 @@ async function serveSourceCss(view) {
     });
   };
   const onPaused = (event) => {
-    queue = queue.then(() => answer(event.data));
+    const { requestId } = event.data;
+    queue = queue.then(() =>
+      answer(event.data).catch((error) => {
+        failure ??= error;
+        return view.cdp("Fetch.failRequest", { requestId, errorReason: "Failed" }).catch(() => {});
+      }),
+    );
   };
   view.addEventListener("Fetch.requestPaused", onPaused);
   await view.cdp("Fetch.enable", {
     patterns: [
-      { urlPattern: "*/actual.full.css", requestStage: "Request" },
-      { urlPattern: "*/actual.full.min.css", requestStage: "Request" },
-      { urlPattern: "*/actual-themes.min.css", requestStage: "Request" },
+      { urlPattern: "*/actual.full.css*", requestStage: "Request" },
+      { urlPattern: "*/actual.full.min.css*", requestStage: "Request" },
+      { urlPattern: "*/actual-themes.min.css*", requestStage: "Request" },
     ],
   });
   return async () => {
-    await queue;
+    // Stop queueing first, so no request paused meanwhile outlives the wait.
     view.removeEventListener("Fetch.requestPaused", onPaused);
+    await queue;
     await view.cdp("Fetch.disable");
+    if (failure) throw failure;
   };
 }
 
@@ -296,9 +310,13 @@ export async function withBrowserPage(
     });
   }
   const stopServing = sourceCss ? await serveSourceCss(view) : null;
-  await view.navigate(url);
+  try {
+    await view.navigate(url);
+  } finally {
+    // Always release the interception, also when navigation failed.
+    await stopServing?.();
+  }
   if (sourceCss) {
-    await stopServing();
     // Also points the links at the sources, for a sheet a script adds later
     // and for a caller that reads the hrefs or their @import tree.
     const swaps = await useSourceCss(view);
