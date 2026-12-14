@@ -520,22 +520,34 @@ export async function tabUntil(view, expression, { max = 12 } = {}) {
 }
 
 /*
- * Measured rect of `selector` in page coordinates, expanded by `padding`.
- * Throws when nothing matches so a crop never silently captures 0x0.
+ * Measured rect of `selector` in page coordinates, expanded by `padding` and
+ * clamped to the document. Throws when nothing matches so a crop never
+ * silently captures 0x0.
+ *
+ * The clamp is load-bearing: Page.captureScreenshot drops the whole clip
+ * origin when x or y is negative and captures from the page's top-left, so
+ * padding past the document edge (a full-width section) returned the top of
+ * the page at the clip's size.
  */
 export async function elementRect(view, selector, { padding = 0 } = {}) {
   const rect = await view.evaluate(`(() => {
     const el = document.querySelector(${JSON.stringify(selector)});
     if (!el) return null;
     const r = el.getBoundingClientRect();
-    return { x: r.x, y: r.y + scrollY, width: r.width, height: r.height };
+    const doc = document.documentElement;
+    return {
+      x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height,
+      pageWidth: doc.scrollWidth, pageHeight: doc.scrollHeight,
+    };
   })()`);
   if (!rect) throw new Error(`No match for selector ${JSON.stringify(selector)}.`);
+  const x = Math.max(0, rect.x - padding);
+  const y = Math.max(0, rect.y - padding);
   return {
-    x: rect.x - padding,
-    y: rect.y - padding,
-    width: rect.width + padding * 2,
-    height: rect.height + padding * 2,
+    x,
+    y,
+    width: Math.min(rect.pageWidth, rect.x + rect.width + padding) - x,
+    height: Math.min(rect.pageHeight, rect.y + rect.height + padding) - y,
   };
 }
 
