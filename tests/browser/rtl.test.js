@@ -14,10 +14,17 @@ const { it, withBrowserPage } = await browserSuite();
    starts from. */
 const READ = `(scope) => {
   const part = (name) => document.querySelector(scope + ' [data-part="' + name + '"]');
-  const side = (inner, outer) => {
-    const a = inner.getBoundingClientRect();
-    const b = outer.getBoundingClientRect();
-    return a.left + a.width / 2 < b.left + b.width / 2 ? "left" : "right";
+  // A corner badge is anchored on one inline edge and shifted half its width
+  // outward, so its center lands on that anchor. A shift in the wrong
+  // direction centers it on its own far edge, which reads as the other side.
+  const corner = (badge, box) => {
+    const b = box.getBoundingClientRect();
+    const r = badge.getBoundingClientRect();
+    const style = getComputedStyle(badge);
+    const center = r.left + r.width / 2;
+    if (Math.abs(center - (b.left + parseFloat(style.left))) < 1.5) return "left";
+    if (Math.abs(center - (b.right - parseFloat(style.right))) < 1.5) return "right";
+    return "off";
   };
   const knob = (el) => {
     const track = el.getBoundingClientRect();
@@ -29,9 +36,9 @@ const READ = `(scope) => {
     getComputedStyle(el).getPropertyValue("--drawer-closed-direction").trim() === "1" ? "right" : "left";
   return {
     switch: knob(part("switch")),
-    indicator: side(part("indicator").querySelector(".indicator-item"), part("indicator")),
-    indicatorStart: side(part("indicator-start").querySelector(".indicator-item"), part("indicator-start")),
-    avatar: side(part("avatar").querySelector(".badge"), part("avatar")),
+    indicator: corner(part("indicator").querySelector(".indicator-item"), part("indicator")),
+    indicatorStart: corner(part("indicator-start").querySelector(".indicator-item"), part("indicator-start")),
+    avatar: corner(part("avatar").querySelector(".badge"), part("avatar")),
     // Serialized as an offset from the left: "12px" or "calc(100% - 12px)".
     select: getComputedStyle(part("select")).backgroundPositionX.includes("100%") ? "right" : "left",
     range: getComputedStyle(part("range")).getPropertyValue("--range-fill-from").trim() === "to left" ? "right" : "left",
