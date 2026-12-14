@@ -111,10 +111,63 @@ const SOURCE_CSS = [
 ];
 
 /*
+ * Answers each request for a built stylesheet with its source, so the page's
+ * own scripts already run against the working tree. The swap after load
+ * (useSourceCss) alone left them on the built CSS: contrast-contexts measured
+ * on load and kept the built sheet's numbers under a source-rendered screen.
+ * Rewriting the link's href from a document-start script did not help: the
+ * new load no longer blocks scripts.
+ *
+ * The sheet keeps the built URL as its base, so the source's own @import
+ * rules are made absolute; nested imports load from src/ and resolve there.
+ * Bun.WebView allows one cdp() call at a time and pauses both sheets at
+ * once, so the handlers run in turn. Returns a stop function that waits for
+ * them and disables the interception, which a test's own cdp() calls would
+ * otherwise race.
+ */
+async function serveSourceCss(view) {
+  let queue = Promise.resolve();
+  const answer = async ({ requestId, request }) => {
+    const built = new URL(request.url);
+    const entry = SOURCE_CSS.find(([pattern]) => pattern.test(built.pathname));
+    if (!entry) return view.cdp("Fetch.continueRequest", { requestId });
+    const source = new URL(built.pathname.replace(entry[0], entry[1]), built);
+    const css = (await (await fetch(source)).text()).replace(
+      /@import\s+(url\(\s*)?(["'])([^"']+)\2/g,
+      (_, url, quote, href) => `@import ${url ?? ""}${quote}${new URL(href, source).href}${quote}`,
+    );
+    return view.cdp("Fetch.fulfillRequest", {
+      requestId,
+      responseCode: 200,
+      responseHeaders: [{ name: "Content-Type", value: "text/css" }],
+      body: Buffer.from(css).toString("base64"),
+    });
+  };
+  const onPaused = (event) => {
+    queue = queue.then(() => answer(event.data));
+  };
+  view.addEventListener("Fetch.requestPaused", onPaused);
+  await view.cdp("Fetch.enable", {
+    patterns: [
+      { urlPattern: "*/actual.full.css", requestStage: "Request" },
+      { urlPattern: "*/actual.full.min.css", requestStage: "Request" },
+      { urlPattern: "*/actual-themes.min.css", requestStage: "Request" },
+    ],
+  });
+  return async () => {
+    await queue;
+    view.removeEventListener("Fetch.requestPaused", onPaused);
+    await view.cdp("Fetch.disable");
+  };
+}
+
+/*
  * Points every built stylesheet link of the loaded page at its source and
  * resolves once each replacement (imports included) has loaded, so the caller
  * never reads a style computed between the two sheets. Returns the swaps.
- * Page scripts have already run against the built CSS; measure after them.
+ * withBrowserPage serves the sources from the first request (serveSourceCss);
+ * this pass catches a link a script added later, and is the whole swap for a
+ * caller that uses it on its own, where page scripts have already run.
  *
  * Chrome for Testing 137 never fired `load` after the href change although
  * the source tree had loaded, and the promise hung the caller forever. The
@@ -229,17 +282,25 @@ export async function withBrowserPage(
     console: (type, ...args) => consoleLines.push([type, ...args.map(String)]),
   });
 
-  if (media || mediaFeatures.length > 0) {
+  const emulate = media || mediaFeatures.length > 0;
+  if (emulate || sourceCss) {
     // Bun.WebView creates its CDP session on first navigation. Use a blank
-    // document so the fixture itself still loads only once under emulation.
+    // document so the fixture itself still loads only once, already under
+    // emulation and with its stylesheets swapped at document start.
     await view.navigate("about:blank");
+  }
+  if (emulate) {
     await view.cdp("Emulation.setEmulatedMedia", {
       ...(media ? { media } : {}),
       features: mediaFeatures,
     });
   }
+  const stopServing = sourceCss ? await serveSourceCss(view) : null;
   await view.navigate(url);
   if (sourceCss) {
+    await stopServing();
+    // Also points the links at the sources, for a sheet a script adds later
+    // and for a caller that reads the hrefs or their @import tree.
     const swaps = await useSourceCss(view);
     // The report is for a person reading a probe or shot; stderr keeps probe's
     // stdout pure JSON. A test asserts the swap itself, so the report would
