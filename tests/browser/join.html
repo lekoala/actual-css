@@ -59,6 +59,17 @@
     <button class="btn outline icon-only" id="join-tall" type="button" aria-label="Go" style="min-block-size: 3.5rem">›</button>
   </div>
 
+  <!-- Filled buttons: the seam is a derived hairline unless the group sets
+       --join-seam-color, which must win over the specific seam selector. -->
+  <div class="join" role="group">
+    <button class="btn" type="button">Day</button>
+    <button class="btn" id="seam-default" type="button">Week</button>
+  </div>
+  <div class="join" role="group" style="--join-seam-color: rgb(255 0 0)">
+    <button class="btn soft" type="button">Day</button>
+    <button class="btn soft" id="seam-hook" type="button">Week</button>
+  </div>
+
   <!-- A stretched join: the full-width input takes the row, the button stays square. -->
   <div class="field" style="inline-size: 20rem">
     <div class="join">

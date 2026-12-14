@@ -5,6 +5,7 @@
 - `.dashed` and `--ui-border-style`: a stroke variant for `.card`, `.btn`, `.badge`, `.chat-bubble`, `.chat-event` and `hr`.
 - `.list-item.dashed`: a framed slot row (free time, invite, add step) that drops the dividers around it.
 - `.chat-event`: a centered system line between message rows (day change, assignment, status change).
+- `--join-seam-color`: the line between adjacent filled buttons in a `.join`, settable on the group, a region or a theme.
 
 ### Changed
 - `.chat` places every non-avatar child in the message column, so a plain `<p>` or `.prose` is an unpainted message.

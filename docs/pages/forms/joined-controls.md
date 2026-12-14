@@ -68,3 +68,5 @@ group adds a boundary and nothing else.
 - `--join-radius` — outer corner radius of the joined group. The per-corner
   values of each child are derived from it. Set it on a theme or region to reach
   every group inside; `.join.circle` stays round.
+- `--join-seam-color` — the line between adjacent filled buttons (default,
+  `.solid`, `.soft`). Set it on the group, a region or a theme.
