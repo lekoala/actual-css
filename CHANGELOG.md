@@ -12,6 +12,7 @@
 
 ### Fixed
 - `scrollspy` scrolls the active link into view inside the nav's own scroll container, never the page.
+- `.pagination` mirrors the `<i>` or `<svg>` arrow of a page control in RTL.
 
 ## [0.23.0] - 2026-12-13
 ### Added

@@ -50,3 +50,16 @@ it("a narrow pagination wraps instead of scrolling", async () => {
     { artifactName: "pagination-narrow" },
   );
 });
+
+// The row mirrors in RTL, so "previous" sits on the right: its arrow must point
+// right too, and a nested LTR pagination must not inherit the flip.
+it("pagination arrows mirror in RTL only", async () => {
+  await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
+    const transforms = await view.evaluate(`(() => ({
+      rtl: getComputedStyle(document.getElementById("rtl-arrow")).transform,
+      ltr: getComputedStyle(document.getElementById("nested-ltr-arrow")).transform,
+    }))()`);
+    expect(transforms.rtl).toBe("matrix(-1, 0, 0, 1, 0, 0)");
+    expect(transforms.ltr).toBe("none");
+  });
+});
