@@ -9,6 +9,9 @@
 - `.badge.count`: a numeric counter that is a disc for one or two digits and grows into a pill for longer values.
 
 ### Changed
+- Minimal tier raised to Chromium 120: RTL styling is `:dir(rtl)` only, with no `[dir="rtl"]` ancestor fallback or `:dir(ltr)` undo rule.
+- `.switch` moves its knob on `inset-inline-start` instead of `transform`; a theme that sets the knob's `transition` names `inset-inline-start`.
+- A dropdown `.select` keeps the native arrow in a browser without `:dir()`, instead of a chevron that RTL would put over the text.
 - `.chat` places every non-avatar child in the message column, so a plain `<p>` or `.prose` is an unpainted message.
 - `--list-item-pad-inline` defaults to `0px` instead of `0`.
 - `.avatar` is a treatment boundary: an ancestor's `.soft`, `.outline` or `.solid` no longer reaches it.

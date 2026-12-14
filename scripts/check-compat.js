@@ -120,9 +120,10 @@ const FEATURES = [
     kind: "structural",
     tier: "minimal",
   },
-  /* Subgrid is Chromium 117 — one version above Minimal's Chromium 116, which
-     is why it is not "minimal" alongside the two above. */
-  { name: "subgrid", pattern: /subgrid/gi, kind: "structural", tier: "recommended" },
+  { name: "subgrid", pattern: /subgrid/gi, kind: "structural", tier: "minimal" },
+  /* RTL is :dir() only (Chromium 120, Safari 16.4); Degraded keeps the
+     logical layout but not the physical mirroring. */
+  { name: ":dir()", pattern: /:dir\(/gi, kind: "safe-drop", tier: "minimal" },
   {
     name: "anchor positioning",
     pattern: /(?:position-anchor|position-area|anchor-name|anchor-size)\b/gi,
@@ -287,7 +288,7 @@ function vendorSignature(selector) {
    baseline selector takes that styling down with it. :has() is not listed —
    FEATURES already flags every unguarded use as structural, mixed or not. */
 const LIST_BREAKING_PSEUDOS =
-  /:(?:focus-visible|user-valid|user-invalid|target-current|popover-open|modal|autofill|fullscreen)\b/i;
+  /:(?:focus-visible|user-valid|user-invalid|target-current|popover-open|modal|autofill|fullscreen|dir)\b/i;
 
 /* :is()/:where() arguments are a forgiving selector list: an unsupported
    selector inside them is dropped alone and cannot take the rule down. */

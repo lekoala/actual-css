@@ -121,7 +121,7 @@
   background: var(--switch-knob);
   box-shadow: var(--shadow-control, none);
   transition:
-    transform var(--duration),
+    inset-inline-start var(--duration),
     background-color var(--duration);
 }
 
@@ -141,24 +141,10 @@
   background-image: var(--finish, none);
 }
 
+/* The knob travels on the logical inset, so it moves toward inline-end in
+   either direction with no RTL rule. */
 .switch:checked::before {
-  transform: translateX(var(--switch-travel));
-}
-
-/* The knob travels toward inline-end; in RTL that is leftward, so the
-    translateX sign flips. translateX is physical, not logical. Safari before
-    16.4 has no :dir(); the ancestor-attribute path is the Degraded-tier
-    fallback and the :dir() rules are dropped on their own there. */
-[dir="rtl"] .switch:checked::before {
-  transform: translateX(calc(var(--switch-travel) * -1));
-}
-
-.switch:checked:dir(ltr)::before {
-  transform: translateX(var(--switch-travel));
-}
-
-.switch:checked:dir(rtl)::before {
-  transform: translateX(calc(var(--switch-travel) * -1));
+  inset-inline-start: calc(var(--switch-knob-margin) + var(--switch-travel));
 }
 
 .switch:focus-visible {

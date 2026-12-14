@@ -92,7 +92,7 @@
     animation: actual-progress-indeterminate var(--duration-shimmer) ease-in-out infinite;
   }
 
-  :where([dir="rtl"] .progress:indeterminate) {
+  :where(.progress:indeterminate:dir(rtl)) {
     animation-direction: reverse;
   }
 }

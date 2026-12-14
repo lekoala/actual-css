@@ -185,19 +185,7 @@
 }
 
 /* The fill starts at the inline start; only the direction changes, so the
-   forced-colors gradient below follows it too. Safari before 16.4 has no
-   :dir(); the attribute path is its fallback, as in avatar.css. Each selector
-   is its own rule: a browser that rejects :dir() drops the whole rule, and the
-   :dir() rules come after the fallback so a nested LTR island beats an outer
-   [dir="rtl"] at equal specificity. */
-[dir="rtl"] .rating[role="img"] {
-  --rating-direction: to left;
-}
-
-.rating[role="img"]:dir(ltr) {
-  --rating-direction: to right;
-}
-
+   forced-colors gradient below follows it too. */
 .rating[role="img"]:dir(rtl) {
   --rating-direction: to left;
 }

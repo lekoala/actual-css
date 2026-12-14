@@ -199,14 +199,14 @@ Actual CSS is built around progressive enhancement.
 | Tier        |  Firefox |  Safari | Chromium |
 | ----------- | -------: | ------: | -------: |
 | Degraded    |      78+ |     14+ |      88+ |
-| **Minimal** | **125+** | **17+** | **116+** |
+| **Minimal** | **125+** | **17+** | **120+** |
 | Recommended |     129+ |   17.5+ |     123+ |
 
 **Degraded** — semantic HTML and core CSS remain usable. JavaScript
 enhancements are outside the supported contract.
 
-**Minimal** — full Actual support, including the JavaScript runtime. The
-runtime assumes modern browser APIs — including the native manual Popover
+**Minimal** — full Actual support, including the JavaScript runtime and
+right-to-left layouts. The runtime assumes modern browser APIs — including the native manual Popover
 transport used by interactive surfaces — and does not ship legacy
 compatibility layers or polyfills.
 

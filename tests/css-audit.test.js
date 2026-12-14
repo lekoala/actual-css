@@ -43,10 +43,11 @@ function mediaBodies(source, query) {
   return bodies;
 }
 
-/* A browser without :dir() (Safari before 16.4) drops every rule whose
-   selector list names it, so the [dir="rtl"] fallback grouped with it vanished
-   exactly where it was needed (rating, range). */
-test(":dir() never shares a selector list", () => {
+/* RTL is :dir() only (docs/design-notes/browser-support.md): an ancestor
+   [dir] selector misreads nested direction changes and dir="auto", and each
+   one needed a :dir(ltr) rule to undo it. check:compat keeps :dir() out of
+   mixed selector lists. */
+test("RTL rules are written as :dir(rtl)", () => {
   const walk = (dir) =>
     readdirSync(join(import.meta.dir, "..", dir)).flatMap((name) => {
       const path = `${dir}/${name}`;
@@ -58,11 +59,8 @@ test(":dir() never shares a selector list", () => {
     });
   for (const path of walk("src/css")) {
     for (const [, prelude] of readRules(path).matchAll(/([^{};]+)\{/g)) {
-      // Only a top-level comma makes a list; :is(a, b) does not.
-      let topLevel = prelude;
-      while (/\([^()]*\)/.test(topLevel)) topLevel = topLevel.replace(/\([^()]*\)/g, "");
-      if (prelude.includes(":dir(") && topLevel.includes(",")) {
-        throw new Error(`${path}: ":dir()" grouped in "${prelude.trim()}"`);
+      if (/\[dir[\]=]/.test(prelude) || prelude.includes(":dir(ltr)")) {
+        throw new Error(`${path}: write the RTL rule as :dir(rtl) in "${prelude.trim()}"`);
       }
     }
   }
@@ -963,14 +961,10 @@ test("the drawer body scrolls so its footer is always reachable", () => {
   expect(css).toMatch(/overscroll-behavior:\s*contain;/);
 });
 
-test("drawer RTL keeps the Degraded fallback and enhances inherited direction", () => {
+test("drawer RTL reverses the slide for both sides", () => {
   const css = readCss("src/css/components/drawer.css");
 
-  expect(css).toContain('[dir="rtl"] :where(dialog).drawer {');
-  expect(css).toContain('[dir="rtl"] :where(dialog).drawer[data-side="end"] {');
-  // Each :dir() rule is dropped on its own where unsupported, so no wrapper.
-  expect(css).not.toContain("@supports selector(:dir");
-  expect(css).toContain(":where(dialog).drawer:dir(ltr) {");
+  expect(css).toContain(":where(dialog).drawer:dir(rtl) {");
   expect(css).toContain(':where(dialog).drawer[data-side="end"]:dir(rtl) {');
 });
 

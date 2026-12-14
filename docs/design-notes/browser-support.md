@@ -8,7 +8,7 @@ edition labels. Each tier is defined by what it guarantees.
 | Actual tier |  Firefox |  Safari | Chromium | Contract                                       |
 | ----------- | -------: | ------: | -------: | ---------------------------------------------- |
 | Degraded    |      78+ |     14+ |      88+ | Semantic HTML + core CSS; JS unsupported       |
-| **Minimal** | **125+** | **17+** | **116+** | Full supported Actual experience, including JS |
+| **Minimal** | **125+** | **17+** | **120+** | Full supported Actual experience, including JS |
 | Recommended |     129+ |   17.5+ |     123+ | Target experience                              |
 
 - **Degraded** keeps useful HTML and CSS on older browsers. JavaScript is
@@ -28,9 +28,9 @@ runtime evolves.
 
 ### Native Popover and the tiers
 
-Minimal sits exactly where the manual Popover transport lands: Chromium 116,
-Firefox 125, Safari 17. That is what the floor buys, and the whole of what the
-runtime requires:
+The manual Popover transport lands at Chromium 116, Firefox 125 and Safari 17;
+Minimal's Chromium 120 comes from [right-to-left](#right-to-left). That is the
+whole of what the runtime requires:
 
 ```text
 popover="manual"
@@ -148,6 +148,26 @@ different notion from an Actual tier.
 
 Core layout and visual tokens work on all Baseline 2023 browsers. Features marked
 2024+ are gated with `@supports` or degrade gracefully through fallback values.
+
+## Right-to-left
+
+RTL is supported from Minimal up and follows one contract:
+
+- Geometry uses logical properties (`inset-inline-*`, `margin-inline-*`,
+  `padding-inline-*`), so it follows the direction with no RTL rule.
+- A physical value — a `translate`, a `scaleX()`, a gradient angle, a
+  `background-position` keyword — takes one `:dir(rtl)` rule beside it.
+- No ancestor `[dir="rtl"]` selector and no `:dir(ltr)` rule to undo one.
+  `:dir()` follows the nearest `dir` attribute, so nested direction islands
+  and `dir="auto"` resolve on their own.
+- Declare the direction with the HTML `dir` attribute, not the CSS
+  `direction` property, which `:dir()` does not read.
+
+`:dir()` lands at Chromium 120 and Safari 16.4, which sets Minimal's Chromium
+floor. Below it the logical layout still holds but physical details are not
+mirrored: an arrow points the LTR way, a fill runs from the left. Where that
+would cost usability rather than looks, the component keeps its native
+rendering instead: a dropdown `.select` keeps the native arrow there.
 
 ## Dark mode
 
