@@ -161,8 +161,9 @@
 /* Beside a field, a neutral outline action is a segment of that field and
    takes its edge; alone or among buttons it keeps its quieter --border edge.
    Without :has() the rule drops and the button keeps --border: a lighter
-   segment, still bounded. */
-.join:has(> :is(.input, .textarea, .select), > * > :is(.input, .textarea, .select)) > .btn.outline {
+   segment, still bounded. Deliberately coarse: a field anywhere inside the
+   group counts, which at worst gives the button the stronger edge. */
+.join:has(.input, .textarea, .select) > .btn.outline {
   --ui-border: var(--intent, var(--control-default-border, var(--border-control)));
   --btn-border-block-end-color: var(
     --intent,
