@@ -2,7 +2,8 @@
 
 > Initials or image representing a person or entity, composable with a status dot.
 
-- Supports initials and images.
+- Supports initials, images and icons.
+- Takes the shared intents and variants: `.avatar.primary.soft` is a tinted icon disc.
 - Can be an inert element, link, or button when the link/button has a real destination or action.
 - Stack avatars with `.avatar-stack` for overlapping group displays.
 - A status dot attaches as an empty `.badge` child; the badge carries an `aria-label` so the dot conveys its meaning to assistive tech.
@@ -74,15 +75,37 @@ initials fails that check even when the initials are `aria-hidden`.
 
 ## Class reference
 
-| Class           | Kind        | Description                            |
-| --------------- | ----------- | -------------------------------------- |
-| `.avatar`       | Component   | Initials or image in a circular box.   |
-| `.avatar-stack` | Composition | Overlapping avatar group.              |
-| `.badge:empty`  | Composition | Status dot, at the bottom-end corner.  |
-| `.sm` / `.lg`   | Size        | Optical size, on an avatar or a stack. |
+| Class           | Kind        | Description                                |
+| --------------- | ----------- | ------------------------------------------ |
+| `.avatar`       | Component   | Initials or image in a circular box.       |
+| `.avatar-stack` | Composition | Overlapping avatar group.                  |
+| `.badge:empty`  | Composition | Status dot, at the bottom-end corner.      |
+| Shared intents  | Intent      | `.primary`, `.success`, `.danger`, …       |
+| Shared variants | Variant     | `.solid`, `.soft`, `.outline`, `.surface`. |
+| `.sm` / `.lg`   | Size        | Optical size, on an avatar or a stack.     |
 
 `.avatar` works on `div`, `a` and `button`. The status dot is an empty
 `.badge` inside an `.avatar`, and needs an `aria-label` of its own.
+
+## Icons and variants
+
+An avatar holds an icon as well as a person: a feature, a file type, an event
+in a list or a settings row (icon circle, icon badge, tinted icon). An intent
+alone fills the disc; add `.soft` for a tint, `.outline` for a ring, `.surface`
+for a neutral one. A direct `<svg>` or icon-font `<i>` reads at half the disc,
+whatever the size.
+
+```html demo
+<span class="avatar"><i class="ti ti-calendar" aria-hidden="true"></i></span>
+<span class="avatar primary"><i class="ti ti-calendar" aria-hidden="true"></i></span>
+<span class="avatar primary soft"><i class="ti ti-calendar" aria-hidden="true"></i></span>
+<span class="avatar primary outline"><i class="ti ti-calendar" aria-hidden="true"></i></span>
+<span class="avatar success soft lg"><i class="ti ti-check" aria-hidden="true"></i></span>
+<span class="avatar danger soft lg"><i class="ti ti-file-alert" aria-hidden="true"></i></span>
+```
+
+A treatment on an ancestor stops at the avatar: one inside a `.card.soft` or a
+`.badge.solid` keeps its own colors. A photo covers the `.outline` ring.
 
 ## Avatar stack
 

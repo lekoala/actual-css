@@ -107,7 +107,9 @@
     ],
     "internalHooks": [
       "--avatar-fg",
-      "--avatar-status-translate-x"
+      "--avatar-border",
+      "--avatar-status-translate-x",
+      "--ui-"
     ],
     "states": [
       "aria-disabled",
@@ -125,7 +127,8 @@
     "cssImport": "actual-css/css/components/badge",
     "docs": "https://lekoala.github.io/actual-css/site/components/badge.html",
     "classes": [
-      "badge"
+      "badge",
+      "count"
     ],
     "publicHooks": [
       "--badge-size",

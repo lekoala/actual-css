@@ -19,21 +19,31 @@
  *
  * Internal:
  * --avatar-fg
+ * --avatar-border
  * --avatar-status-translate-x
+ *
+ * Shared variants (.solid, .soft, .outline, .surface) apply through --ui-*,
+ * so an icon in a tinted disc is `.avatar.primary.soft`, not a new component.
  */
-/* Intent boundary — inherited intents do not tint this component.
-   Local intent classes still win because :where() has zero specificity. */
+/* Intent boundary — inherited intents and treatments do not tint this
+   component: an avatar inside a .card.soft or a .badge.solid keeps its own.
+   Local classes still win because :where() has zero specificity. */
 :where(.avatar) {
   --intent: initial;
   --intent-fg: initial;
+  --intent-soft-fg: initial;
+  --ui-bg: initial;
+  --ui-fg: initial;
+  --ui-border: initial;
 }
 
 .avatar {
   --avatar-size: var(--avatar-stack-size, 2.25rem);
   --avatar-radius: var(--radius-full);
   --avatar-font-size: var(--avatar-stack-font-size, var(--font-size-sm));
-  --avatar-bg: var(--intent, var(--surface-subtle));
-  --avatar-fg: var(--intent-fg, var(--tone-fg, var(--text-muted)));
+  --avatar-bg: var(--ui-bg, var(--intent, var(--surface-subtle)));
+  --avatar-fg: var(--ui-fg, var(--intent-fg, var(--tone-fg, var(--text-muted))));
+  --avatar-border: var(--ui-border, transparent);
 
   position: relative;
   display: inline-grid;
@@ -45,6 +55,10 @@
   border: 0;
   border-radius: var(--avatar-radius);
   background: var(--avatar-bg);
+  /* why: the rim is an inset shadow, not a border: a border would shrink a
+     photo and frame it in the fill, while an image paints over this shadow,
+     so only an initials or icon avatar shows its .outline/.surface edge. */
+  box-shadow: inset 0 0 0 var(--border-width) var(--avatar-border);
   color: var(--avatar-fg);
   font: inherit;
   font-size: var(--avatar-font-size);
@@ -57,6 +71,28 @@
     box-shadow var(--duration),
     opacity var(--duration),
     transform var(--duration);
+}
+
+/* A soft avatar takes the badge and timeline-slot tint, not the shared opaque
+   .soft: it is a small mark like them, and the translucent fill keeps
+   separating on a subtle or raised surface. Inside .avatar-stack the tint is
+   layered over the opaque role, so a neighbour never shows through. Ink stays
+   the shared .soft one. */
+@supports (color: color-mix(in oklch, red, white)) {
+  .avatar.soft {
+    /* @sync soft-tint */
+    --ui-bg: color-mix(
+      in oklab,
+      var(--intent, var(--neutral)) calc(100% - var(--soft-bg-mix)),
+      transparent
+    );
+    --ui-border: color-mix(
+      in oklab,
+      var(--intent, var(--neutral)) calc(100% - var(--soft-border-mix, 100%)),
+      transparent
+    );
+    /* @sync soft-tint */
+  }
 }
 
 /* Forced colors wipe the background and the stack ring (box-shadow), so the
@@ -74,7 +110,7 @@
 /* The initials element (a span or an accessible <abbr title="…">) fills the box.
    text-decoration: none neutralizes the UA dotted underline on <abbr title="…">
    inside the circular avatar. */
-.avatar > :first-child:not(:where(img, picture, .badge)) {
+.avatar > :first-child:not(:where(img, picture, svg, .badge)) {
   display: inline-grid;
   place-items: center;
   inline-size: 100%;
@@ -82,6 +118,18 @@
   overflow: hidden;
   border-radius: inherit;
   text-decoration: none;
+}
+
+/* An icon reads at half the disc, the timeline slot's ratio, whatever the
+   initials size: an inline SVG directly, an icon font through its font size
+   (<i> is the icon-font convention; initials are a span or an abbr). */
+.avatar > svg {
+  inline-size: 50%;
+  block-size: 50%;
+}
+
+.avatar > i {
+  font-size: calc(var(--avatar-size) / 2);
 }
 
 .avatar > img,
@@ -205,7 +253,9 @@ a.avatar[aria-disabled="true"] {
 .avatar-stack > .avatar {
   background-color: var(--surface-opaque);
   background-image: linear-gradient(var(--avatar-bg), var(--avatar-bg));
-  box-shadow: 0 0 0 var(--avatar-stack-ring) var(--surface-opaque);
+  box-shadow:
+    0 0 0 var(--avatar-stack-ring) var(--surface-opaque),
+    inset 0 0 0 var(--border-width) var(--avatar-border);
 }
 
 .avatar-stack > .avatar + .avatar {
