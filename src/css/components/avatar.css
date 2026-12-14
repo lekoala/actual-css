@@ -79,6 +79,20 @@
    layered over the opaque role, so a neighbour never shows through. Ink stays
    the shared .soft one. */
 @supports (color: color-mix(in oklch, red, white)) {
+  /* The resting disc is the neutral badge tint, not --surface-subtle: an
+     opaque step of the surface scale vanished on a surface of that same step
+     (a soft card, a subtle region), where a tint still darkens what is under
+     it. Baseline above keeps --surface-subtle. */
+  .avatar {
+    --avatar-bg: var(
+      --ui-bg,
+      var(
+        --intent,
+        color-mix(in oklab, var(--neutral) calc(100% - var(--soft-bg-mix)), transparent)
+      )
+    );
+  }
+
   .avatar.soft {
     /* @sync soft-tint */
     --ui-bg: color-mix(

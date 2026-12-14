@@ -188,25 +188,53 @@ it("the selected edge is off by default and inherits from a theme", async () => 
   });
 });
 
-// In a dark scheme --surface-raised sits below the rail's --surface-subtle;
-// the selected pill must be the lighter of the two, as the switch knob is.
+// In a dark scheme --surface-raised sits below the rail's shade; the selected
+// pill must be the lighter of the two, as the switch knob is. The rail is a
+// translucent tint, so it is compared as painted over the island's surface.
 it("the selected pill is lighter than the rail in a dark scheme", async () => {
   await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
     const [pill, rail] = await view.evaluate(`(() => {
       const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-      const luma = (c) => {
+      const bg = (id) => getComputedStyle(document.getElementById(id)).backgroundColor;
+      const luma = (...layers) => {
         ctx.clearRect(0, 0, 1, 1);
-        ctx.fillStyle = c;
-        ctx.fillRect(0, 0, 1, 1);
+        for (const c of layers) {
+          ctx.fillStyle = c;
+          ctx.fillRect(0, 0, 1, 1);
+        }
         const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
         return 0.2126 * r + 0.7152 * g + 0.0722 * b;
       };
-      return [
-        luma(getComputedStyle(document.getElementById("dark-selected")).backgroundColor),
-        luma(getComputedStyle(document.getElementById("dark-track")).backgroundColor),
-      ];
+      return [luma(bg("dark-selected")), luma(bg("dark-island"), bg("dark-track"))];
     })()`);
     expect(pill).toBeGreaterThan(rail);
+  });
+});
+
+// The rail is a tint, not a step of the surface scale: on a region painted
+// --surface-subtle it still shades what is under it, where an opaque
+// --surface-subtle track vanished. An author --segmented-bg still wins.
+it("the rail stays distinct from a subtle region and keeps an author fill", async () => {
+  await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
+    const result = await view.evaluate(`(() => {
+      const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      const bg = (id) => getComputedStyle(document.getElementById(id)).backgroundColor;
+      const pixel = (...layers) => {
+        ctx.clearRect(0, 0, 1, 1);
+        for (const c of layers) {
+          ctx.fillStyle = c;
+          ctx.fillRect(0, 0, 1, 1);
+        }
+        return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)].join();
+      };
+      return {
+        region: pixel(bg("subtle-region")),
+        rail: pixel(bg("subtle-region"), bg("on-subtle")),
+        author: bg("author-fill"),
+      };
+    })()`);
+    expect(result.rail).not.toBe(result.region);
+    expect(result.author).toBe("rgb(255, 0, 0)");
   });
 });
 

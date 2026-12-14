@@ -230,10 +230,12 @@ The default palette is **Ink & Terra**: a near-neutral aubergine `primary`, terr
 Soft surfaces are generated from intent colors through `color-mix()`, in two
 recipes that share one ink:
 
-- **Tint** — the default `.badge` and `.alert`, and `.btn.soft`: a translucent
-  intent laid over whatever surface is underneath, with no rim. It keeps
-  separating on `--surface-subtle` and `--surface-raised`, where a fixed mix
-  with `--surface` would match the surface it sits on.
+- **Tint** — the default `.badge` and `.alert`, `.btn.soft` and `.avatar.soft`,
+  plus the resting `.avatar` disc and `.segmented` track in neutral: a
+  translucent intent laid over whatever surface is underneath, with no rim. It
+  keeps separating on `--surface-subtle` and `--surface-raised`, where a fixed
+  mix with `--surface`, or the `--surface-subtle` step itself, would match the
+  surface it sits on.
 - **Mix** — the shared `.soft` on zones (`.card`, `.chat-bubble`, `.navbar`,
   `.app-nav`): an opaque mix of `--surface` with the intent and a tinted rim.
   A zone may sit over an image, where a translucent fill would hand the text's

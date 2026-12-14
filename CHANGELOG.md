@@ -13,6 +13,7 @@
 - `.chat` places every non-avatar child in the message column, so a plain `<p>` or `.prose` is an unpainted message.
 - `--list-item-pad-inline` defaults to `0px` instead of `0`.
 - `.avatar` is a treatment boundary: an ancestor's `.soft`, `.outline` or `.solid` no longer reaches it.
+- The resting `.avatar` disc and the `.segmented` track are a translucent neutral tint instead of `--surface-subtle`, so they stay visible on a soft card or a subtle region.
 - `.badge` is never narrower than its `--badge-size`, so a one-character label is a disc.
 
 ### Fixed

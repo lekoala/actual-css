@@ -51,6 +51,9 @@ it("shared variants tint the avatar; an ancestor's treatment does not", async ()
     expect(alpha(s.outline.bg)).toBe(0);
     expect(s.outline.shadow).toContain("inset");
     expect(s.outline.shadow).not.toMatch(/^rgba\(0, 0, 0, 0\)/);
+    // The resting disc is a tint, so it still shades a surface of the
+    // --surface-subtle step it used to paint opaquely.
+    expect(alpha(s.plain.bg)).toBeLessThan(1);
     // The default avatar draws no visible rim.
     expect(s.plain.shadow).toMatch(/^rgba\(0, 0, 0, 0\)/);
     // A .card.soft.primary around it leaves the avatar as it is elsewhere.
