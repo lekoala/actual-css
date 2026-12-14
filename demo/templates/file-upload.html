@@ -36,24 +36,19 @@
     /*                                                                     */
     /* Dropzone ships behaviour plus an optional stylesheet, not loaded    */
     /* here: the rows are an Actual .list from previewTemplate, so the     */
-    /* drop target is the one surface left to draw.                        */
+    /* drop target is a dashed card; its edge ink and drag state remain.   */
     /* ================================================================== */
+
+    /* A drop target is a control boundary: the 3:1 control edge, since
+       a dashed --border nearly vanishes on the subtle fill. */
     .upload-zone {
-      display: grid;
-      justify-items: center;
-      gap: var(--space-20);
-      padding: var(--space-50) var(--space-40);
-      border: var(--border-width) dashed var(--border-control);
-      border-radius: var(--radius);
-      background: var(--surface-subtle);
-      color: var(--text-muted);
-      text-align: center;
+      --ui-border: var(--border-control);
     }
 
     /* Written by Dropzone while files hover the zone. */
     .upload-zone.dz-drag-hover {
-      border-style: solid;
-      border-color: var(--state-selected);
+      --ui-border-style: solid;
+      --ui-border: var(--state-selected);
     }
 
     /* ================================================================== */
@@ -140,8 +135,8 @@
         </header>
         <div class="field">
           <span class="field-label" id="documents-label">Documents</span>
-          <div class="upload-zone" id="documents" aria-labelledby="documents-label">
-            <p>Drop files here</p>
+          <div class="upload-zone card subtle dashed stack items-center text-center" id="documents" aria-labelledby="documents-label">
+            <p class="muted">Drop files here</p>
             <button class="btn outline sm" type="button" hidden>Browse files</button>
             <input class="file" type="file" name="documents" multiple accept="image/*,application/pdf" aria-labelledby="documents-label">
           </div>

@@ -68,7 +68,7 @@
   padding: var(--card-pad);
   background: var(--card-bg);
   color: var(--card-fg);
-  border: var(--border-width) solid var(--ui-border, var(--border));
+  border: var(--border-width) var(--ui-border-style, solid) var(--ui-border, var(--border));
   /* Fallback-only: a theme or region sets --card-radius for every card. */
   border-radius: var(--card-radius, var(--radius-lg));
 }
@@ -127,6 +127,11 @@
   margin-block-start: auto;
 }
 
+/* A whole-tile action, such as a dashed "new project" slot. */
+button.card {
+  cursor: pointer;
+}
+
 .card.raised {
   box-shadow: var(--shadow);
 }
@@ -140,7 +145,7 @@
 
 @media print {
   .card {
-    border: var(--border-width) solid CanvasText;
+    border: var(--border-width) var(--ui-border-style, solid) CanvasText;
     break-inside: avoid;
   }
 }

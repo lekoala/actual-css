@@ -35,9 +35,29 @@
  * Intent list source of truth: intents.css. Components consume --intent* tokens
  * instead of re-listing intent classes.
  *
+ * .dashed is a fourth axis, the stroke: it sets --ui-border-style, which
+ * .card, .btn, .badge, .chat-bubble, .chat-event, hr and .list-item read.
+ * It restyles a border the treatment already draws and never adds one, so
+ * .btn.link.dashed stays frameless and a transparent rim stays invisible —
+ * except on .list-item, where it draws the slot frame (list.css).
+ *
  * Public hooks:
  * --soft-border-mix (fallback-only: a soft rim of that weight on every recipe)
+ * --ui-border-style (local to its element: dotted, double…)
  */
+
+/* why: not inherited, so the stroke stays on the element that asks for it —
+   the button and the hr inside a .card.dashed keep a solid line without a
+   reset on every component boundary. An engine without @property inherits it
+   instead: nested borders turn dashed, a cosmetic loss only. */
+@property --ui-border-style {
+  syntax: "*";
+  inherits: false;
+}
+
+.dashed {
+  --ui-border-style: dashed;
+}
 .solid {
   --ui-bg: var(--intent, var(--neutral));
   --ui-fg: var(--intent-fg, var(--neutral-fg));

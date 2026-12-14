@@ -238,10 +238,6 @@
   margin: 0;
 }
 
-.admini-user-card.is-pending {
-  border-style: dashed;
-}
-
 /* The card footer slot lays out the row and pins it to the card bottom, so
    action rows align across the grid; the actions sit on the card's axis. */
 .admini-user-card-actions {

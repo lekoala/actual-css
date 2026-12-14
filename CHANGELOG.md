@@ -1,6 +1,15 @@
 # Actual CSS Changelog
 
 ## [Unreleased]
+### Added
+- `.dashed` and `--ui-border-style`: a stroke variant for `.card`, `.btn`, `.badge`, `.chat-bubble`, `.chat-event` and `hr`.
+- `.list-item.dashed`: a framed slot row (free time, invite, add step) that drops the dividers around it.
+- `.chat-event`: a centered system line between message rows (day change, assignment, status change).
+
+### Changed
+- `.chat` places every non-avatar child in the message column, so a plain `<p>` or `.prose` is an unpainted message.
+- `--list-item-pad-inline` defaults to `0px` instead of `0`.
+
 ### Fixed
 - `scrollspy` scrolls the active link into view inside the nav's own scroll container, never the page.
 

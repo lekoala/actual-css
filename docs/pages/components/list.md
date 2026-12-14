@@ -99,6 +99,43 @@ add `.items-start` to the row, or to the `.list` for every row, so the leading
 avatar and the trailing control stay on the title line instead of floating
 mid-paragraph (top-align, align to first line).
 
+## Slots
+
+A `.dashed` row is a slot among the rows: a free time in a schedule, an
+invitation to send, a step to add (placeholder row, empty slot, availability).
+It draws its own frame, so the dividers around it drop. In `.grouped` the
+frame sits inside the gutter and the content stays aligned with the other
+rows. An add action that closes the list is a `.btn.dashed` after it.
+
+```html demo
+<div class="stack" style="max-inline-size: 34rem">
+  <ul class="list grouped">
+    <li class="list-item">
+      <time datetime="09:00">09:00</time>
+      <span class="list-item-content">
+        <strong class="list-item-title">Design review</strong>
+        <span class="list-item-text">45 min · Room 2</span>
+      </span>
+    </li>
+    <li class="list-item dashed">
+      <time class="muted" datetime="10:00">10:00</time>
+      <span class="list-item-content muted">Free slot</span>
+      <button class="btn soft primary sm" type="button">Book</button>
+    </li>
+    <li class="list-item">
+      <time datetime="10:30">10:30</time>
+      <span class="list-item-content">
+        <strong class="list-item-title">Customer call</strong>
+        <span class="list-item-text">30 min · Video</span>
+      </span>
+    </li>
+  </ul>
+  <button class="btn outline dashed" type="button">
+    <i class="ti ti-plus" aria-hidden="true"></i> Add meeting
+  </button>
+</div>
+```
+
 ## Row actions
 
 Do not attach click JavaScript to the entire row. Use a link for navigation and
@@ -207,3 +244,4 @@ done task, todo item, check off).
   a bare list. `.grouped` replaces that leading divider with its shell border.
   The final row deliberately has no trailing divider.
 - `--list-radius` controls the corner radius of the `.grouped` shell.
+- `--ui-border-style` on a `.dashed` row sets another stroke, such as `dotted`.

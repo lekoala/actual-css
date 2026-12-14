@@ -58,9 +58,10 @@ Dropzone's `dz-success` and `dz-error` classes. The thumbnail starts
 `hidden` and a `thumbnail` listener reveals it; until then the avatar shows
 the file extension.
 
-The drop target is the one piece left to draw: a dashed `--border-control`
-outline on `--surface-subtle`, with a `.dz-drag-hover` rule (Dropzone writes
-the class while files hover the zone). Put a native `.file` input in the zone
+The drop target is a `.card.subtle.dashed` with `--ui-border` set to
+`--border-control`, plus a `.dz-drag-hover` rule (Dropzone writes the class
+while files hover the zone) that sets `--ui-border-style: solid` and
+`--ui-border`. Put a native `.file` input in the zone
 for the no-JavaScript case and remove it at init, as the template does:
 Dropzone appends its own hidden input to `<body>`.
 

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashed stroke and chat event fixture</title>
+  <link rel="stylesheet" href="../../src/css/actual.full.css">
+  <style>
+    * { transition-duration: 0s !important; }
+
+    /* A thick border makes the frame edges exact to measure. */
+    .list { --border-width: 2px; inline-size: 480px; }
+    .chat-log { inline-size: 480px; }
+  </style>
+</head>
+<body>
+  <!-- The stroke stays on the element that asks for it. -->
+  <article class="card dashed" id="card">
+    <button class="btn outline" type="button" id="nested-btn">Nested</button>
+    <hr id="nested-hr">
+  </article>
+
+  <button class="btn outline dashed" type="button" id="btn">Add member</button>
+  <button class="btn link dashed" type="button" id="link">Link</button>
+  <span class="badge outline dashed" id="badge">Draft</span>
+  <hr class="dashed" id="hr">
+  <article class="card dashed" id="dotted" style="--ui-border-style: dotted">Dotted</article>
+
+  <!-- Wrapped rows, bare list: a dashed row between plain rows, then two
+       dashed rows in a row, last in the list. -->
+  <ul class="list" id="wrapped">
+    <li id="w1"><div class="list-item">One</div></li>
+    <li id="w2"><div class="list-item dashed" id="w2-row">Free slot</div></li>
+    <li id="w3"><div class="list-item">Three</div></li>
+    <li id="w4"><div class="list-item dashed" id="w4-row">Free slot</div></li>
+    <li id="w5"><div class="list-item dashed" id="w5-row">Free slot</div></li>
+  </ul>
+
+  <!-- Direct rows, grouped list: the frame sits on the gutter and the content
+       stays on the plain rows' axis. -->
+  <div class="list grouped" id="direct">
+    <div class="list-item" id="d1"><span id="d1-text">One</span></div>
+    <div class="list-item dashed" id="d2"><span id="d2-text">Free slot</span></div>
+    <div class="list-item dashed" id="d3">Free slot</div>
+    <div class="list-item" id="d4">Four</div>
+  </div>
+
+  <div class="stack chat-log" role="log" aria-label="Activity">
+    <p class="chat-event" id="event">Ada created the task · <time datetime="2026-12-14T08:52">08:52</time></p>
+    <div class="chat chat-start" id="plain-chat">
+      <div class="chat-header">Ada</div>
+      <p id="plain">Picked it up from the front desk.</p>
+    </div>
+    <p class="chat-event surface dashed" id="framed">Ada moved the deadline</p>
+  </div>
+</body>
+</html>

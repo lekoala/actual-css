@@ -81,6 +81,21 @@ Reach for `.surface` when a secondary action must sit on an opaque, neutral
 chip: `.outline` lets whatever is behind it show through, and `.soft` is the
 intent-tinted treatment (its baseline fallback uses `--surface-subtle`).
 
+Add `.dashed` to a bordered variant for an add or invite action that closes a
+list or a panel (add row, add member, new item). `.ghost` and `.link` have no
+visible border, so `.dashed` changes nothing on them.
+
+```html demo
+<div class="stack" style="max-inline-size: 24rem">
+  <button class="btn outline dashed" type="button">
+    <i class="ti ti-user-plus" aria-hidden="true"></i> Invite member
+  </button>
+  <button class="btn surface dashed sm" type="button">
+    <i class="ti ti-plus" aria-hidden="true"></i> Add step
+  </button>
+</div>
+```
+
 None of the three gives an opaque fill *under* an intent-colored border —
 `.surface` keeps the neutral `--border`, and `.outline` has no fill. Set
 `--ui-bg` on the element for that combination; it is the variant relay every

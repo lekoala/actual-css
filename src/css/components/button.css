@@ -75,7 +75,8 @@
     calc((var(--btn-min-size) - 1lh - var(--btn-border-block)) / 2)
   );
   padding-inline: var(--btn-pad-x);
-  border: var(--border-width) solid var(--btn-border-color, var(--btn-border));
+  border: var(--border-width) var(--ui-border-style, solid)
+    var(--btn-border-color, var(--btn-border));
   border-block-end-color: var(
     --btn-border-block-end-color,
     var(--btn-border-color, var(--btn-border))

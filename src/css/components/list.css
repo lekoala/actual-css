@@ -13,11 +13,16 @@
  * --list-current-inset-block
  * --list-divider
  * --list-radius
+ *
+ * Internal:
+ * --list-slot-inset
  */
 .list {
   --list-item-min-size: var(--control-size-lg);
   --list-item-pad-block: var(--space-30);
-  --list-item-pad-inline: 0;
+  /* why: a length, not a bare 0 — the dashed row does math with it, and a
+     unitless 0 inside min()/calc() voids the declaration. */
+  --list-item-pad-inline: 0px;
   --list-item-gap: var(--gap);
   --list-divider: var(--border-width) solid var(--border);
 
@@ -94,6 +99,43 @@
 .list.grouped > :where(.list-item:last-child) {
   border-end-start-radius: max(0px, calc(var(--list-radius) - var(--border-width)));
   border-end-end-radius: max(0px, calc(var(--list-radius) - var(--border-width)));
+}
+
+/*
+ * Dashed row — a slot among the rows: a free time, an invitation to send, a
+ * step to add. Unlike .dashed elsewhere it draws a frame the row did not have,
+ * so it also owns its spacing. Inside .grouped the frame sits on the gutter
+ * and the content stays on the other rows' axis; a bare list has no gutter to
+ * share, so the frame takes a minimal inner one.
+ * The frame replaces the divider above it (same border-block-start, higher
+ * specificity), and the next row drops its own.
+ */
+.list > .list-item.dashed,
+.list > li > .list-item.dashed {
+  /* Half the gutter outside the frame, the rest inside: inset + frame +
+     padding = gutter keeps the content on the axis. The first max() term only
+     wins without a gutter, where the frame needs one of its own. */
+  --list-slot-inset: min(calc(var(--list-item-pad-inline) / 2), var(--space-20));
+
+  margin: var(--space-20) var(--list-slot-inset);
+  padding-inline: max(
+    calc(var(--space-20) - var(--list-item-pad-inline)),
+    calc(var(--list-item-pad-inline) - var(--list-slot-inset) - var(--border-width))
+  );
+  border: var(--border-width) var(--ui-border-style) var(--border);
+  border-radius: var(--radius);
+}
+
+/* :not(.dashed): a dashed neighbour keeps the top of its own frame. */
+.list > .list-item.dashed + .list-item:not(.dashed) {
+  border-block-start: 0;
+}
+
+/* The li carries the divider in the wrapped form. Without :has() both stay,
+   and the frame sits between two lines: a doubled edge, nothing lost. */
+.list > li:has(> .list-item.dashed),
+.list > li:has(> .list-item.dashed) + li {
+  border-block-start: 0;
 }
 
 a.list-item {

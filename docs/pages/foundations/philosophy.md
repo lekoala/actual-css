@@ -167,11 +167,18 @@ filled, tinted, outlined, or on the page surface.
 
 `.ghost` and `.link` are button-only variants.
 
+`.dashed` changes the stroke, not the treatment: `.card.dashed`,
+`.btn.outline.dashed`. It restyles a border the treatment already draws, so
+a transparent rim stays invisible. Use it for slots and things to come (add,
+invite, drop here, pending). For another stroke, set `--ui-border-style`
+(`dotted`) on the element; it does not inherit.
+
 ```html demo
 <div class="stack">
   <div class="cluster">
     <button class="btn soft primary">Soft primary</button>
     <span class="badge outline success">Outline success</span>
+    <button class="btn outline dashed">Outline dashed</button>
   </div>
   <div class="alert solid warning">Solid warning</div>
 </div>

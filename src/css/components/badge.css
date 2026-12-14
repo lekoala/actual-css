@@ -75,7 +75,7 @@
   max-inline-size: 100%;
   min-block-size: var(--badge-size);
   padding-inline: var(--badge-pad-x);
-  border: var(--border-width) solid var(--badge-border);
+  border: var(--border-width) var(--ui-border-style, solid) var(--badge-border);
   /* Fallback-only: a theme or region sets --badge-radius for every badge. */
   border-radius: var(--badge-radius, var(--radius-full));
   background: var(--badge-bg);
@@ -274,6 +274,6 @@ a.badge[aria-disabled="true"] {
      printed without background graphics would vanish. */
   .badge,
   .badge:empty {
-    border: var(--border-width) solid CanvasText;
+    border: var(--border-width) var(--ui-border-style, solid) CanvasText;
   }
 }

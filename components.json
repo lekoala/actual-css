@@ -286,6 +286,7 @@
       "chat-avatar",
       "chat-bubble",
       "chat-end",
+      "chat-event",
       "chat-footer",
       "chat-header",
       "chat-start"
@@ -298,7 +299,10 @@
     "internalHooks": [
       "--chat-bubble-bg",
       "--chat-bubble-fg",
-      "--chat-bubble-border"
+      "--chat-bubble-border",
+      "--chat-event-bg",
+      "--chat-event-fg",
+      "--chat-event-border"
     ]
   },
   {
@@ -494,6 +498,9 @@
       "--list-current-inset-block",
       "--list-divider",
       "--list-radius"
+    ],
+    "internalHooks": [
+      "--list-slot-inset"
     ],
     "states": [
       "aria-current"

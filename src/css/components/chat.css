@@ -12,6 +12,9 @@
  * --chat-bubble-bg
  * --chat-bubble-fg
  * --chat-bubble-border
+ * --chat-event-bg
+ * --chat-event-fg
+ * --chat-event-border
  */
 .chat {
   --chat-gap: var(--space-30);
@@ -56,12 +59,21 @@
   font-size: var(--font-size-xs);
 }
 
-.chat-start > :is(.chat-header, .chat-bubble, .chat-footer) {
+/* Every child but the avatar is message content, so an unpainted message (an
+   assistant answer, a comment) is a plain <p> or .prose in place of the
+   bubble, on the same column and edge. */
+.chat-start > :not(.chat-avatar) {
   grid-column: 2;
 }
 
-.chat-end > :is(.chat-header, .chat-bubble, .chat-footer) {
+.chat-end > :not(.chat-avatar) {
   grid-column: 1;
+}
+
+/* Grid items never collapse margins: a <p>'s would open gaps the bubble does
+   not have. Zero specificity keeps spacing utilities available. */
+:where(.chat) > * {
+  margin-block: 0;
 }
 
 /* Intent boundary — an outer intent does not tint nested messages. */
@@ -82,7 +94,7 @@
   inline-size: fit-content;
   max-inline-size: var(--chat-max-size);
   padding: var(--space-20) var(--space-30);
-  border: var(--border-width) solid var(--chat-bubble-border);
+  border: var(--border-width) var(--ui-border-style, solid) var(--chat-bubble-border);
   border-radius: var(--radius-lg);
   background: var(--chat-bubble-bg);
   color: var(--chat-bubble-fg);
@@ -95,6 +107,44 @@
 
 .chat-end > .chat-bubble {
   border-end-end-radius: var(--radius-sm);
+}
+
+/* Event — what happened in the thread rather than what someone said: a day
+   change, an assignment, a deadline moved. A centered line between message
+   rows, never inside one. Neutral by default; the shared variants frame it
+   (.surface, .outline, .soft, and .dashed on a visible rim). */
+:where(.chat-event) {
+  --intent: initial;
+  --intent-fg: initial;
+  --intent-soft-fg: initial;
+  --ui-bg: initial;
+  --ui-fg: initial;
+  --ui-border: initial;
+}
+
+.chat-event {
+  --chat-event-bg: var(--ui-bg, transparent);
+  /* Muted under every treatment, so a framed event never reads as loud as a
+     message; only a solid fill brings its own ink (below). */
+  --chat-event-fg: var(--text-muted);
+  --chat-event-border: var(--ui-border, transparent);
+
+  inline-size: fit-content;
+  max-inline-size: min(100%, 40rem);
+  margin-block: 0;
+  margin-inline: auto;
+  padding: var(--space-10) var(--space-30);
+  border: var(--border-width) var(--ui-border-style, solid) var(--chat-event-border);
+  border-radius: var(--radius-lg);
+  background: var(--chat-event-bg);
+  color: var(--chat-event-fg);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.chat-event.solid {
+  --chat-event-fg: var(--ui-fg);
 }
 
 /* Remove the reserved avatar gutter when a message has no avatar. This is a

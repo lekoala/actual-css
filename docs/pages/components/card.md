@@ -46,6 +46,7 @@ to let that primitive control its layout and gap.
 | `.raised`  | Variant   | Elevated surface with a soft shadow.            |
 | `.subtle`  | Variant   | Lower contrast against the page surface.        |
 | `.surface` | Variant   | The page surface; intent in the text only.      |
+| `.dashed`  | Variant   | Dashed border: a slot or a pending item.        |
 | `.compact` | Density   | Tighter padding and compact descendant context. |
 
 `.surface` is a shared variant: it paints the page surface instead of
@@ -212,6 +213,36 @@ treatments on either side of it.
     <hgroup>
       <h3>Compact</h3>
       <p class="muted">Tighter padding for dense contexts.</p>
+    </hgroup>
+  </article>
+</section>
+```
+
+## Slots
+
+A dashed card stands for something that does not exist yet: a tile that
+creates a project, a drop target, an invitation still pending (placeholder,
+add card, empty slot). When the whole tile is the action, make the card the
+`<button>` or link itself.
+
+```html demo
+<section class="grid">
+  <article class="card">
+    <hgroup>
+      <h3>Product design</h3>
+      <p class="muted">12 documents</p>
+    </hgroup>
+  </article>
+
+  <button class="card dashed stack items-center justify-content-center" type="button">
+    <i class="ti ti-plus" aria-hidden="true"></i>
+    <strong>New project</strong>
+  </button>
+
+  <article class="card subtle dashed">
+    <hgroup>
+      <h3>Pending invitation</h3>
+      <p class="muted">Sent to ines@example.com</p>
     </hgroup>
   </article>
 </section>

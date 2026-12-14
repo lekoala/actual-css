@@ -73,7 +73,7 @@ hgroup > * {
    or .prose the parent owns the spacing between siblings and wins. */
 hr {
   border: 0;
-  border-block-start: var(--border-width) solid var(--border);
+  border-block-start: var(--border-width) var(--ui-border-style, solid) var(--border);
   margin-block: var(--hr-space, var(--space-60));
   margin-inline: 0;
 }
