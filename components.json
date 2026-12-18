@@ -467,6 +467,9 @@
       "--control-border",
       "--control-bg",
       "--control-fg"
+    ],
+    "states": [
+      "hidden"
     ]
   },
   {

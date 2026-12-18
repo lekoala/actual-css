@@ -101,6 +101,26 @@
   margin-inline-start: calc(var(--border-width) * -1);
 }
 
+/* Hidden form fields and hidden children must not take the outer corners or
+   the first overlap. Guarded: engines without :nth-child(An+B of S) keep the
+   :first-child / :last-child fallback above instead of dropping the rules. */
+@supports selector(:nth-child(1 of *)) {
+  .join > :nth-child(1 of :where(:not([hidden], input[type="hidden"]))) {
+    --join-ss: var(--join-radius, var(--radius));
+    --join-es: var(--join-radius, var(--radius));
+    margin-inline-start: 0;
+  }
+
+  .join > :nth-last-child(1 of :where(:not([hidden], input[type="hidden"]))) {
+    --join-se: var(--join-radius, var(--radius));
+    --join-ee: var(--join-radius, var(--radius));
+  }
+
+  .join > :nth-child(n + 2 of :where(:not([hidden], input[type="hidden"]))) {
+    margin-inline-start: calc(var(--border-width) * -1);
+  }
+}
+
 /* Seam between adjacent filled buttons (default, .solid, .soft): their border
    is transparent, so "Left Middle Right" read as one button. A quarter of the
    ink turns that edge into a hairline; the mix keeps a soft rim set by

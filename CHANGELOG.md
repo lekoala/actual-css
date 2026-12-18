@@ -1,6 +1,8 @@
 # Actual CSS Changelog
 
 ## [Unreleased]
+### Fixed
+- `.join` ignores `hidden` children and `<input type="hidden">` when assigning outer corners and the first overlap.
 
 ## [0.24.0] - 2026-12-14
 ### Added

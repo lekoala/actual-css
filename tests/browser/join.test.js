@@ -142,6 +142,67 @@ it("a keyboard-focused field stacks above the adjacent field", async () => {
   );
 });
 
+it("hidden fields and children do not take the outer corners or first overlap", async () => {
+  await withBrowserPage(
+    fixtureUrl(FIXTURE),
+    async (view) => {
+      const result = await view.evaluate(`(() => {
+        const corners = (id) => {
+          const s = getComputedStyle(document.getElementById(id));
+          return {
+            ss: s.borderStartStartRadius,
+            se: s.borderStartEndRadius,
+            es: s.borderEndStartRadius,
+            ee: s.borderEndEndRadius,
+          };
+        };
+        const rect = (id) => {
+          const r = document.getElementById(id).getBoundingClientRect();
+          return { left: r.left, right: r.right };
+        };
+        return {
+          refFirstCorners: corners("ref-first"),
+          refLastCorners: corners("ref-last"),
+          hiddenFirstInputCorners: corners("hidden-first-input"),
+          hiddenFirstButtonCorners: corners("hidden-first-button"),
+          hiddenLastInputCorners: corners("hidden-last-input"),
+          hiddenLastButtonCorners: corners("hidden-last-button"),
+          soloCorners: corners("hidden-solo-input"),
+          hiddenAttrFirstCorners: corners("hidden-attr-first"),
+          hiddenAttrLastCorners: corners("hidden-attr-last"),
+          refFirstRect: rect("ref-first"),
+          refLastRect: rect("ref-last"),
+          hiddenFirstJoin: rect("join-hidden-first"),
+          hiddenFirstInputRect: rect("hidden-first-input"),
+          hiddenFirstButtonRect: rect("hidden-first-button"),
+        };
+      })()`);
+
+      expect(result.refFirstCorners.ss).not.toBe("0px");
+      expect(result.refFirstCorners.se).toBe("0px");
+      expect(result.refLastCorners.ss).toBe("0px");
+      expect(result.refLastCorners.se).not.toBe("0px");
+
+      expect(result.hiddenFirstInputCorners).toEqual(result.refFirstCorners);
+      expect(result.hiddenFirstButtonCorners).toEqual(result.refLastCorners);
+      expect(result.hiddenLastInputCorners).toEqual(result.refFirstCorners);
+      expect(result.hiddenLastButtonCorners).toEqual(result.refLastCorners);
+      expect(result.hiddenAttrFirstCorners).toEqual(result.refFirstCorners);
+      expect(result.hiddenAttrLastCorners).toEqual(result.refLastCorners);
+      for (const radius of Object.values(result.soloCorners)) {
+        expect(radius).toBe(result.refFirstCorners.ss);
+      }
+
+      expect(result.hiddenFirstInputRect.left).toBeCloseTo(result.hiddenFirstJoin.left, 0);
+      expect(result.refFirstRect.right - result.refLastRect.left).toBeCloseTo(
+        result.hiddenFirstInputRect.right - result.hiddenFirstButtonRect.left,
+        0,
+      );
+    },
+    { artifactName: "join-hidden" },
+  );
+});
+
 it("a wrapped field fills its stretched wrapper", async () => {
   await withBrowserPage(
     fixtureUrl(FIXTURE),

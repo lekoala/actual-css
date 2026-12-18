@@ -85,5 +85,32 @@
       <button class="btn outline icon-only" id="join-full-icon" type="button" aria-label="Show">›</button>
     </div>
   </div>
+
+  <!-- Hidden fields and hidden children must not take the outer corners or
+       the first overlap. -->
+  <div class="join" id="join-ref" role="group">
+    <input class="input" id="ref-first" aria-label="Reference first" value="x">
+    <button class="btn outline" id="ref-last" type="button">Go</button>
+  </div>
+  <div class="join" id="join-hidden-first" role="group">
+    <input type="hidden" name="token" value="x">
+    <input class="input" id="hidden-first-input" aria-label="Hidden first" value="x">
+    <button class="btn outline" id="hidden-first-button" type="button">Go</button>
+  </div>
+  <div class="join" id="join-hidden-last" role="group">
+    <input class="input" id="hidden-last-input" aria-label="Hidden last" value="x">
+    <button class="btn outline" id="hidden-last-button" type="button">Go</button>
+    <input type="hidden" name="after" value="x">
+  </div>
+  <div class="join" id="join-hidden-solo" role="group">
+    <input type="hidden" name="before" value="x">
+    <input class="input" id="hidden-solo-input" aria-label="Hidden solo" value="x">
+    <input type="hidden" name="after" value="x">
+  </div>
+  <div class="join" id="join-hidden-attr" role="group">
+    <button class="btn" type="button" hidden>Hidden</button>
+    <button class="btn outline" id="hidden-attr-first" type="button">Day</button>
+    <button class="btn outline" id="hidden-attr-last" type="button">Week</button>
+  </div>
 </body>
 </html>

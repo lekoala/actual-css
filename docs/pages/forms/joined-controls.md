@@ -34,6 +34,7 @@ controls it groups so joined corners take precedence.
 ```
 
 `.join` handles border-radius and border collapsing between adjacent children. It works with any direct child — `.input`, `.btn`, `.select`, or `.join-addon` — plus one wrapper level (e.g. a combobox element around the native control): the wrapper receives the group corners and the inner control inherits them via `border-radius: inherit`.
+Children with the `hidden` attribute or `<input type="hidden">` are ignored when the outer corners and overlaps are assigned, so a hidden field does not flatten the group's ends (where `:nth-child(An+B of S)` is supported).
 When an `.input`, `.textarea`, or `.select` receives keyboard focus, it keeps its own inset focus outline; the group never moves the ring onto itself, so the focused segment remains identifiable.
 
 ## Class reference
