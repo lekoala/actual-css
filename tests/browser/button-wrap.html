@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Button label wrapping fixture</title>
+  <link rel="stylesheet" href="../../src/css/actual.full.css">
+  <style>
+    * { transition-duration: 0s !important; }
+  </style>
+</head>
+<body>
+  <div class="stack">
+    <button class="btn outline" id="ref-btn" type="button">Save</button>
+
+    <div id="narrow" style="inline-size: 12rem">
+      <button class="btn outline" id="narrow-btn" type="button">https://example.com/a-very-long-unbroken-path-that-must-wrap</button>
+    </div>
+
+    <div class="cluster" id="cluster" style="inline-size: 12rem">
+      <button class="btn outline" id="cluster-btn" type="button">https://example.com/another-long-unbroken-path-that-must-wrap</button>
+    </div>
+
+    <div class="join" id="join" role="group" aria-label="Endpoint" style="inline-size: 20rem">
+      <input class="input" id="join-input" aria-label="Endpoint" value="x">
+      <button class="btn outline" id="join-btn" type="button">https://example.com/long-unbroken-action-label</button>
+    </div>
+  </div>
+</body>
+</html>

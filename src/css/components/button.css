@@ -112,6 +112,10 @@
   /* why: 1.25, not 1: a wrapped label's lines touched at 1. A single line
      keeps its height, since padding-block is derived from 1lh above. */
   line-height: 1.25;
+  /* why: an unbroken label (URL, translated compound) must not widen the
+     button past its container; anywhere also lowers its min-content width
+     as a flex or grid item. */
+  overflow-wrap: anywhere;
   text-decoration: none;
   cursor: pointer;
   transition:

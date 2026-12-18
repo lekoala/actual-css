@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Changed
+- `.btn` labels wrap unbroken strings (URLs, translated compounds) inside the button instead of widening it past its container.
 - Focus removal rules use `outline: 0` instead of `outline: none`, so a later `outline-style` cannot restore the browser's medium width.
 
 ### Fixed
