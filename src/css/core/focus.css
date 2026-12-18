@@ -36,5 +36,5 @@
 }
 
 :focus:not(:focus-visible) {
-  outline: none;
+  outline: 0;
 }

@@ -2073,7 +2073,7 @@ test("every framework outline is one of the two focus contracts", () => {
     "var(--focus-ring-width) solid var(--form-invalid-border, var(--focus))",
     // Generic fallback and its pointer-focus removal.
     "var(--focus-outline, var(--focus-ring-width) solid var(--focus-outline-color, var(--focus)))",
-    "none",
+    "0",
     // Forced-colors carriers: the ring itself is a shadow or a Canvas gap.
     "2px solid transparent",
     "2px solid Canvas",

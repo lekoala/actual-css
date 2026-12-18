@@ -1,6 +1,9 @@
 # Actual CSS Changelog
 
 ## [Unreleased]
+### Changed
+- Focus removal rules use `outline: 0` instead of `outline: none`, so a later `outline-style` cannot restore the browser's medium width.
+
 ### Fixed
 - `.join` ignores `hidden` children and `<input type="hidden">` when assigning outer corners and the first overlap.
 

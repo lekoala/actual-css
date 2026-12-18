@@ -65,7 +65,7 @@
   padding-block: 0;
   padding-inline: calc((var(--otp-cell-size) - 1ch) / 2) 0;
   border: 0;
-  outline: none;
+  outline: 0;
   box-shadow: none;
   background: transparent;
   color: var(--text);
@@ -100,7 +100,7 @@
    above and draw that group ring; this selector must stay one step above it.
    No transparent outline either: forced colors would paint it as a ring. */
 .otp > input:focus-visible:not(:disabled) {
-  outline: none;
+  outline: 0;
 }
 
 .otp > input:focus ~ span {

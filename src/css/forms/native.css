@@ -105,7 +105,7 @@
 
 /* The ring goes around the visible swatch, not the larger hit area. */
 .color:focus-visible {
-  outline: none;
+  outline: 0;
 }
 
 .color:focus-visible::-webkit-color-swatch {

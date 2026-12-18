@@ -72,7 +72,7 @@
   box-shadow: var(--control-shadow, var(--shadow-inset, none));
   font-size: var(--control-font-size);
   cursor: var(--control-cursor);
-  /* No outline: none here — the core :focus fallback must survive for browsers
+  /* No outline reset here — the core :focus fallback must survive for browsers
      without :focus-visible. Pointer focus is hidden by core's
      :focus:not(:focus-visible); keyboard focus draws the inset outline below
      (invalid fields take --form-invalid-border, the documented exception). */
