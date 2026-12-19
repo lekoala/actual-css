@@ -30,49 +30,40 @@ was rejected: a second engine means two answers to "what does the bundle
 weigh", and the tokens that tooling reads (`stripComments`) only need to be
 string-aware, not a parser.
 
-Bun's CSS bundler stays out. Any target, even with `minify: false`, parses and
-reprints every declaration; that is a compatibility decision, not a size one.
-The traps below are why.
+Bun's CSS bundler stays out. Every `cssTarget`, `esnext` and `minify: false`
+included, parses and reprints every declaration; that is a compatibility
+decision, not a size one. The traps below are why.
 
 ## Bun CSS traps
 
-Last checked on 1.4.5 (`a7733435c`) and 1.4.6 canary (`b4928cbc2`).
+Last checked on 1.5.0 (`9749a871a`).
 
-### Any target, even with `minify: false`
+### Every target, `esnext` included
 
-Bun parses and reprints every declaration; there is no pass-through mode.
+`cssTarget: "esnext"` lowers nothing, but there is still no pass-through mode.
 
-- **Media features are upgraded to range syntax**: `(min-width: 48rem)`
-  becomes `(width >= 48rem)`. Range syntax needs Chrome 104 and Safari 16.4,
-  so on older browsers the query stops matching. This is the trap that breaks a
-  support floor silently.
 - **Static `color-mix()` is folded** to a literal (`oklch()` for `in oklch`),
-  custom properties included. Mixes using `var()` or `currentColor` stay
-  (Actual's 79 `color-mix()` all survive). 1.4.5 folds some with a wrong hue.
+  custom properties included. Mixes using `var()` or `currentColor` stay.
 - **Values are normalized**: `blue` → `#00f`, `0px` → `0`, a `0s` in a
-  `transition` shorthand dropped; 1.4.5 also turns `rotate: 0deg` into `none`.
-- **Rules and declarations move**: adjacent rules with the same body are
-  merged, declarations are reordered within a block.
-- **No per-browser target**: there is no `--css-target`, and
-  `Bun.build({ cssTarget })` is accepted and ignored.
-- **Parser gap in 1.4.5**: `@supports selector([attr="x"]:has(> .a))` fails —
-  an attribute selector followed by a pseudo-class, pseudo-element or
-  combinator inside `selector()`. Canary parses it.
+  `transition` shorthand dropped.
+- **Rules move**: adjacent rules with the same body are merged.
+- **Container queries are rewritten to range syntax** at every target,
+  including the Degraded floor.
 
 `@supports` conditions and selectors are left as written.
 
-### `target: "browser"` also lowers
+### Media queries follow `cssTarget`
 
-The browser target lowers against a fixed, old browser set:
+The default target (Chrome 111, Firefox 114, Safari 16.4) and `esnext` upgrade
+`(min-width: 48rem)` to `(width >= 48rem)`. Range syntax needs Chrome 104 and
+Safari 16.4, so below that the query silently stops matching: the trap that
+breaks a support floor. `target: "browser"` uses the same default.
 
-- `oklch()` becomes hex, `display-p3` and `lab` fallbacks;
-- media ranges go back to `min-width`/`max-width` (`width < 64rem` becomes
-  `max-width: calc(64rem - .02px)`);
-- `inset-inline` becomes `left`/`right`;
-- nesting is flattened, a nested selector list becoming `:is()`;
-- `:is()` rules gain `:-webkit-any()` copies (207 on Actual; 1.4.5 adds
-  `:-moz-any()` too);
-- `light-dark()` is polyfilled with `--buncss-light`/`--buncss-dark` in 1.4.5,
-  kept in canary.
+An explicit floor (`cssTarget: "chrome88,safari14,firefox78"`) keeps media
+queries matching, and also lowers:
 
-Use `target: "bun"` for CSS that already handles degradation with `@supports`.
+- `oklch()` gains hex and `lab()` fallbacks;
+- `width < 64rem` becomes `max-width: calc(64rem - .02px)`;
+- nesting is flattened, and a few `:is()` rules gain `:-webkit-any()` copies.
+
+`light-dark()` is never polyfilled, whatever the target.
