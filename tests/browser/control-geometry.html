@@ -30,6 +30,13 @@
     <button id="g-busy-lg" class="btn lg" type="button"><span class="spinner" aria-hidden="true"></span>Busy</button>
   </div>
 
+  <!-- Narrower than the input's intrinsic width (size="60") by a wide margin
+       on any font, and wide enough for "Go": the field must absorb the shrink. -->
+  <div id="narrow-row" class="join" style="inline-size: 12rem">
+    <input id="g-input-narrow" class="input" size="60" aria-label="Input narrow" value="Text">
+    <button id="g-btn-narrow" class="btn" type="button">Go</button>
+  </div>
+
   <p><span id="g-spinner" class="spinner" aria-hidden="true"></span></p>
 
   <!-- Outside any .join: a flex row stretches its items to one height, which

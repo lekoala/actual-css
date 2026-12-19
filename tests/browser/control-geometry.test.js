@@ -46,6 +46,25 @@ it("sm and lg rows keep input and button heights together", async () => {
   });
 });
 
+// A field in a join shrinks before a button does: the input's 100% width once
+// squeezed every button label into a column of letters, and an input held at
+// its intrinsic width pushed the last face out of a narrow group.
+it("a narrow join shrinks the field and keeps the button inside on one line", async () => {
+  await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
+    const r = await view.evaluate(`(() => {
+      // Plain numbers: a DOMRect does not serialize through every engine's evaluate.
+      const rect = (id) => {
+        const { right, height } = document.getElementById(id).getBoundingClientRect();
+        return { right, height };
+      };
+      return { row: rect("narrow-row"), input: rect("g-input-narrow"), btn: rect("g-btn-narrow") };
+    })()`);
+    expect(r.btn.right).toBeLessThanOrEqual(r.row.right + 0.5);
+    expect(within(r.btn.height, r.input.height)).toBe(true);
+    expect(within(r.row.height, r.input.height)).toBe(true);
+  });
+});
+
 it("a button matches the input height on its own, borders included", async () => {
   await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
     const m = await measure(view, [

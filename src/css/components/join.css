@@ -82,10 +82,13 @@
 
 /* why: inline-size: 100% resolves against the group it sizes, so every item
    overflowed and shrank; a button, whose label wraps anywhere, collapsed into
-   a column of letters. Fields take the free space as flex items instead. */
+   a column of letters. Fields take the free space as flex items instead, and
+   absorb the shrink when the group is narrow: without the zero minimum an
+   input stops at its intrinsic width and pushes the last face out. */
 .join > :is(.input, .select) {
   flex: 1 1 auto;
   inline-size: auto;
+  min-inline-size: 0;
 }
 
 .join > :first-child {
