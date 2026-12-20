@@ -27,6 +27,9 @@ export const EVENTS = {
   // Dispatched by an ajax form when the request fails (network, CORS).
   // detail: { form, submitter, error }
   ajaxError: `${ACTUAL_EVENT_PREFIX}:ajax-error`,
+  // Dispatched by a data-draft field after its stored draft was put back.
+  // detail: { field, key }
+  draftRestore: `${ACTUAL_EVENT_PREFIX}:draft-restore`,
   // Dispatched by a tablist after its selection changed, never at connect.
   // detail: { tab, panel, previousTab }
   tabChange: `${ACTUAL_EVENT_PREFIX}:tab-change`,

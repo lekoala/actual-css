@@ -46,18 +46,37 @@ const harness = `
     document.addEventListener(name, (event) => events.push(name.slice(12) + ":" + (event.detail.response?.status ?? "")));
   }
   // Last in line: records whether the browser would submit natively, and
-  // keeps the page from navigating away when it would.
+  // keeps the page from navigating away when it would, unless a test lets a
+  // submission to another window through.
   window.native = [];
+  window.letThrough = false;
   window.addEventListener("submit", (event) => {
     native.push(!event.defaultPrevented);
-    event.preventDefault();
+    if (!letThrough) event.preventDefault();
   });
   window.press = (id) => document.getElementById(id).click();
+  window.write = (id, value) => {
+    const field = document.getElementById(id);
+    field.value = value;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  window.draft = (key) => JSON.parse(sessionStorage.getItem("actual-css:draft:" + key))?.value ?? null;
+  window.restored = [];
+  document.addEventListener("actual:draft-restore", ({ detail }) => restored.push(detail.key));
 `;
 
+const page = fixtureUrl("tests/browser/ajax.html");
+const load = (view) => view.evaluate(`(() => { ${harness}; ${source} })()`);
+
+// The edit form as the server renders it on a return to the page.
+const rerenderEdit = (text) => `document.getElementById("message").innerHTML =
+  '<form id="edit" action="save" method="post" data-enhance="ajax">' +
+  '<textarea id="edit-body" name="body" data-draft="message:7">${text}</textarea>' +
+  '<button id="edit-save" type="submit">Save</button></form>'`;
+
 const withAjax = (run) =>
-  withBrowserPage(fixtureUrl("tests/browser/ajax.html"), async (view) => {
-    await view.evaluate(`(() => { ${harness}; ${source} })()`);
+  withBrowserPage(page, async (view) => {
+    await load(view);
     await run(view);
   });
 
@@ -322,5 +341,207 @@ it("composes with validation and dirty snapshots", async () => {
     expect(await view.evaluate(`${form}.hasAttribute("data-dirty")`)).toBe(true);
     await view.evaluate(`type("a@b.c")`);
     expect(await view.evaluate(`${form}.hasAttribute("data-dirty")`)).toBe(false);
+  });
+}, 60_000);
+
+// The test bundle imports ajax, and so draft, before dirty: the restored draft
+// must still read as unsaved.
+it("a draft survives leaving the page and returns as unsaved data", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`write("body", "Half a thought")`);
+    await view.navigate("about:blank");
+    await view.navigate(page);
+    await load(view);
+    await waitForBrowser(view, `document.getElementById("body").value === "Half a thought"`);
+    expect(
+      await view.evaluate(
+        `[restored, document.getElementById("comment").hasAttribute("data-dirty")]`,
+      ),
+    ).toEqual([["comment:thread-42"], true]);
+  });
+}, 60_000);
+
+it("a 422 answer re-rendering the form gets the draft back beside the server error", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => { write("body", "Too long"); press("comment-send"); })()`);
+    await view.evaluate(`reply(
+      '<form id="comment" action="save" method="post" data-enhance="validation dirty ajax" data-ajax-target="#thread">' +
+      '<textarea id="body" name="body" data-draft="comment:thread-42" aria-invalid="true"></textarea></form>',
+      { status: 422 },
+    )`);
+    await waitForBrowser(view, `document.getElementById("body").value === "Too long"`);
+    expect(await view.evaluate(`document.getElementById("body").ariaInvalid`)).toBe("true");
+  });
+}, 60_000);
+
+it("a 2xx answer discards what was sent, not what was typed during the request", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => { write("body", "First"); press("comment-send"); })()`);
+    await view.evaluate(`reply('<form id="comment" action="save" method="post" data-enhance="ajax">' +
+      '<textarea id="body" name="body" data-draft="comment:thread-42"></textarea></form>')`);
+    await waitForBrowser(view, `events.includes("response:200")`);
+    // The re-rendered form stays empty: nothing was left to restore.
+    expect(
+      await view.evaluate(`[draft("comment:thread-42"), document.getElementById("body").value]`),
+    ).toEqual([null, ""]);
+
+    await view.evaluate(
+      `(() => { write("edit-body", "Sent"); press("edit-save"); write("edit-body", "Sent, then more"); })()`,
+    );
+    await view.evaluate(`reply("")`);
+    await idle(view, "edit");
+    expect(await view.evaluate(`draft("message:7")`)).toBe("Sent, then more");
+  });
+}, 60_000);
+
+// After a save, the server renders the sent text in an edit form: a draft
+// begun from the older value still belongs to the field.
+it("after a 2xx, the sent value is a server value the draft may return to", async () => {
+  await withAjax(async (view) => {
+    const body = `document.getElementById("edit-body").value`;
+    await view.evaluate(
+      `(() => { write("edit-body", "Sent"); press("edit-save"); write("edit-body", "Sent, then more"); })()`,
+    );
+    await view.evaluate(`reply("")`);
+    await idle(view, "edit");
+    await view.evaluate(rerenderEdit("Sent"));
+    await waitForBrowser(view, `${body} === "Sent, then more"`);
+
+    // The form stays in place: the next edits start from the sent value too.
+    await view.evaluate(`(() => { write("edit-body", "Again"); press("edit-save"); })()`);
+    await view.evaluate(`reply("")`);
+    await idle(view, "edit");
+    await view.evaluate(`write("edit-body", "Again, and more")`);
+    await view.evaluate(rerenderEdit("Again"));
+    await waitForBrowser(view, `${body} === "Again, and more"`);
+
+    // Typing the saved text back leaves no draft.
+    await view.evaluate(`write("edit-body", "Again")`);
+    expect(await view.evaluate(`draft("message:7")`)).toBeNull();
+  });
+}, 60_000);
+
+it("an error status or a network failure keeps the draft", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => { write("edit-body", "Unsent"); press("edit-save"); })()`);
+    await view.evaluate(`reply("", { status: 500 })`);
+    await idle(view, "edit");
+    await view.evaluate(`(() => {
+      window.fetch = () => Promise.reject(new TypeError("Failed to fetch"));
+      press("edit-save");
+    })()`);
+    await idle(view, "edit");
+    expect(await view.evaluate("events")).toEqual(["start:", "response:500", "start:", "error:"]);
+    expect(await view.evaluate(`draft("message:7")`)).toBe("Unsent");
+  });
+}, 60_000);
+
+it("a 2xx keeps the drafts of fields the form did not send", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      document.getElementById("edit").insertAdjacentHTML("beforeend",
+        '<textarea id="unnamed" data-draft="note:unnamed"></textarea>' +
+        '<fieldset disabled><textarea id="off" name="off" data-draft="note:off"></textarea></fieldset>');
+    })()`);
+    await view.evaluate(`(() => {
+      write("unnamed", "Mine"); write("off", "Mine too"); write("edit-body", "Sent");
+      press("edit-save"); reply("");
+    })()`);
+    await idle(view, "edit");
+    expect(
+      await view.evaluate(`[draft("note:unnamed"), draft("note:off"), draft("message:7")]`),
+    ).toEqual(["Mine", "Mine too", null]);
+  });
+}, 60_000);
+
+it("keeps text fields only, even when a type changes later", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      window.warnings = [];
+      console.warn = (message) => warnings.push(message);
+      window.types = ["text", "search", "email", "url", "tel", "password", "hidden", "file"];
+      document.getElementById("edit").insertAdjacentHTML("beforeend",
+        types.map((type) => '<input id="t-' + type + '" type="' + type + '" name="' + type + '" data-draft="t:' + type + '">').join(""));
+    })()`);
+    // Warnings come from the same pass that wires the accepted fields.
+    await waitForBrowser(view, `warnings.length === 3`);
+    const stored = await view.evaluate(`(() => {
+      for (const type of types.slice(0, 6)) write("t-" + type, "x@y.z");
+      return types.filter((type) => draft("t:" + type) !== null);
+    })()`);
+    expect(stored).toEqual(["text", "search", "email", "url", "tel"]);
+
+    await view.evaluate(`(() => {
+      document.getElementById("t-text").type = "password";
+      write("t-text", "secret");
+    })()`);
+    expect(await view.evaluate(`draft("t:text")`)).toBe("x@y.z");
+  });
+}, 60_000);
+
+it("a native submission discards the draft unless canceled; a dialog submission keeps it", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => { write("body", "Kept"); press("comment-close"); })()`);
+    expect(await view.evaluate(`draft("comment:thread-42")`)).toBe("Kept");
+
+    // The harness's window listener cancels after ajax has seen the submission.
+    // One task is the contract: the discard waits one, to see a late cancel.
+    await view.evaluate(`press("comment-away")`);
+    await view.evaluate(`new Promise((resolve) => setTimeout(resolve))`);
+    expect(await view.evaluate(`draft("comment:thread-42")`)).toBe("Kept");
+
+    await view.evaluate(`(() => { letThrough = true; press("comment-away"); })()`);
+    await waitForBrowser(view, `draft("comment:thread-42") === null`);
+    expect(await view.evaluate("native")).toEqual([true, true, true]);
+
+    // A navigation that replaces the page before the task runs still discards.
+    const beforeTask = await view.evaluate(`(() => {
+      write("body", "Sent natively");
+      press("comment-away");
+      dispatchEvent(new PageTransitionEvent("pagehide"));
+      return draft("comment:thread-42");
+    })()`);
+    expect(beforeTask).toBeNull();
+  });
+}, 60_000);
+
+it("a draft gives way to a server value that changed since it began", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`write("edit-body", "Original, edited")`);
+    await view.evaluate(rerenderEdit("Original"));
+    await waitForBrowser(view, `document.getElementById("edit-body").value === "Original, edited"`);
+
+    await view.evaluate(rerenderEdit("Changed elsewhere"));
+    await waitForBrowser(view, `draft("message:7") === null`);
+    expect(await view.evaluate(`document.getElementById("edit-body").value`)).toBe(
+      "Changed elsewhere",
+    );
+  });
+}, 60_000);
+
+it("going back to the server value, by hand or by reset, removes the draft", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(
+      `(() => { write("edit-body", "Edited"); write("edit-body", "Original"); })()`,
+    );
+    expect(await view.evaluate(`draft("message:7")`)).toBeNull();
+    await view.evaluate(
+      `(() => { write("edit-body", "Edited"); document.getElementById("edit").reset(); })()`,
+    );
+    await waitForBrowser(view, `draft("message:7") === null`);
+  });
+}, 60_000);
+
+it("data-draft outside an ajax form warns and stores nothing", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      window.warnings = [];
+      console.warn = (message) => warnings.push(message);
+      document.body.insertAdjacentHTML("beforeend",
+        '<form action="save" method="post"><textarea id="loose" data-draft="loose"></textarea></form>');
+    })()`);
+    await waitForBrowser(view, `warnings.length === 1`);
+    await view.evaluate(`write("loose", "Lost")`);
+    expect(await view.evaluate(`draft("loose")`)).toBeNull();
   });
 }, 60_000);

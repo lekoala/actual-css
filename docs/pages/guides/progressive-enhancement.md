@@ -129,7 +129,7 @@ status bar, for example:
 | `actual-css/js/range`              | Range fill and named values (token `range`)                 |
 | `actual-css/js/validation`         | Form validation (token `validation`)                        |
 | `actual-css/js/dirty`              | Unsaved-changes state on forms (token `dirty`)              |
-| `actual-css/js/ajax`               | Form submission through `fetch` (token `ajax`)              |
+| `actual-css/js/ajax`               | `fetch` submission (token `ajax`), drafts on `data-draft`   |
 | `actual-css/js/status`             | Singleton status bar on `[data-status][role="status"]`      |
 | `actual-css/js/enhancement-loader` | Declared enhancement manifests                              |
 
@@ -343,6 +343,7 @@ listenable on the document; cancelable events veto the associated action when
 | `actual:ajax-start`    | an ajax request starts         | `{ form, submitter }`                |
 | `actual:ajax-response` | an ajax response arrived       | `{ form, submitter, response }`      |
 | `actual:ajax-error`    | an ajax request failed         | `{ form, submitter, error }`         |
+| `actual:draft-restore` | a `data-draft` value is back   | `{ field, key }`                     |
 | `actual:tab-change`    | after the selected tab changed | `{ tab, panel, previousTab }`        |
 | `actual:dialog-cancel` | before a native cancel close   | `{ dialog, sourceEvent }`            |
 | `actual:dismiss`       | after a `--dismiss` dismissal  | `{ trigger }`                        |

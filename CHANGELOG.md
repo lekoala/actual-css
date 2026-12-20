@@ -1,6 +1,10 @@
 # Actual CSS Changelog
 
 ## [Unreleased]
+### Added
+- `data-draft="key"`: a field of a `data-enhance="ajax"` form keeps its unsent value in `sessionStorage` until a 2xx answer, and restores it on return.
+- `actual:draft-restore` event, dispatched by a `data-draft` field whose stored value was put back.
+
 ### Changed
 - `.btn` labels wrap unbroken strings (URLs, translated compounds) inside the button instead of widening it past its container.
 - Focus removal rules use `outline: 0` instead of `outline: none`, so a later `outline-style` cannot restore the browser's medium width.

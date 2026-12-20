@@ -44,6 +44,22 @@
     <button id="shadowed-save" type="submit">Save</button>
   </form>
 
+  <div id="thread">
+    <form id="comment" action="save" method="post" data-enhance="validation dirty ajax" data-ajax-target="#thread">
+      <textarea id="body" name="body" data-draft="comment:thread-42"></textarea>
+      <button id="comment-send" type="submit">Send</button>
+      <button id="comment-close" type="submit" formmethod="dialog">Close</button>
+      <button id="comment-away" type="submit" formtarget="_blank">Elsewhere</button>
+    </form>
+  </div>
+
+  <div id="message">
+    <form id="edit" action="save" method="post" data-enhance="ajax">
+      <textarea id="edit-body" name="body" data-draft="message:7">Original</textarea>
+      <button id="edit-save" type="submit">Save</button>
+    </form>
+  </div>
+
   <form id="checked"action="save" method="post" data-enhance="validation dirty ajax">
     <input id="email" name="email" type="email" required>
     <button id="checked-save" type="submit">Save</button>

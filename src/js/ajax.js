@@ -14,9 +14,11 @@
  * Display, kept apart: with data-ajax-target, an HTML response (2xx or 422)
  * replaces the target's content, and focus lost with the old content lands in
  * the new one. Everything else only reaches the events.
- * The module never decides that a response means "saved".
+ * Display and events never decide that a response means "saved"; data-draft
+ * fields (draft.js) take a 2xx answer as saved, the convention they opt into.
  */
 
+import { discardDrafts, draftsOf } from "./draft.js";
 import { registerEnhancement } from "./enhance.js";
 import { EVENTS } from "./events.js";
 import { submissionSetting, submissionTarget } from "./form-submission.js";
@@ -120,9 +122,13 @@ function connectForm(form) {
     // keeps a last-child .spinner hidden at rest (busy.css).
     const busy = [form, submitter].filter(Boolean).map((el) => [el, el.getAttribute(BUSY)]);
     for (const [el] of busy) el.setAttribute(BUSY, "true");
+    const drafts = draftsOf(form);
     emit(EVENTS.ajaxStart, { submitter });
     try {
       const response = await fetch(url, { ...init, signal: lifetime.signal });
+      // Before display: a form re-rendered by the answer must not restore
+      // what was just saved.
+      if (response.ok) discardDrafts(drafts);
       if (response.redirected) {
         emit(EVENTS.ajaxResponse, { submitter, response });
         location.assign(response.url);
@@ -152,7 +158,24 @@ function connectForm(form) {
       // Decide first: a submission left to the browser (a dialog's Cancel)
       // goes through even while a request runs.
       const request = requestFor(form, event.submitter);
-      if (!request) return;
+      if (!request) {
+        // The native contract applies: the server refills the form it answers.
+        // A task, not now: a later listener may still cancel the submission,
+        // and microtasks run between the listeners of a user's click. pagehide
+        // backs the task up, in case the navigation replaces the page first.
+        if (submissionSetting(form, event.submitter, "method") !== "dialog") {
+          const sent = draftsOf(form);
+          const view = form.ownerDocument.defaultView;
+          const discard = () => {
+            clearTimeout(timer);
+            view.removeEventListener("pagehide", discard);
+            if (!event.defaultPrevented) discardDrafts(sent);
+          };
+          const timer = setTimeout(discard);
+          view.addEventListener("pagehide", discard);
+        }
+        return;
+      }
       event.preventDefault();
       if (!pending) send(event.submitter, request); // one request at a time
     },

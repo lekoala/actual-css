@@ -141,9 +141,73 @@ document.addEventListener("actual:ajax-error", ({ detail }) => {
 });
 ```
 
+## Keep a draft
+
+**Related terms:** unsent message, lost comment, autosave draft, restore input,
+keep typed text.
+
+`data-draft` keeps what a user typed in a field until the server takes it, so
+leaving the page or a rejected submission loses nothing. The key names the
+conversation, not the page: field ids repeat from one thread to the next.
+
+```html
+<div id="reply">
+  <form class="stack" action="/threads/42/comments" method="post"
+        data-enhance="validation ajax" data-ajax-target="#reply">
+    <label class="field">
+      <span class="field-label">Comment</span>
+      <textarea class="textarea" name="body" required
+                data-draft="comment:thread-42"></textarea>
+    </label>
+    <div class="cluster form-actions">
+      <button class="btn primary" type="submit">Send</button>
+    </div>
+  </form>
+</div>
+```
+
+- Each edit stores the value in `sessionStorage`, so the draft lasts as long
+  as the tab, through navigations and reloads.
+- A 2xx answer means saved and discards the drafts that were sent; an edit
+  made during the request stays. Any other answer or a network failure keeps
+  them. A disabled or unnamed field is not sent, so its draft stays.
+- A `422` answer may re-render the field empty: the draft fills it again,
+  beside the server error. Submissions without JavaScript still need the
+  server to refill the field.
+- A submission left to the browser discards the drafts, since the server
+  answers it as it would without JavaScript. A `method="dialog"` submission
+  keeps them.
+- A draft returns to a field rendered with the value it started from or the
+  last value a 2xx answer saved. Any other value, such as a message edited
+  elsewhere, drops it. Typing one of those values back, or resetting the
+  form, removes it too.
+- One key belongs to one field: two fields with the same key overwrite each
+  other's draft.
+- It applies to a `textarea`, including one behind a
+  [rich-text editor](rich-text.md), and to `text`, `search`, `email`, `url`
+  and `tel` inputs. Outside a `data-enhance="ajax"` form it warns and does
+  nothing.
+- Drafts stay in the tab after sign-out. On a shared device, clear the
+  `actual-css:draft:` keys of `sessionStorage` when the user signs out.
+
+A restored field receives `change`, then `actual:draft-restore` with
+`{ field, key }`. It counts as unsaved for
+[Unsaved Changes](unsaved-changes.md) when `dirty` loads with `ajax`, in the
+full bundle or the same module graph; a `dirty` module loaded later on its
+own, such as through a separate manifest entry, takes the restored draft as
+its baseline.
+
+```js
+document.addEventListener("actual:draft-restore", () => {
+  document.dispatchEvent(
+    new CustomEvent("actual:status", { detail: { message: "Draft restored." } }),
+  );
+});
+```
+
 ## With unsaved changes
 
-The module never decides that a response means "saved". With
+Display and events never decide that a response means "saved". With
 [Unsaved Changes](unsaved-changes.md), clear the dirty state from the
 application, using the data that was sent:
 
