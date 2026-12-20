@@ -320,11 +320,18 @@ packTest("packed tarball ships public exports with usable JS declarations", asyn
     writeFileSync(join(dir, "consumer.mjs"), [...imports, fixture].join("\n"));
 
     const run = await spawn(
-      "node",
+      process.execPath,
       [
-        join(ROOT, "node_modules/typescript/bin/tsc"),
+        "check",
+        "--no-pretty",
         "--module",
         "nodenext",
+        // why: bun check defaults to bundler resolution and no DOM lib, unlike
+        // tsc; a browser consumer needs both stated.
+        "--moduleResolution",
+        "nodenext",
+        "--lib",
+        "esnext,dom",
         "--allowJs",
         "--checkJs",
         "--strict",
