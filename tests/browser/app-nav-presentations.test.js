@@ -387,18 +387,24 @@ it("an aria-hidden counter stays a counter", async () => {
   }
 });
 
-it("a tile without an icon carries its counter after the label", async () => {
+// A tile is an icon, a label and a counter. Without the icon it has no rule of
+// its own, but nothing overlaps: the counter flows after the label, below it
+// under a caption and at the row end in the labelled side navigation.
+it("a tile without an icon keeps its label and counter apart", async () => {
   for (const [label, size, rail] of PRESENTATIONS) {
     await withBrowserPage(
       fixtureUrl(FIXTURE),
       async (view) => {
         if (rail) await setRail(view);
         const g = await view.evaluate(COUNTER);
-        expect(Math.abs(centreY(g.textOnlyCount) - centreY(g.textOnlyLabel)), label).toBeLessThan(
-          1,
-        );
-        expect(g.textOnlyCount.x, label).toBeGreaterThan(g.textOnlyLabel.right);
-        expect(g.textOnlyCount.right, label).toBeLessThanOrEqual(g.textOnly.right + 0.5);
+        if (label === "side") {
+          expect(Math.abs(centreY(g.textOnlyCount) - centreY(g.textOnlyLabel))).toBeLessThan(1);
+          expect(g.textOnlyCount.x).toBeGreaterThan(g.textOnlyLabel.right);
+          expect(Math.abs(g.textOnly.right - g.textOnlyCount.right - g.pad)).toBeLessThan(1);
+        } else {
+          expect(g.textOnlyCount.y, label).toBeGreaterThanOrEqual(g.textOnlyLabel.bottom);
+          expect(g.textOnlyCount.bottom, label).toBeLessThanOrEqual(g.textOnly.bottom + 0.5);
+        }
         // The label is not squeezed into the icon column of a labelled row.
         expect(g.textOnlyLabel.w, label).toBeGreaterThan(g.rem * 1.5);
       },

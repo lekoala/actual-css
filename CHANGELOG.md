@@ -33,6 +33,7 @@
 - `.app-nav` labelled side rows take the `.nav-link` gap and inline padding, so a `.nav-list` in a nav section lines up with them.
 - `.app-nav` `aria-current="true"` takes the `.nav-link` tint in labelled side navigation; the rail and the bottom bar keep the selected fill.
 - `.app-nav` hover in labelled side navigation is the `.nav-link` tint, a step under the section tint.
+- `.app-nav` tiles require an icon: a tile without one no longer fills as current in the bottom bar and on the rail.
 - Combobox demos load one shared `demo/shared/actual-combobox.css` recipe instead of four copies.
 - Demos pin `@lekoala/combobox` 0.9.0 and `@lekoala/date-picker` 0.7.0.
 

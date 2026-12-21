@@ -39,6 +39,9 @@ The icon slot accepts SVGs, images, and decorative elements such as icon-font
 
 ## Usage
 
+- A tile holds an icon, a label and an optional [counter](#counters), in that
+  order. The icon is required: it carries the current state in the bottom bar
+  and on the rail.
 - A tile is a direct-child `a` or `button`. Use a button for an action that is
   not a destination, such as a "More" button that opens a
   [drawer](drawer.md) holding the secondary destinations.

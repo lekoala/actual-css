@@ -12,8 +12,10 @@
  * list) belongs to the labelled side navigation alone, and keeps its own
  * layout there. The bottom bar has room for destinations alone.
  *
- * A .badge as a direct child of a tile is its counter: on the icon under a
- * caption, at the row end in the labelled side navigation.
+ * A tile is an icon, a label and an optional counter, in that order. The icon
+ * (svg, img or an aria-hidden element) carries the state under a caption; the
+ * counter is a .badge, on the icon there and at the row end in the labelled
+ * side navigation.
  *
  * A tile is current on aria-current="page", or "true" for section navigation:
  * its section holds the current page without being it, as on .nav-link and
@@ -134,38 +136,17 @@
   line-height: 1;
 }
 
-/* A tile without an icon has nothing else to carry its state. Without :has()
-   it shows the label color alone, and forced colors keep their frame. */
-.app-nav > :is(a, button):not(:has(> :where(svg, img, [aria-hidden="true"]:not(.badge)))) {
-  grid-auto-flow: column;
-  /* No icon line to keep: the label centres in the tile. */
-  align-content: center;
-  background: var(--app-nav-fill, transparent);
-}
-
 /* The counter rides the icon: the icon's grid cell, from the glyph's middle,
    centred on the glyph's top edge (the pill's block padding above it), as
    .indicator-item.overlap. Sharing the cell keeps it on the icon however the
    tile centres or pads its content. */
-.app-nav > :is(a, button) > .badge {
+.app-nav > :is(a, button) > :is(svg, img, [aria-hidden="true"]) ~ .badge {
   grid-area: 1 / 1;
   align-self: start;
   justify-self: start;
   margin-block-start: var(--space-10);
   margin-inline-start: 50%;
   translate: 0 -50%;
-}
-
-/* With no icon to ride, the counter follows the label on its row. Column
-   flow places it after the label: in row flow an item locked to a row is
-   placed before the auto-placed ones and took the label's cell. Without
-   :has() it overlaps the label's start. */
-.app-nav > :is(a, button):not(:has(> :where(svg, img, [aria-hidden="true"]:not(.badge)))) > .badge {
-  grid-area: 1 / auto;
-  align-self: center;
-  justify-self: auto;
-  margin: 0;
-  translate: none;
 }
 
 /* :where() keeps hover below the current tile, as when tiles were links only:
@@ -205,13 +186,6 @@
   --app-nav-ink: var(--app-nav-current-fg, var(--state-selected-fg));
 
   color: var(--ui-fg, var(--text));
-}
-
-.app-nav
-  > a:is([aria-current="page"], [aria-current="true"]):not(
-    :has(> :where(svg, img, [aria-hidden="true"]:not(.badge)))
-  ) {
-  color: var(--app-nav-ink);
 }
 
 .app-nav > a:is([aria-current="page"], [aria-current="true"])::before {

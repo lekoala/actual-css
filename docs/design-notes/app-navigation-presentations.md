@@ -151,9 +151,10 @@ nav's inline padding narrowed to `--space-10` and none on the tile, leaves
   `--state-selected-fg` is made for the fill and vanished on the bar. A
   labelled side row is its own target and fills whole. States set
   `--app-nav-fill` and `--app-nav-ink`; each presentation picks what reads
-  them, so no state rule is written twice. A tile without an icon fills whole
-  through `:has()`; without it, the label color and the forced-colors frame
-  remain. Inside a work surface, a band from edge to edge was tried for the
+  them, so no state rule is written twice. The icon is part of the tile's
+  contract: filling a tile without one took four `:not(:has())` rules for a
+  case no demo has. Such a tile keeps the label color and the forced-colors
+  frame as its cue. Inside a work surface, a band from edge to edge was tried for the
   secondary list column and dropped: next to the canvas pill it read as a
   third treatment rather than a shared one.
 - On a phone the account sits behind an "Account" button tile opening a

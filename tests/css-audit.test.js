@@ -1579,9 +1579,11 @@ test("app navigation stays semantic and app-layout owns its adaptive geometry", 
   expect(layoutCss).toMatch(
     /@media \(min-width: 48rem\)[\s\S]*\.app-layout > \.fab\s*\{[\s\S]*margin-block-end: max\(var\(--fab-offset\), env\(safe-area-inset-bottom\)\);/,
   );
-  // The icon column follows the icon hook: a fixed 1.5rem left a smaller
-  // icon's label adrift.
-  expect(layoutCss).toContain("grid-template-columns: var(--app-nav-icon-size) minmax(0, 1fr);");
+  // The icon column follows the icon: a fixed 1.5rem left a smaller icon's
+  // label adrift, and squeezed the label of a tile without one.
+  expect(layoutCss).toContain("grid-template-columns: auto 1fr;");
+  // A tile without an icon is not a second anatomy with rules of its own.
+  expect(navCss + layoutCss).not.toContain(":not(:has(> :where(svg");
   expect(layoutCss).toContain("align-items: center;");
   expect(layoutCss).toMatch(
     /@media \(min-width: 48rem\)[\s\S]*?\.app-layout > \.app-nav\s*\{[^}]*gap: var\(--space-10\);[^}]*padding-inline: var\(--space-20\);/,

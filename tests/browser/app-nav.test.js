@@ -124,8 +124,9 @@ it("forced colors paint the frame on the current tile only", async () => {
           return [d[0], d[1], d[2]].join(",");
         };
         const g = ${JSON.stringify(geometry)};
-        const top = (r) => at(r.x + r.w / 2, r.y + 0.5);
-        const inside = (r) => at(r.x + r.w / 2, r.y + 4);
+        // A quarter in: beside the centred icon and label, not on them.
+        const top = (r) => at(r.x + r.w / 4, r.y + 0.5);
+        const inside = (r) => at(r.x + r.w / 4, r.y + 4);
         return {
           currentTop: top(g.current),
           currentInside: inside(g.current),
