@@ -16,6 +16,7 @@
 - `.nav-list-actions`: a `.nav-list` row's own buttons beside its link or group, at the end of its first line, revealed on hover and focus.
 - `--nav-list-actions-size` sets the side of each `.nav-list-actions` button.
 - `issue-board` demo: an issue tracker on `.app-layout` with a search combobox, a project tree, a kanban board and a two-pane issue dialog.
+- Docs: Dialog · "Two-pane dialog" recipe with the two narrow variants and the `min-block-size: auto` trap.
 
 ### Changed
 - `.app-nav` paints a tile with `aria-current="true"` as current, as `.nav-link` and `.tab` do for section navigation.

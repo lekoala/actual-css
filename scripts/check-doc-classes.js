@@ -51,6 +51,8 @@ const DOC_DEMO_CLASSES = new Set([
   "site-menu",
   "tertiary",
   "toolbar-label",
+  "two-pane-body",
+  "two-pane-dialog",
 ]);
 
 /* Pages whose snippets deliberately show another framework's vocabulary

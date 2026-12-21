@@ -458,6 +458,149 @@ between them scrolls.
 </dialog>
 ```
 
+## Two-pane dialog
+
+**Related terms:** split dialog, sidebar dialog, master-detail dialog, settings dialog, two-column modal.
+
+A dialog with two panes is a composition of `.modal`, not a variant: size the
+dialog so its panes have a definite height to divide, give the body a bounded
+grid, and choose how the panes scroll when they stack on narrow viewports.
+
+```html demo
+<style>
+  .two-pane-dialog {
+    --modal-size: 48rem;
+
+    inline-size: var(--modal-size);
+    block-size: min(30rem, 100%);
+  }
+
+  /* A div child skips the padded form/.stack wrapper: the body is full-bleed
+     and each pane owns its padding. */
+  .two-pane-body {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 12rem) minmax(0, 1fr);
+    min-block-size: 0;
+  }
+
+  .two-pane-body > * {
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .two-pane-body > :first-child {
+    padding: var(--space-30);
+    border-inline-end: var(--border-width) solid var(--border);
+  }
+
+  .two-pane-body > :last-child {
+    padding: var(--space-30) var(--space-40);
+  }
+
+  /* Narrow: keep both panes as scrollports, with the rail bounded. */
+  @media (max-width: 44rem) {
+    .two-pane-body {
+      grid-template: minmax(0, 13rem) minmax(0, 1fr) / minmax(0, 1fr);
+    }
+
+    .two-pane-body > :first-child {
+      border-inline-end: 0;
+      border-block-end: var(--border-width) solid var(--border);
+    }
+  }
+</style>
+
+<button class="btn"
+        type="button"
+        commandfor="two-pane-dialog"
+        command="show-modal"
+        aria-haspopup="dialog"
+        aria-controls="two-pane-dialog">
+  Open two-pane dialog
+</button>
+
+<dialog class="modal two-pane-dialog"
+        id="two-pane-dialog"
+        closedby="any"
+        aria-labelledby="two-pane-title">
+  <header>
+    <h3 id="two-pane-title">Workspace settings</h3>
+
+    <div class="cluster">
+      <button class="close"
+              type="button"
+              commandfor="two-pane-dialog"
+              command="request-close"
+              aria-controls="two-pane-dialog"
+              aria-label="Close dialog"></button>
+    </div>
+  </header>
+
+  <div class="two-pane-body">
+    <nav aria-label="Settings sections">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="#two-pane-general" aria-current="page">General</a></li>
+        <li><a class="nav-link" href="#two-pane-members">Members</a></li>
+        <li><a class="nav-link" href="#two-pane-billing">Billing</a></li>
+      </ul>
+    </nav>
+
+    <section class="stack" aria-labelledby="two-pane-general">
+      <h4 id="two-pane-general">General</h4>
+      <p>Name the workspace and choose the defaults new projects start from.</p>
+      <p>A pane is an ordinary scroll container: give it enough content to scroll and it keeps its own position while the other pane scrolls.</p>
+      <p>The body grid is bounded by the dialog's definite block size, and each pane drops its minimum block size to zero so it can shrink inside that grid.</p>
+      <p>Without a pane minimum of zero, a tall pane would grow the grid track and push the other pane out of the dialog instead of scrolling.</p>
+    </section>
+  </div>
+</dialog>
+```
+
+`--modal-size` is the maximum width: a fixed-position dialog is shrink-to-fit,
+so a composition that has to fill that width also sets `inline-size`. Setting a
+bounded `block-size` (and letting `.modal`'s `max-block-size` clamp it) is what
+gives both panes a definite height to divide. The body is a direct `<div>`
+child, so `.modal` leaves it full-bleed and each pane pads itself. Each pane
+takes `min-block-size: 0` and `overflow: auto`, and the body takes
+`min-block-size: 0` so the dialog's grid row can shrink; without an external
+header, give the body `block-size: 100%` instead so it fills the dialog.
+
+### Narrow: two scroll zones or one
+
+On a narrow viewport the panes stack. Pick who owns the scroll:
+
+- **Two scroll zones.** Keep the body a grid and make the first row a bounded
+  height, here `minmax(0, 13rem) minmax(0, 1fr) / minmax(0, 1fr)`. The rail
+  stays above the panel and scrolls in its own zone, as the live demo and the
+  [Settings modal template](../../demo/templates/settings-modal.html) do. Use
+  it when the first pane is a short list of sections or tabs that should stay
+  in reach.
+- **One scroll zone.** Let the body scroll instead: set the grid to one column,
+  give the body `overflow: auto`, and reset the panes with `min-block-size:
+  auto; overflow: visible`. This is the trap: the wide rule's `min-block-size:
+  0` also reaches the narrow layout, where the single column's auto rows shrink
+  to the dialog and the panes overlap their own content. Reset both properties
+  together, as the [Issue board template](../../demo/templates/issue-board.html)
+  does:
+
+```css
+@media (max-width: 48rem) {
+  .two-pane-body {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: auto;
+  }
+
+  .two-pane-body > * {
+    min-block-size: auto;
+    overflow: visible;
+  }
+}
+```
+
+The threshold is application-owned: choose it from the dialog's own width, not
+a framework breakpoint, and copy the literal only where the layout changes.
+
 ## Overlays inside modals
 
 Flyouts and tooltips opened from inside a modal dialog stay exactly where they
