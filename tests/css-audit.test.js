@@ -1504,7 +1504,10 @@ test("app navigation stays semantic and app-layout owns its adaptive geometry", 
   // stronger hover would repaint the current tile (asserted rendered in
   // tests/browser/app-nav-presentations.test.js).
   expect(navCss).not.toContain("--ui-hover-bg");
-  const tintedHover = navCss.indexOf("color-mix(in oklch, currentColor 10%, transparent)");
+  // Labelled side rows lower the share to the .nav-link step (app-layout.css).
+  const tintedHover = navCss.indexOf(
+    "color-mix(in oklch, currentColor var(--app-nav-hover-mix, 10%), transparent)",
+  );
   expect(tintedHover).toBeGreaterThan(-1);
   expect(tintedHover).toBeLessThan(navCss.indexOf(`${current} {`));
   expect(navCss).not.toMatch(/:is\([^)]*\):hover/);
@@ -1520,7 +1523,7 @@ test("app navigation stays semantic and app-layout owns its adaptive geometry", 
   );
   expect(navCss).toContain("min-block-size: var(--control-size-lg);");
   expect(navCss).toMatch(
-    /> :is\(a, button\) > :where\(svg, img, \[aria-hidden="true"\]\)\s*\{[\s\S]*font-size: var\(--app-nav-icon-size\);[\s\S]*line-height: 1;/,
+    /> :is\(a, button\) > :where\(svg, img, \[aria-hidden="true"\]:not\(\.badge\)\)\s*\{[\s\S]*font-size: var\(--app-nav-icon-size\);[\s\S]*line-height: 1;/,
   );
   // The current tile is a full selected surface at the shared weight —
   // selection never changes text metrics. The positioning context sits on
@@ -1558,7 +1561,9 @@ test("app navigation stays semantic and app-layout owns its adaptive geometry", 
   expect(layoutCss).toMatch(
     /@media \(min-width: 48rem\)[\s\S]*\.app-layout > \.fab\s*\{[\s\S]*margin-block-end: max\(var\(--fab-offset\), env\(safe-area-inset-bottom\)\);/,
   );
-  expect(layoutCss).toContain("grid-template-columns: 1.5rem minmax(0, 1fr);");
+  // The icon column follows the icon hook: a fixed 1.5rem left a smaller
+  // icon's label adrift.
+  expect(layoutCss).toContain("grid-template-columns: var(--app-nav-icon-size) minmax(0, 1fr);");
   expect(layoutCss).toContain("align-items: center;");
   expect(layoutCss).toMatch(
     /@media \(min-width: 48rem\)[\s\S]*?\.app-layout > \.app-nav\s*\{[\s\S]*?gap: var\(--space-20\);[\s\S]*?padding-inline: var\(--space-20\);/,

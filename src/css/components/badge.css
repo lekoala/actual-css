@@ -126,8 +126,10 @@
 
 /* A counter overlaid on something is compact: it marks the thing rather than
    labelling it. Zero-specificity context, so .sm and .lg still apply. 11px
-   sits below the type scale on purpose: a superscript, not a label. */
-.badge:where(.count.indicator-item) {
+   sits below the type scale on purpose: a superscript, not a label. An
+   .app-nav tile's counter rides its icon under a caption and keeps that size
+   at the end of a labelled row, so switching to the rail never resizes it. */
+.badge:where(.count.indicator-item, .app-nav > :is(a, button) > .count) {
   --badge-size: 1rem;
   --badge-font-size: 0.6875rem;
 }

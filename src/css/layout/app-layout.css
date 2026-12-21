@@ -48,6 +48,16 @@
   grid-area: nav;
 }
 
+/* A nav section (a project tree, a recent list) has no icon-only form and no
+   room in a bar: it shows in the labelled side navigation alone. Hidden in
+   the other two rather than shown there, so a .stack or .nav-list on it keeps
+   its own display. The query is the complement of the side range below. */
+@media not all and (min-width: 48rem) {
+  .app-layout > .app-nav > section {
+    display: none;
+  }
+}
+
 /* The main grid area keeps the FAB clear of bottom navigation without making
    either component copy the other's geometry. */
 .app-layout > .fab {
@@ -127,24 +137,53 @@
     margin-block-start: auto;
   }
 
+  /* A labelled row reads as a .nav-link: body size, and the link's gap and
+     inline padding, so a .nav-list in a nav section lines its labels up with
+     the rows'. */
   .app-layout > .app-nav > :is(a, button) {
     grid-template-rows: auto;
-    grid-template-columns: 1.5rem minmax(0, 1fr);
+    grid-template-columns: var(--app-nav-icon-size) minmax(0, 1fr);
     place-content: center start;
     align-items: center;
     justify-items: start;
-    gap: var(--space-30);
-    padding-inline: var(--space-30);
-    /* The xs caption suits a label under an icon in a cramped bar; beside the
-       icon it reads as a navigation link, at body size like .nav-link. */
+    gap: var(--space-20);
+    padding-inline: var(--space-20);
     font-size: inherit;
     text-align: start;
   }
 
+  /* Rows sit a hair apart, as in .nav-list: each is already a control-height
+     target. The hover tint is the .nav-link one, a step under the section
+     tint below. */
+  .app-layout:not([data-nav="rail"]) > .app-nav {
+    --app-nav-hover-mix: 5%;
+
+    gap: var(--space-10);
+  }
+
   /* A labelled row is the target itself: the state fills the whole row and
-     the icon drops its pill (app-nav.css), back to a plain glyph. */
+     the icon drops its pill (app-nav.css), back to a plain glyph. The bar's
+     touch height was a phone's need: here the row follows the density, a
+     minimum so a long label still wraps. Column flow puts a counter after
+     the label, in a column that exists only when it does. */
   .app-layout:not([data-nav="rail"]) > .app-nav > :is(a, button) {
+    grid-auto-flow: column;
+    min-block-size: var(--control-size);
     background: var(--app-nav-fill, transparent);
+  }
+
+  .app-layout:not([data-nav="rail"])
+    > .app-nav
+    > :is(a, button):not(:has(> :where(svg, img, [aria-hidden="true"]:not(.badge)))) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-layout:not([data-nav="rail"]) > .app-nav > :is(a, button) > .badge {
+    grid-area: 1 / auto;
+    align-self: center;
+    justify-self: auto;
+    margin: 0;
+    translate: none;
   }
 
   .app-layout:not([data-nav="rail"])
@@ -153,10 +192,28 @@
     color: var(--app-nav-ink);
   }
 
+  /* A section tile next to its section: the current page is in view below
+     it, so the tile steps back to the .nav-link tint and shares its hooks.
+     The rail and the bar hide the section, and the tile keeps the page's
+     fill there. The public current hooks still win when set. */
+  .app-layout:not([data-nav="rail"]) > .app-nav > a[aria-current="true"] {
+    --app-nav-fill: var(--app-nav-current-bg, var(--nav-current-bg, var(--surface-subtle)));
+    --app-nav-ink: var(--app-nav-current-fg, var(--nav-current-fg, var(--ui-fg, var(--text))));
+  }
+
+  @supports (color: color-mix(in oklch, red, white)) {
+    .app-layout:not([data-nav="rail"]) > .app-nav > a[aria-current="true"] {
+      --app-nav-fill: var(
+        --app-nav-current-bg,
+        var(--nav-current-bg, color-mix(in oklch, currentColor 8%, transparent))
+      );
+    }
+  }
+
   .app-layout:not([data-nav="rail"])
     > .app-nav
     > :is(a, button)
-    > :where(svg, img, [aria-hidden="true"]) {
+    > :where(svg, img, [aria-hidden="true"]:not(.badge)) {
     padding: 0;
     background: none;
     color: inherit;
@@ -173,6 +230,10 @@
      words wrap onto a second line. */
   .app-layout[data-nav="rail"] > .app-nav {
     padding-inline: var(--space-10);
+  }
+
+  .app-layout[data-nav="rail"] > .app-nav > section {
+    display: none;
   }
 
   .app-layout[data-nav="rail"] > .app-nav > :is(a, button) {

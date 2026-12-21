@@ -73,7 +73,8 @@
     ],
     "internalHooks": [
       "--app-nav-fill",
-      "--app-nav-ink"
+      "--app-nav-ink",
+      "--app-nav-hover-mix"
     ],
     "states": [
       "aria-current",

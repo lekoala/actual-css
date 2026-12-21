@@ -34,7 +34,7 @@
        the brand mark and the toggle fit, they centre like the tiles. */
     .task-app > .app-nav > :is(header, footer) {
       justify-items: start;
-      padding-inline: var(--space-30);
+      padding-inline: var(--space-20);
     }
 
     .task-app[data-nav="rail"] > .app-nav > :is(header, footer) {
@@ -52,6 +52,12 @@
       padding-block-start: var(--space-20);
       padding-inline: 0;
       border-block-start: var(--border-width) solid var(--border);
+    }
+
+    /* The tiles' inline padding, so avatar and toggle glyphs line up with the
+       destination icons above. */
+    .task-app > .app-nav > footer .btn {
+      --btn-pad-x: var(--space-20);
     }
 
     .task-account {

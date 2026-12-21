@@ -46,10 +46,40 @@ The icon slot accepts SVGs, images, and decorative elements such as icon-font
   the "More" drawer, mark the link in the drawer, not the button: the button
   opens a group of destinations and keeps `aria-expanded`.
 - When the current page sits below a destination, such as a board in a project
-  tree, mark that destination `aria-current="true"`. It paints like the current
-  page, so the rail and the bottom bar, which hide the sub-level, still show
-  where the user is.
+  tree, mark that destination `aria-current="true"`. The rail and the bottom
+  bar, which hide the sub-level, paint it like the current page. Labelled side
+  navigation, where the sub-level is in view, gives it the lighter `.nav-link`
+  tint.
 - A disabled destination is a `button` with `disabled`.
+- Labelled side rows follow the density: `.compact` on the nav gives the
+  `.nav-link` row height, `.spacious` the bottom bar's touch height. The bottom
+  bar and the rail keep their touch-sized tiles.
+
+## Counters
+
+A `.badge` as the last child of a tile is its counter. Under a caption, in the
+bottom bar and on the rail, it sits on the icon; in labelled side navigation it
+ends the row. A `.count` stays compact in all three, and an empty badge is a
+dot. Keep the meaning in the link's name with `.sr-only` text.
+
+```html demo
+<nav class="app-nav" aria-label="Primary">
+  <a href="#inbox" aria-current="page">
+    <span aria-hidden="true">✉</span>
+    <span>Inbox</span>
+    <span class="badge danger solid count">12<span class="sr-only"> unread</span></span>
+  </a>
+  <a href="#tasks">
+    <span aria-hidden="true">✓</span>
+    <span>Tasks</span>
+    <span class="badge primary solid count">99+<span class="sr-only"> open</span></span>
+  </a>
+  <a href="#settings">
+    <span aria-hidden="true">⚙</span>
+    <span>Settings</span>
+  </a>
+</nav>
+```
 
 ## Header and footer
 
@@ -90,6 +120,30 @@ hides the tile from the side breakpoint, where the footer takes over. Use an
 SVG or icon-font glyph in the tile: the icon slot sizes its font to
 `--app-nav-icon-size`, which an avatar's initials do not survive.
 
+## Sections
+
+A direct-child `section` holds what only labelled side navigation has room for:
+a project tree, recent items, a group of secondary links. The bottom bar and
+the rail hide it. Its layout is yours, such as a `.stack` or a
+[`.nav-list`](navbar.md); its `.nav-link` rows start where the destinations'
+icons do. Set `--nav-list-icon-size` to `--app-nav-icon-size` when a nested
+list should centre its rail under icons of the tiles' size.
+
+```html
+<nav class="app-nav compact" aria-label="Product">
+  <a href="/for-you">…</a>
+  <a href="/projects" aria-current="true">…</a>
+  <section aria-labelledby="recent-title">
+    <h2 class="overline" id="recent-title">Recent projects</h2>
+    <ul class="nav-list">
+      <li><a class="nav-link" href="/web/board" aria-current="page">WEB board</a></li>
+      <li><a class="nav-link" href="/ideas">Platform Ideas</a></li>
+    </ul>
+  </section>
+  <a href="/filters">…</a>
+</nav>
+```
+
 ## Rail
 
 Set `data-nav="rail"` on `.app-layout` to show the side navigation as a narrow
@@ -106,7 +160,7 @@ mark, is application CSS keyed to the same attribute. See
 ## Hooks
 
 - `--app-nav-size` controls the minimum bottom-bar size.
-- `--app-nav-gap` controls spacing between destinations.
+- `--app-nav-gap` controls spacing between bottom-bar destinations.
 - `--app-nav-current-bg` and `--app-nav-current-fg` repaint the current state,
   for example a soft tint instead of the selected fill. The bottom bar and the
   rail paint a pill around the icon and keep the label in the bar's ink;

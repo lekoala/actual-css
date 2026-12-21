@@ -7,8 +7,13 @@
  *
  * Tiles are direct-child links and buttons (a "More" button opening a drawer,
  * a disabled destination). A direct-child header and footer, at most one each,
- * belong to the side presentation only (app-layout.css); the bottom bar has
- * room for destinations alone.
+ * belong to the side presentations (app-layout.css): the rail and the
+ * labelled side navigation. A direct-child section (a project tree, a recent
+ * list) belongs to the labelled side navigation alone, and keeps its own
+ * layout there. The bottom bar has room for destinations alone.
+ *
+ * A .badge as a direct child of a tile is its counter: on the icon under a
+ * caption, at the row end in the labelled side navigation.
  *
  * A tile is current on aria-current="page", or "true" for section navigation:
  * its section holds the current page without being it, as on .nav-link and
@@ -24,6 +29,7 @@
  * Internal:
  * --app-nav-fill (state fill, read by the icon pill or the whole tile)
  * --app-nav-ink (state ink on that fill)
+ * --app-nav-hover-mix (share of the ink in the hover tint)
  */
 :where(.app-nav) {
   --intent: initial;
@@ -58,11 +64,20 @@
   display: none;
 }
 
+/* Inside .app-layout, the layout decides where a section shows. Hiding it
+   here rather than showing it there leaves its display to the author: a
+   .stack or a .nav-list on the section keeps its own. */
+.app-nav:not(.app-layout > *) > section {
+  display: none;
+}
+
 .app-nav > :is(a, button) {
   position: relative;
   display: grid;
   grid-template-rows: auto auto;
-  place-content: center;
+  /* Start, not centre: tiles stretch to the bar's row, so a caption that
+     wraps raised its own icon above the others'. */
+  place-content: start center;
   justify-items: center;
   gap: var(--space-10);
   min-inline-size: 0;
@@ -102,8 +117,12 @@
    read as a segmented control. States only set --app-nav-fill and
    --app-nav-ink; the presentation decides what reads them (the labelled side
    navigation paints the whole row, app-layout.css). Every icon carries the
-   pill's geometry, so becoming current never moves it. */
-.app-nav > :is(a, button) > :where(svg, img, [aria-hidden="true"]) {
+   pill's geometry, so becoming current never moves it. A badge is never the
+   icon, even when aria-hidden. */
+.app-nav > :is(a, button) > :where(svg, img, [aria-hidden="true"]:not(.badge)) {
+  /* Placed, not flowed: the counter shares this cell, and an item placed on
+     both axes is laid out before the flowed ones, which then skip it. */
+  grid-area: 1 / 1;
   box-sizing: content-box;
   inline-size: var(--app-nav-icon-size);
   block-size: var(--app-nav-icon-size);
@@ -117,8 +136,36 @@
 
 /* A tile without an icon has nothing else to carry its state. Without :has()
    it shows the label color alone, and forced colors keep their frame. */
-.app-nav > :is(a, button):not(:has(> :where(svg, img, [aria-hidden="true"]))) {
+.app-nav > :is(a, button):not(:has(> :where(svg, img, [aria-hidden="true"]:not(.badge)))) {
+  grid-auto-flow: column;
+  /* No icon line to keep: the label centres in the tile. */
+  align-content: center;
   background: var(--app-nav-fill, transparent);
+}
+
+/* The counter rides the icon: the icon's grid cell, from the glyph's middle,
+   centred on the glyph's top edge (the pill's block padding above it), as
+   .indicator-item.overlap. Sharing the cell keeps it on the icon however the
+   tile centres or pads its content. */
+.app-nav > :is(a, button) > .badge {
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: start;
+  margin-block-start: var(--space-10);
+  margin-inline-start: 50%;
+  translate: 0 -50%;
+}
+
+/* With no icon to ride, the counter follows the label on its row. Column
+   flow places it after the label: in row flow an item locked to a row is
+   placed before the auto-placed ones and took the label's cell. Without
+   :has() it overlaps the label's start. */
+.app-nav > :is(a, button):not(:has(> :where(svg, img, [aria-hidden="true"]:not(.badge)))) > .badge {
+  grid-area: 1 / auto;
+  align-self: center;
+  justify-self: auto;
+  margin: 0;
+  translate: none;
 }
 
 /* :where() keeps hover below the current tile, as when tiles were links only:
@@ -133,7 +180,7 @@
    reads on any --ui-* bar; the baseline keeps a legible light chip. */
 @supports (color: color-mix(in oklch, red, white)) {
   .app-nav > :where(a, button:enabled):hover {
-    --app-nav-fill: color-mix(in oklch, currentColor 10%, transparent);
+    --app-nav-fill: color-mix(in oklch, currentColor var(--app-nav-hover-mix, 10%), transparent);
 
     color: var(--ui-fg, var(--text));
   }
@@ -162,7 +209,7 @@
 
 .app-nav
   > a:is([aria-current="page"], [aria-current="true"]):not(
-    :has(> :where(svg, img, [aria-hidden="true"]))
+    :has(> :where(svg, img, [aria-hidden="true"]:not(.badge)))
   ) {
   color: var(--app-nav-ink);
 }

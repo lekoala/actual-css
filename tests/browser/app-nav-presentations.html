@@ -21,7 +21,18 @@
       </a>
       <a href="#tasks" id="link">
         <span aria-hidden="true" id="link-icon">✓</span>
-        <span id="link-label">Tasks <span class="badge" id="count">4</span></span>
+        <span id="link-label">Tasks</span>
+        <span class="badge solid count" id="count">4</span>
+      </a>
+      <!-- .stack sets a display of its own: the nav must not replace it. -->
+      <section class="stack tight" id="section" aria-label="Projects">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#project" id="section-link"><span aria-hidden="true" id="section-icon">◆</span> Project</a></li>
+        </ul>
+      </section>
+      <a href="#inbox" id="text-only">
+        <span id="text-only-label">Inbox</span>
+        <span class="badge solid count" id="text-only-count">12</span>
       </a>
       <button type="button" id="more">
         <span aria-hidden="true">≡</span>

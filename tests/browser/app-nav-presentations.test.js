@@ -10,7 +10,9 @@ import {
   browserAvailable,
   fixtureUrl,
   forceStates,
+  pressKey,
   setViewport,
+  tabUntil,
   withBrowserPage,
 } from "../../scripts/utils/browser.js";
 
@@ -76,6 +78,29 @@ it("the bottom bar shows destinations only and ignores the rail preference", asy
       expect(g.currentLabel.w).toBeGreaterThan(1);
     },
     { ...NARROW, artifactName: "app-nav-presentations-bar" },
+  );
+});
+
+// Tiles stretch to the bar's row: centring their content raised the icon of a
+// tile whose caption wraps above the others'.
+it("bar icons share one line when a caption wraps", async () => {
+  await withBrowserPage(
+    fixtureUrl(FIXTURE),
+    async (view) => {
+      const g = await view.evaluate(`(() => {
+        const label = document.getElementById("link-label");
+        const line = label.getBoundingClientRect().height;
+        label.textContent = "Notification settings";
+        const y = (s) => document.querySelector(s).getBoundingClientRect().y;
+        return {
+          wrapped: label.getBoundingClientRect().height > line * 1.5,
+          current: y("#current > [aria-hidden]"), link: y("#link-icon"),
+        };
+      })()`);
+      expect(g.wrapped).toBe(true);
+      expect(g.link).toBe(g.current);
+    },
+    { ...NARROW, artifactName: "app-nav-presentations-bar-wrap" },
   );
 });
 
@@ -283,6 +308,267 @@ it("the bar and rail fill the icon pill, the labelled side nav the row", async (
       { ...size, artifactName: `app-nav-presentations-fill-${label}` },
     );
   }
+});
+
+const PRESENTATIONS = [
+  ["bar", NARROW, false],
+  ["rail", WIDE, true],
+  ["side", WIDE, false],
+];
+
+const COUNTER = `(() => {
+  const b = (id) => {
+    const r = document.getElementById(id).getBoundingClientRect();
+    return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom };
+  };
+  const icon = document.getElementById("link-icon");
+  const tracks = (id) =>
+    getComputedStyle(document.getElementById(id)).gridTemplateColumns.split(" ").length;
+  return {
+    link: b("link"), icon: b("link-icon"), label: b("link-label"), count: b("count"),
+    plain: b("current"),
+    glyphTop: icon.getBoundingClientRect().y + parseFloat(getComputedStyle(icon).paddingBlockStart),
+    pad: parseFloat(getComputedStyle(document.getElementById("link")).paddingInlineEnd),
+    rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
+    tracks: tracks("link"), plainTracks: tracks("current"),
+    textOnly: b("text-only"), textOnlyLabel: b("text-only-label"), textOnlyCount: b("text-only-count"),
+  };
+})()`;
+
+const centreX = (b) => b.x + b.w / 2;
+const centreY = (b) => b.y + b.h / 2;
+
+// One counter, three presentations: under a caption it rides the icon from the
+// glyph's middle, centred on the glyph's top edge (.indicator-item.overlap);
+// in a labelled row it ends the row. Compact everywhere, so switching to the
+// rail never resizes it.
+it("a tile's counter rides the icon under a caption and ends a labelled row", async () => {
+  for (const [label, size, rail] of PRESENTATIONS) {
+    await withBrowserPage(
+      fixtureUrl(FIXTURE),
+      async (view) => {
+        if (rail) await setRail(view);
+        for (const dir of ["ltr", "rtl"]) {
+          await view.evaluate(`document.documentElement.dir = "${dir}"`);
+          for (const text of ["3", "12", "99+", ""]) {
+            await view.evaluate(`document.getElementById("count").textContent = "${text}"`);
+            const g = await view.evaluate(COUNTER);
+            const at = `${label} ${dir} "${text}"`;
+            // The dot (an empty badge) keeps its own size.
+            if (text) expect(g.count.h, at).toBe(g.rem);
+            // Never past its tile, so never over a neighbour or the bar's edge.
+            expect(g.count.x, at).toBeGreaterThanOrEqual(g.link.x - 0.5);
+            expect(g.count.right, at).toBeLessThanOrEqual(g.link.right + 0.5);
+            if (label === "side") {
+              const end = dir === "ltr" ? g.link.right - g.count.right : g.count.x - g.link.x;
+              expect(Math.abs(end - g.pad), at).toBeLessThan(1);
+              expect(Math.abs(centreY(g.count) - centreY(g.link)), at).toBeLessThan(1);
+              const gap = dir === "ltr" ? g.count.x - g.label.right : g.label.x - g.count.right;
+              expect(gap, at).toBeGreaterThan(0);
+            } else {
+              const start = dir === "ltr" ? g.count.x : g.count.right;
+              expect(Math.abs(start - centreX(g.icon)), at).toBeLessThan(1);
+              expect(Math.abs(centreY(g.count) - g.glyphTop), at).toBeLessThan(1);
+            }
+          }
+        }
+        // The counter's column exists only on a tile that has one.
+        if (label === "side") {
+          const g = await view.evaluate(COUNTER);
+          expect(g.tracks).toBe(3);
+          expect(g.plainTracks).toBe(2);
+        }
+      },
+      { ...size, artifactName: `app-nav-presentations-counter-${label}` },
+    );
+  }
+});
+
+// aria-hidden also marks a tile's icon: a decorative counter must not take
+// the icon pill's geometry or be mistaken for the icon.
+it("an aria-hidden counter stays a counter", async () => {
+  for (const [label, size, rail] of PRESENTATIONS) {
+    await withBrowserPage(
+      fixtureUrl(FIXTURE),
+      async (view) => {
+        if (rail) await setRail(view);
+        const before = await view.evaluate(COUNTER);
+        await view.evaluate(`(() => {
+          for (const id of ["count", "text-only-count"])
+            document.getElementById(id).setAttribute("aria-hidden", "true");
+        })()`);
+        const after = await view.evaluate(COUNTER);
+        expect(after.count, label).toEqual(before.count);
+        expect(after.textOnlyCount, label).toEqual(before.textOnlyCount);
+      },
+      { ...size, artifactName: `app-nav-presentations-hidden-counter-${label}` },
+    );
+  }
+});
+
+it("a tile without an icon carries its counter after the label", async () => {
+  for (const [label, size, rail] of PRESENTATIONS) {
+    await withBrowserPage(
+      fixtureUrl(FIXTURE),
+      async (view) => {
+        if (rail) await setRail(view);
+        const g = await view.evaluate(COUNTER);
+        expect(Math.abs(centreY(g.textOnlyCount) - centreY(g.textOnlyLabel)), label).toBeLessThan(
+          1,
+        );
+        expect(g.textOnlyCount.x, label).toBeGreaterThan(g.textOnlyLabel.right);
+        expect(g.textOnlyCount.right, label).toBeLessThanOrEqual(g.textOnly.right + 0.5);
+        // The label is not squeezed into the icon column of a labelled row.
+        expect(g.textOnlyLabel.w, label).toBeGreaterThan(g.rem * 1.5);
+      },
+      { ...size, artifactName: `app-nav-presentations-text-only-${label}` },
+    );
+  }
+});
+
+// A section (a project tree) has no icon-only form and no room in a bar. It
+// shows in the labelled side navigation alone, with the display its own
+// classes give it, and its .nav-link rows start where the tiles' icons do.
+it("a nav section shows in the labelled side navigation only, in its own layout", async () => {
+  for (const [label, size, rail] of PRESENTATIONS) {
+    await withBrowserPage(
+      fixtureUrl(FIXTURE),
+      async (view) => {
+        if (rail) await setRail(view);
+        const g = await view.evaluate(`(() => {
+          const probe = document.body.appendChild(document.createElement("div"));
+          probe.className = "stack";
+          const r = (id) => document.getElementById(id).getBoundingClientRect();
+          return {
+            display: getComputedStyle(document.getElementById("section")).display,
+            stack: getComputedStyle(probe).display,
+            section: r("section").toJSON(), sectionIcon: r("section-icon").x,
+            linkIcon: r("link-icon").x, link: r("link").toJSON(), next: r("text-only").toJSON(),
+          };
+        })()`);
+        if (label !== "side") {
+          expect(g.display, label).toBe("none");
+          return;
+        }
+        expect(g.display).toBe(g.stack);
+        expect(g.section.top).toBeGreaterThanOrEqual(g.link.bottom);
+        expect(g.next.top).toBeGreaterThanOrEqual(g.section.bottom);
+        expect(Math.abs(g.sectionIcon - g.linkIcon)).toBeLessThan(1);
+      },
+      { ...size, artifactName: `app-nav-presentations-section-${label}` },
+    );
+  }
+});
+
+// The bar's touch height is a phone's need. A labelled row follows the
+// density, as a minimum so a long label still wraps; the rail keeps its
+// captioned tiles.
+it("labelled rows follow the density, the bar and the rail do not", async () => {
+  const MEASURE = `(() => {
+    const layout = document.getElementById("layout");
+    const probe = layout.appendChild(document.createElement("div"));
+    probe.style.cssText = "position: absolute; block-size: var(--control-size)";
+    const lg = layout.appendChild(document.createElement("div"));
+    lg.style.cssText = "position: absolute; block-size: var(--control-size-lg)";
+    const out = {
+      row: document.getElementById("current").getBoundingClientRect().height,
+      min: getComputedStyle(document.getElementById("current")).minBlockSize,
+      control: probe.getBoundingClientRect().height,
+      lg: lg.getBoundingClientRect().height,
+    };
+    probe.remove();
+    lg.remove();
+    return out;
+  })()`;
+  for (const [label, size, rail] of PRESENTATIONS) {
+    await withBrowserPage(
+      fixtureUrl(FIXTURE),
+      async (view) => {
+        if (rail) await setRail(view);
+        const rows = [];
+        for (const density of ["compact", "", "spacious"]) {
+          await view.evaluate(`(() => {
+            const layout = document.getElementById("layout");
+            layout.classList.remove("compact", "spacious");
+            if ("${density}") layout.classList.add("${density}");
+          })()`);
+          const m = await view.evaluate(MEASURE);
+          const at = `${label} ${density || "default"}`;
+          if (label === "side") expect(m.row, at).toBe(m.control);
+          else expect(m.min, at).toBe(`${m.lg}px`);
+          rows.push(m.row);
+        }
+        if (label === "side") expect(rows[0]).toBeLessThan(rows[1]);
+        if (label === "side") expect(rows[1]).toBeLessThan(rows[2]);
+        else expect(new Set(rows).size, label).toBe(1);
+      },
+      { ...size, artifactName: `app-nav-presentations-density-${label}` },
+    );
+  }
+});
+
+// Next to its section, a section tile steps back to the .nav-link tint: the
+// current page is in view below it. The rail hides the section, so there the
+// tile keeps the page's fill. Hover takes the .nav-link step under it.
+it("a section tile wears the .nav-link tint beside its section", async () => {
+  const PAINT = `(() => {
+    const cs = (s) => getComputedStyle(document.querySelector(s));
+    return {
+      tile: cs("#current").backgroundColor,
+      pill: cs("#current > [aria-hidden]").backgroundColor,
+      ink: cs("#current").color,
+      navLink: cs("#section-link").backgroundColor,
+      navLinkInk: cs("#section-link").color,
+      hover: cs("#more").backgroundColor,
+      navLinkHover: cs("#project-other").backgroundColor,
+    };
+  })()`;
+  for (const rail of [false, true]) {
+    await withBrowserPage(
+      fixtureUrl(FIXTURE),
+      async (view) => {
+        if (rail) await setRail(view);
+        await view.evaluate(`(() => {
+          const link = document.getElementById("section-link");
+          link.setAttribute("aria-current", "page");
+          const other = link.closest("li").cloneNode(true);
+          other.querySelector("a").id = "project-other";
+          other.querySelector("a").removeAttribute("aria-current");
+          link.closest("ul").append(other);
+        })()`);
+        await forceStates(view, { "#more": ["hover"], "#project-other": ["hover"] });
+        const page = await view.evaluate(PAINT);
+        await view.evaluate(
+          'document.getElementById("current").setAttribute("aria-current", "true")',
+        );
+        const section = await view.evaluate(PAINT);
+        if (rail) {
+          expect(section.pill).toBe(page.pill);
+          return;
+        }
+        expect(section.tile).not.toBe(page.tile);
+        expect(section.tile).toBe(section.navLink);
+        expect(section.ink).toBe(section.navLinkInk);
+        expect(section.hover).toBe(section.navLinkHover);
+      },
+      { ...WIDE, artifactName: `app-nav-presentations-section-tint-${rail ? "rail" : "side"}` },
+    );
+  }
+});
+
+// Choosing the rail hides a section that may hold focus. Hidden, not
+// removed: the next Tab continues from where the section was.
+it("Tab continues after a section the rail hid while it held focus", async () => {
+  await withBrowserPage(
+    fixtureUrl(FIXTURE),
+    async (view) => {
+      expect(await tabUntil(view, 'document.activeElement.id === "section-link"')).toBe(true);
+      await setRail(view);
+      await pressKey(view, "Tab");
+      expect(await view.evaluate("document.activeElement.id")).toBe("text-only");
+    },
+    { ...WIDE, artifactName: "app-nav-presentations-section-focus" },
+  );
 });
 
 it("current tint hooks repaint the current tile and hover never overrides it", async () => {

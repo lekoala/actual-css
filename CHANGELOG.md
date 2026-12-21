@@ -11,6 +11,8 @@
 - `data-ajax-refresh` and `data-ajax-refresh-src`: a successful ajax form refreshes selected regions from the answer or their own URLs.
 - `.indicator-item.overlap`: places a counter over an icon, starting at the glyph's middle instead of straddling the corner.
 - `button.avatar[aria-pressed="true"]` wears a `--state-selected` ring and keeps its fill, for a filter by person in an `.avatar-stack`.
+- `.app-nav` tile counter: a `.badge` as a direct child of a tile sits on the icon in the bottom bar and on the rail, and ends the row in labelled side navigation.
+- `.app-nav > section`: content for labelled side navigation only, such as a project tree, hidden in the bottom bar and on the rail; it keeps its own layout.
 
 ### Changed
 - `.app-nav` paints a tile with `aria-current="true"` as current, as `.nav-link` and `.tab` do for section navigation.
@@ -20,6 +22,10 @@
 - `--btn-min-size` is fallback-only, so a container can set it for every `.btn` inside; unset, it still follows `--control-size`.
 - `.badge.count` on an `.indicator-item` is compact (1rem, 11px digits) unless a size class says otherwise.
 - `.badge.count` is a block with `text-box` trim, so its digits are centred rather than the font's em box; it holds text only.
+- `.app-nav` labelled side rows follow the density through `--control-size` (38px by default, 32px in `.compact`, 44px in `.spacious`) instead of the bar's touch height.
+- `.app-nav` labelled side rows take the `.nav-link` gap and inline padding, so a `.nav-list` in a nav section lines up with them.
+- `.app-nav` `aria-current="true"` takes the `.nav-link` tint in labelled side navigation; the rail and the bottom bar keep the selected fill.
+- `.app-nav` hover in labelled side navigation is the `.nav-link` tint, a step under the section tint.
 
 ### Fixed
 - `.join` ignores `hidden` children and `<input type="hidden">` when assigning outer corners and the first overlap.
@@ -27,6 +33,8 @@
 - `button.card` aligns its content to the start instead of the UA button's centre, and darkens its border on hover.
 - `.indicator-item` is no longer capped at its container's width, which squeezed a `.badge` such as `99+` on a small icon.
 - `.app-nav` captions hyphenate (`hyphens: auto`) before breaking a word at an arbitrary letter in a crowded bottom bar.
+- `.app-nav` bottom-bar icons stay on one line when a caption wraps.
+- `.app-nav` side rows size their icon column from `--app-nav-icon-size` instead of a fixed `1.5rem`.
 
 ## [0.24.0] - 2026-12-14
 ### Added

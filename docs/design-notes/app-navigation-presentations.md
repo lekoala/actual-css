@@ -1,8 +1,9 @@
 # One app navigation, three presentations
 
 Parts 1 to 4 of the direction are implemented and asserted in
-`tests/browser/app-nav-presentations.test.js`; the `tasks` demo uses them. The
-"Still open" questions are not settled.
+`tests/browser/app-nav-presentations.test.js`, with the side-only section,
+the density and the counters in the implementation notes; the `tasks` demo
+uses them. The "Still open" questions are not settled.
 
 ## Problem
 
@@ -159,11 +160,32 @@ nav's inline padding narrowed to `--space-10` and none on the tile, leaves
   bottom sheet with the same items: the first use of button tiles, and the
   duplication this note accepts. The demo hides the tile from `48rem` in the
   same media block that hides its topbar, so the literal is still copied once.
-- `aria-current="true"` on a link tile is section navigation, painted like
-  the page, as on `.nav-link` and `.tab`. The `issue-board` demo found the
-  need: its current board lives in a side-only project tree, which the rail
-  hides, so no tile showed where the user was. Links only: whether "More"
-  can take it stays open below.
+- `aria-current="true"` on a link tile is section navigation, as on `.nav-link`
+  and `.tab`. The `issue-board` demo found the need: its current board lives
+  in a side-only project tree, which the rail hides, so no tile showed where
+  the user was. On the rail and in the bar it paints like the page, the only
+  cue left. In labelled side navigation the page is in view below it, and the
+  selected fill outshouted it: there the tile takes the `.nav-link` tint and
+  hooks, and hover the `.nav-link` step under it. Set current hooks still
+  win. Links only: whether "More" can take it stays open below.
+- A direct-child `section` is the third region: labelled side navigation
+  alone, since a tree has no icon-only form. The layout hides it in the other
+  two rather than showing it in one, so a `.stack` or `.nav-list` on it keeps
+  its display. The demo had copied the `48rem` literal three times to place a
+  tree, a counter and denser rows; the component owns all three now.
+- Labelled side rows take the `.nav-link` geometry (gap, inline padding) and
+  follow the density through `--control-size`. The bar's `--control-size-lg`
+  was a phone's touch target carried to the desktop; the bar and the rail
+  keep it. A `.nav-list` in a section then lines up with the rows.
+- A counter is a `.badge` as a direct child of the tile. Under a caption it
+  shares the icon's grid cell rather than an absolute position, so it follows
+  the icon however the tile centres or pads its content; the icon is placed
+  on both axes for that, since a placed item is laid out before the flowed
+  ones. In a labelled row, column flow gives it a column of its own that
+  exists only when it does. It keeps the compact `.indicator-item` size in
+  every presentation.
+- Bar tiles align their content to the start: they stretch to the bar's row,
+  and centring raised the icon of a tile whose caption wraps.
 - Hover is in `:where(a, button:enabled)`. `:is()` takes its strongest
   argument, so `button:enabled` raised hover over `a[aria-current]` and
   repainted the current tile.
@@ -203,13 +225,6 @@ copy, one presentation marker on tiles is the smallest framework answer.
 naming the current section. Visually it should look current. Actual has no
 visual-only state attribute today (`data-current` would be the first), so the
 marker is decided at implementation, against the existing conventions.
-
-### Notifications on the rail
-
-A counter beside the side label now sits in the rail's caption too, which a
-narrow tile may not hold. A dot on the icon is the usual rail form. Start from
-a `.badge` in the label and `.indicator` around the icon before anything new;
-the count stays in the accessible name either way.
 
 ## Rejected
 
