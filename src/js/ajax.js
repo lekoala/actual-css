@@ -8,14 +8,18 @@
  * always works.
  *
  * Transport: one request at a time per form, aria-busy on the form and the
- * submitter, the request aborted when the form leaves the page, redirects
- * followed by navigation like a native submission.
+ * submitter, and the request aborted when the form leaves the page.
  *
  * Display, kept apart: with data-ajax-target, an HTML response (2xx or 422)
- * replaces the target's content, and focus lost with the old content lands in
- * the new one. Everything else only reaches the events.
- * Display and events never decide that a response means "saved"; data-draft
- * fields (draft.js) take a 2xx answer as saved, the convention they opt into.
+ * replaces the target's content, extracting the element with the target's id
+ * from a whole page. A followed redirect uses that extraction instead of
+ * navigating when it can. A 2xx may close the closest dialog (data-ajax-close)
+ * and refresh the zones selected by data-ajax-refresh, first from the same
+ * answer and then from data-ajax-refresh-src. An Actual-Location answer
+ * navigates without fetching the destination first. Everything else only
+ * reaches the events.
+ * Meaning stays opt-in: data-ajax-close treats a 2xx answer as success for its
+ * dialog, and data-draft fields (draft.js) take it as saved.
  */
 
 import { discardDrafts, draftsOf } from "./draft.js";
@@ -24,7 +28,32 @@ import { EVENTS } from "./events.js";
 import { submissionSetting, submissionTarget } from "./form-submission.js";
 
 const BUSY = "aria-busy";
+const REDIRECT_HEADER = "Actual-Location";
 const ENCODINGS = new Set(["application/x-www-form-urlencoded", "multipart/form-data"]);
+const refreshStates = new WeakMap();
+const busyStates = new WeakMap();
+
+// A form submission and a zone refresh can overlap on the same element. The
+// first owner remembers the authored state; the last owner restores it.
+function holdBusy(el) {
+  let state = busyStates.get(el);
+  if (!state) {
+    state = { rest: el.getAttribute(BUSY), count: 0 };
+    busyStates.set(el, state);
+  }
+  state.count += 1;
+  el.setAttribute(BUSY, "true");
+}
+
+function releaseBusy(el) {
+  const state = busyStates.get(el);
+  if (!state) return;
+  state.count -= 1;
+  if (state.count > 0) return;
+  if (state.rest === null) el.removeAttribute(BUSY);
+  else el.setAttribute(BUSY, state.rest);
+  busyStates.delete(el);
+}
 
 function isFormElement(el) {
   return typeof HTMLFormElement !== "undefined" && el instanceof HTMLFormElement;
@@ -55,21 +84,28 @@ function requestFor(form, submitter) {
   if (url.origin !== form.ownerDocument.location.origin) return null;
 
   const data = new FormData(form, submitter);
-  // De facto marker servers use to answer with a fragment instead of a page.
+  // De facto marker a server can use to recognize an ajax request.
   const init = { method, headers: { Accept: "text/html", "X-Requested-With": "XMLHttpRequest" } };
   if (method === "get") url.search = urlEncoded(data).toString();
   else init.body = enctype === "multipart/form-data" ? data : urlEncoded(data);
   return { url, init };
 }
 
-function targetElement(root, selector) {
+function targetElement(root, selector, warn = true) {
   try {
     return root.querySelector(selector);
   } catch {
     // A configuration error, not a failed request: keep it out of ajax-error.
-    console.warn(`data-ajax-target is not a valid selector: "${selector}"`);
+    if (warn) console.warn(`data-ajax-target is not a valid selector: "${selector}"`);
     return null;
   }
+}
+
+// Best-effort target context for events. Display does its own lookup at
+// response time and keeps the invalid-selector warning with that feature.
+function configuredTarget(form, root) {
+  const selector = form.dataset.ajaxTarget;
+  return selector ? targetElement(root, selector, false) : null;
 }
 
 // The update removed the focused element (a re-rendered form, a confirmation
@@ -77,31 +113,111 @@ function targetElement(root, selector) {
 // keyboard user starts over from the top. The answer says where to land: the
 // first invalid field, or an element the server marked with autofocus, which
 // the browser ignores in inserted HTML. A target with a tabindex catches the
-// rest; otherwise focus stays where the browser left it.
-function refocus(target) {
+// rest. Without a fallback, focus otherwise stays where the browser left it.
+function refocus(target, fallback = false) {
   // Two queries, not one list: an invalid field wins over an autofocus that
   // comes before it in the answer.
   const next = target.querySelector('[aria-invalid="true"]') ?? target.querySelector("[autofocus]");
   if (next) next.focus();
   else if (target.hasAttribute("tabindex")) target.focus();
+  else if (fallback) {
+    target.setAttribute("tabindex", "-1");
+    target.addEventListener("blur", () => target.removeAttribute("tabindex"), { once: true });
+    target.focus();
+  }
 }
 
-function display(form, root, response) {
-  const selector = form.dataset.ajaxTarget;
-  if (!selector || !(response.ok || response.status === 422)) return null;
+function isHtml(response) {
   const type = response.headers.get("Content-Type")?.toLowerCase() ?? "";
-  if (!type.includes("text/html")) return null;
-  const target = targetElement(root, selector);
-  if (!target) return null;
-  // The clone leaves the original body readable by event listeners.
-  return response
-    .clone()
-    .text()
-    .then((html) => {
-      const focused = target.contains(root.activeElement);
-      target.innerHTML = html;
-      if (focused) refocus(target);
+  return type.includes("text/html");
+}
+
+// The clone leaves the original body readable by event listeners.
+async function readAnswer(response) {
+  const text = await response.clone().text();
+  return { text, doc: new DOMParser().parseFromString(text, "text/html") };
+}
+
+function extractAnswer(answer, id) {
+  const match = id ? answer.doc.getElementById(id) : null;
+  let html = answer.text;
+  if (match) html = match.innerHTML;
+  // Fragment answers keep their exact parsing context; only a page loses its head.
+  else if (/<!doctype|<(?:html|head|body)[\s>]/i.test(answer.text)) {
+    html = answer.doc.body?.innerHTML ?? answer.text;
+  }
+  return { found: !!match, html };
+}
+
+function replaceHTML(el, html, fallback = false) {
+  const rootNode = el.getRootNode();
+  const focused = el.contains(rootNode.activeElement);
+  el.innerHTML = html;
+  if (focused && !el.contains(rootNode.activeElement)) refocus(el, fallback);
+}
+
+function cancelRefresh(zone) {
+  const state = refreshStates.get(zone);
+  if (!state) return;
+  state.controller?.abort();
+  // Invalidate continuations already past the fetch; their finally still
+  // releases the busy hold.
+  state.controller = null;
+  refreshStates.delete(zone);
+}
+
+function refreshZone(zone) {
+  const url = zone.dataset.ajaxRefreshSrc;
+  if (!url) return;
+
+  let state = refreshStates.get(zone);
+  if (!state) {
+    state = { controller: null };
+    refreshStates.set(zone, state);
+  }
+  state.controller?.abort();
+  const controller = new AbortController();
+  state.controller = controller;
+  holdBusy(zone);
+
+  fetch(url, {
+    headers: { Accept: "text/html", "X-Requested-With": "XMLHttpRequest" },
+    signal: controller.signal,
+  })
+    .then(async (response) => {
+      if (!response.ok || !isHtml(response)) return;
+      const html = await response.text();
+      // A slower stale answer must not overwrite a newer refresh.
+      if (state.controller !== controller) return;
+      replaceHTML(zone, html, true);
+    })
+    .catch(() => {
+      // A refresh failure leaves the current content in place.
+    })
+    .finally(() => {
+      releaseBusy(zone);
+      if (state.controller === controller) refreshStates.delete(zone);
     });
+}
+
+function refreshZones(form, root, answer) {
+  const selector = form.dataset.ajaxRefresh;
+  if (!selector) return;
+  let zones;
+  try {
+    zones = root.querySelectorAll(selector);
+  } catch {
+    console.warn(`data-ajax-refresh is not a valid selector: "${selector}"`);
+    return;
+  }
+  for (const zone of zones) {
+    const extracted = answer ? extractAnswer(answer, zone.id) : null;
+    if (extracted?.found) {
+      // The same-answer update supersedes a fallback refresh still in flight.
+      cancelRefresh(zone);
+      replaceHTML(zone, extracted.html, true);
+    } else refreshZone(zone);
+  }
 }
 
 function connectForm(form) {
@@ -120,31 +236,77 @@ function connectForm(form) {
     pending = true;
     // Restored afterwards, not removed: an authored aria-busy="false" is what
     // keeps a last-child .spinner hidden at rest (busy.css).
-    const busy = [form, submitter].filter(Boolean).map((el) => [el, el.getAttribute(BUSY)]);
-    for (const [el] of busy) el.setAttribute(BUSY, "true");
+    const busy = [form, submitter].filter(Boolean);
+    for (const el of busy) holdBusy(el);
     const drafts = draftsOf(form);
-    emit(EVENTS.ajaxStart, { submitter });
+    emit(EVENTS.ajaxStart, { submitter, target: configuredTarget(form, root) });
     try {
       const response = await fetch(url, { ...init, signal: lifetime.signal });
       // Before display: a form re-rendered by the answer must not restore
       // what was just saved.
       if (response.ok) discardDrafts(drafts);
-      if (response.redirected) {
-        emit(EVENTS.ajaxResponse, { submitter, response });
-        location.assign(response.url);
+      const destination = response.headers.get(REDIRECT_HEADER);
+      if (destination && response.ok) {
+        const base = response.url || url.href;
+        const next = new URL(destination, base);
+        const local = next.protocol === "file:" && new URL(base).protocol === "file:";
+        if (next.protocol !== "http:" && next.protocol !== "https:" && !local) {
+          throw new TypeError(`Unsupported Actual-Location scheme: ${next.protocol}`);
+        }
+        emit(EVENTS.ajaxResponse, {
+          submitter,
+          response,
+          target: configuredTarget(form, root),
+        });
+        location.assign(next.href);
         return;
       }
-      await display(form, root, response);
-      emit(EVENTS.ajaxResponse, { submitter, response });
+
+      const usable = isHtml(response) && (response.ok || response.status === 422);
+      const target =
+        usable && form.dataset.ajaxTarget ? targetElement(root, form.dataset.ajaxTarget) : null;
+      const needsAnswer = usable && (target || (response.ok && form.dataset.ajaxRefresh));
+      const answer = needsAnswer ? await readAnswer(response) : null;
+
+      if (response.redirected) {
+        const match = target?.id && answer?.doc.getElementById(target.id);
+        if (!response.ok || !match) {
+          emit(EVENTS.ajaxResponse, {
+            submitter,
+            response,
+            target: configuredTarget(form, root),
+          });
+          location.assign(response.url);
+          return;
+        }
+      }
+
+      const dialog =
+        response.ok && form.hasAttribute("data-ajax-close") ? form.closest("dialog[open]") : null;
+      let displayedTarget = null;
+      if (target && answer) {
+        replaceHTML(target, extractAnswer(answer, target.id).html);
+        displayedTarget = target;
+      }
+      if (response.ok) refreshZones(form, root, answer);
+      dialog?.close();
+      const eventTarget =
+        displayedTarget && root.contains(displayedTarget)
+          ? displayedTarget
+          : configuredTarget(form, root);
+      emit(EVENTS.ajaxResponse, {
+        submitter,
+        response,
+        target: eventTarget,
+      });
     } catch (error) {
       // An abort means the form left the page: nobody is listening.
-      if (!lifetime.signal.aborted) emit(EVENTS.ajaxError, { submitter, error });
+      if (!lifetime.signal.aborted) {
+        emit(EVENTS.ajaxError, { submitter, error, target: configuredTarget(form, root) });
+      }
     } finally {
       pending = false;
-      for (const [el, rest] of busy) {
-        if (rest === null) el.removeAttribute(BUSY);
-        else el.setAttribute(BUSY, rest);
-      }
+      for (const el of busy) releaseBusy(el);
     }
   };
 

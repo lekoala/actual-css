@@ -78,6 +78,8 @@ line two</textarea>
           <button class="btn" type="submit" formaction="/echo?_type=json">JSON (no display)</button>
           <button class="btn" type="submit" formaction="/echo?_delay=3000">Slow 3 s</button>
           <button class="btn" type="submit" formaction="/redirect?to=done">Redirect</button>
+          <button class="btn" type="submit" formaction="/redirect?to=page">Redirected page</button>
+          <button class="btn" type="submit" formaction="/location">Actual-Location</button>
           <button class="btn" type="submit" formaction="/redirect?to=foreign">Redirect off-origin (error)</button>
           <span class="spinner" aria-hidden="true"></span>
         </form>
@@ -116,6 +118,19 @@ line two</textarea>
             navigates to /done like a native submission: the page
             <strong>leaves</strong>, and /done is requested twice.
           </dd>
+          <dt>Redirected page</dt>
+          <dd>
+            The server answers 303 to a whole page containing <code>#out</code>.
+            <code>fetch</code> follows it once, the module extracts the region,
+            and the page <strong>stays in place</strong>.
+          </dd>
+          <dt>Actual-Location</dt>
+          <dd>
+            The server answers 204 with <code>Actual-Location: /done</code>.
+            The module navigates there directly: the server log shows /done
+            once, not once through <code>fetch</code> and once through the
+            navigation.
+          </dd>
           <dt>Redirect off-origin</dt>
           <dd>
             The 303 points to another origin, which sends no CORS headers, so
@@ -149,6 +164,27 @@ line two</textarea>
             <button class="btn" type="submit">Replace me</button>
             <span class="spinner" aria-hidden="true"></span>
           </form>
+        </div>
+      </section>
+
+      <section class="card stack">
+        <h2>Refresh regions</h2>
+        <p class="muted">
+          A successful save answers with a whole page: Appointments is extracted
+          from it without another request, while Summary falls back to its own URL.
+        </p>
+        <form class="cluster" action="/page" method="post" data-enhance="ajax"
+              data-ajax-target="#out" data-ajax-refresh="#zone-a, #zone-b" aria-busy="false">
+          <button class="btn" type="submit">Save and refresh</button>
+          <span class="spinner" aria-hidden="true"></span>
+        </form>
+        <div class="grid">
+          <section class="card" id="zone-a" aria-busy="false">
+            <p>Appointments waiting for a refresh.</p>
+          </section>
+          <section class="card" id="zone-b" data-ajax-refresh-src="/zone?name=Summary" aria-busy="false">
+            <p>Summary waiting for a refresh.</p>
+          </section>
         </div>
       </section>
 
@@ -195,13 +231,13 @@ line two</textarea>
         <dialog class="modal" id="dialog">
           <!-- No form overlay: it would cover Cancel. The busy submitter shows
                the spinner instead. -->
-          <form action="/echo?_delay=2000" method="post" data-enhance="ajax" data-ajax-target="#out">
+          <form action="/echo?_delay=2000" method="post" data-enhance="ajax" data-ajax-target="#out" data-ajax-close>
             <header>
               <h3>Save draft</h3>
               <p>Save takes 2 s and only its button shows progress, so Cancel
-                stays clickable and closes the dialog meanwhile. On success the
-                page closes the dialog and shows a status; on failure the dialog
-                stays open.</p>
+                stays clickable and closes the dialog meanwhile. On success
+                data-ajax-close closes the dialog and the page shows a status;
+                on failure the dialog stays open.</p>
             </header>
             <label class="field">
               <span class="field-label">Title</span>
@@ -272,9 +308,9 @@ line two</textarea>
     };
     document.getElementById("dialog").addEventListener("close", () => write("dialog closed"));
 
-    /* Application code, not the module: ajax.js never decides that a response
-       means "saved". A success closes the dialog first, so the status shows in
-       the page; a failure keeps it open and the status mounts inside it. */
+    /* Application code, not the module: data-ajax-close has already closed
+       the dialog on success. A failure keeps it open and the status mounts
+       inside it. */
     const say = (source, message, intent) =>
       source.dispatchEvent(new CustomEvent("actual:status", { bubbles: true, detail: { message, intent } }));
     document.addEventListener("actual:ajax-response", ({ detail: { form, response } }) => {
@@ -287,7 +323,6 @@ line two</textarea>
       const dialog = form.closest("dialog");
       if (!dialog) return;
       if (response.ok) {
-        dialog.close();
         say(document, "Saved", "success");
       } else {
         say(form, `Save failed (${response.status})`, "danger");

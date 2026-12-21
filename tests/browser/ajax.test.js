@@ -33,14 +33,16 @@ const harness = `
       reject(new DOMException("Aborted", "AbortError"));
     });
   });
-  window.reply = (body, { status = 200, type = "text/html; charset=utf-8", redirectedTo } = {}) => {
-    const response = new Response(body, { status, headers: { "Content-Type": type } });
-    if (redirectedTo) {
-      Object.defineProperty(response, "redirected", { value: true });
-      Object.defineProperty(response, "url", { value: redirectedTo });
-    }
-    calls.at(-1).resolve(response);
+  window.replyAt = (index, body, { status = 200, type = "text/html; charset=utf-8", headers = {}, redirectedTo } = {}) => {
+    const response = new Response(body, {
+      status,
+      headers: { "Content-Type": type, ...headers },
+    });
+    Object.defineProperty(response, "url", { value: redirectedTo ?? calls[index].url });
+    if (redirectedTo) Object.defineProperty(response, "redirected", { value: true });
+    calls[index].resolve(response);
   };
+  window.reply = (body, options) => replyAt(calls.length - 1, body, options);
   window.events = [];
   for (const name of ["actual:ajax-start", "actual:ajax-response", "actual:ajax-error"]) {
     document.addEventListener(name, (event) => events.push(name.slice(12) + ":" + (event.detail.response?.status ?? "")));
@@ -66,6 +68,8 @@ const harness = `
 `;
 
 const page = fixtureUrl("tests/browser/ajax.html");
+const pageAnswer = (body) =>
+  `<!doctype html><html><head><title>Answer page</title></head><body>${body}</body></html>`;
 const load = (view) => view.evaluate(`(() => { ${harness}; ${source} })()`);
 
 // The edit form as the server renders it on a return to the page.
@@ -213,6 +217,29 @@ it("a target that contains the form replaces it and still reports", async () => 
   });
 }, 60_000);
 
+it("reports the target in ajax events when the update removes the form", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      window.details = [];
+      for (const name of ["actual:ajax-start", "actual:ajax-response"]) {
+        document.addEventListener(name, ({ detail }) => details.push([
+          name,
+          detail.target?.id ?? null,
+          detail.form.isConnected,
+          detail.target?.isConnected ?? false,
+        ]));
+      }
+      press("swap-save");
+    })()`);
+    await view.evaluate(`reply("<p id=done>Thanks</p>")`);
+    await waitForBrowser(view, `details.length === 2`);
+    expect(await view.evaluate("details")).toEqual([
+      ["actual:ajax-start", "card", true, true],
+      ["actual:ajax-response", "card", false, true],
+    ]);
+  });
+}, 60_000);
+
 // Real clicks: the assertions are about where keyboard focus ends up once the
 // focused submit button is replaced with the rest of the target.
 it("focus lost with the replaced content lands on the answer's invalid field or autofocus", async () => {
@@ -237,6 +264,44 @@ it("focus lost with the replaced content lands on the answer's invalid field or 
     await view.evaluate(`reply('<p id="note" autofocus tabindex="-1">Saved</p>')`);
     await idle(view, "post");
     expect(await view.evaluate(active)).toBe("post-save");
+  });
+}, 60_000);
+
+it("extracts the target from a page answer and keeps fragments whole", async () => {
+  await withAjax(async (view) => {
+    const out = `document.getElementById("out").innerHTML`;
+    const targetPage = pageAnswer(`<div id="out"><p>from page</p></div><p>outside</p>`);
+    await view.evaluate(`press("post-save")`);
+    await view.evaluate(`reply(${JSON.stringify(targetPage)})`);
+    await idle(view, "post");
+    expect(await view.evaluate(out)).toBe("<p>from page</p>");
+
+    await view.evaluate(`press("post-save")`);
+    await view.evaluate(`reply("<p>fragment</p>")`);
+    await idle(view, "post");
+    expect(await view.evaluate(out)).toBe("<p>fragment</p>");
+
+    const wholePage = pageAnswer("<p>whole body</p>");
+    await view.evaluate(`press("post-save")`);
+    await view.evaluate(`reply(${JSON.stringify(wholePage)})`);
+    await idle(view, "post");
+    expect(await view.evaluate(out)).toBe("<p>whole body</p>");
+  });
+}, 60_000);
+
+it("extracts a 422 page re-render and moves focus to its invalid field", async () => {
+  await withAjax(async (view) => {
+    await clickSelector(view, "#swap-save");
+    const invalidPage = pageAnswer(
+      `<main>outside</main><div id="card"><form id="swap" action="save" method="post" data-enhance="ajax" data-ajax-target="#card">` +
+        `<input id="invalid-field" aria-invalid="true"><button id="swap-save" type="submit">Save</button></form></div>`,
+    );
+    await view.evaluate(`reply(${JSON.stringify(invalidPage)}, { status: 422 })`);
+    await waitForBrowser(view, `document.activeElement?.id === "invalid-field"`);
+    expect(await view.evaluate(`document.getElementById("card").textContent`)).not.toContain(
+      "outside",
+    );
+    expect(await view.evaluate(`document.getElementById("swap")`)).not.toBeNull();
   });
 }, 60_000);
 
@@ -275,6 +340,33 @@ it("shows only HTML answers with a 2xx or 422 status", async () => {
   });
 }, 60_000);
 
+it("uses a redirected page with the target id in place", async () => {
+  await withAjax(async (view) => {
+    const redirectedPage = pageAnswer(`<div id="out"><p>redirected target</p></div><p>outside</p>`);
+    await view.evaluate(`press("post-save")`);
+    await view.evaluate(
+      `reply(${JSON.stringify(redirectedPage)}, { redirectedTo: new URL("#landed", location.href).href })`,
+    );
+    await idle(view, "post");
+    expect(await view.evaluate(`document.getElementById("out").innerHTML`)).toBe(
+      "<p>redirected target</p>",
+    );
+    expect(await view.evaluate("location.hash")).toBe("");
+  });
+}, 60_000);
+
+it("navigates a redirected page without the target id", async () => {
+  await withAjax(async (view) => {
+    const redirectedPage = pageAnswer("<p>no target here</p>");
+    await view.evaluate(`press("post-save")`);
+    await view.evaluate(
+      `reply(${JSON.stringify(redirectedPage)}, { redirectedTo: new URL("#landed", location.href).href })`,
+    );
+    await waitForBrowser(view, `location.hash === "#landed"`);
+    expect(await view.evaluate(`document.getElementById("out").textContent`)).toBe("initial");
+  });
+}, 60_000);
+
 it("follows a redirect like a native submission", async () => {
   await withAjax(async (view) => {
     await view.evaluate(`press("post-save")`);
@@ -291,6 +383,367 @@ it("follows a redirect like a native submission", async () => {
   });
 }, 60_000);
 
+it("follows Actual-Location without displaying the answer or fetching the destination", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      document.getElementById("post").action = "nested/save";
+      press("post-save");
+    })()`);
+    await view.evaluate(
+      `reply("<p>Ignored</p>", { headers: { "Actual-Location": "../ajax.html#server-next" } })`,
+    );
+    await waitForBrowser(view, `location.hash === "#server-next"`);
+    expect(await view.evaluate("location.pathname.endsWith('/tests/browser/ajax.html')")).toBe(
+      true,
+    );
+    expect(await view.evaluate("calls.length")).toBe(1);
+    expect(await view.evaluate(`document.getElementById("out").textContent`)).toBe("initial");
+    expect(await view.evaluate("events")).toEqual(["start:", "response:200"]);
+  });
+}, 60_000);
+
+it("rejects a non-web Actual-Location scheme as an ajax error", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`press("post-save")`);
+    await view.evaluate(
+      `reply("", { headers: { "Actual-Location": "javascript:document.body.dataset.actualLocation='executed'" } })`,
+    );
+    await idle(view, "post");
+    expect(await view.evaluate("events")).toEqual(["start:", "error:"]);
+    expect(await view.evaluate(`document.body.dataset.actualLocation ?? null`)).toBe(null);
+    expect(await view.evaluate("location.hash")).toBe("");
+  });
+}, 60_000);
+
+it("ignores Actual-Location on a non-2xx answer", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`press("post-save")`);
+    await view.evaluate(
+      `reply("<p>Fix the form</p>", { status: 422, headers: { "Actual-Location": "#ignored" } })`,
+    );
+    await idle(view, "post");
+    expect(await view.evaluate("location.hash")).toBe("");
+    expect(await view.evaluate(`document.getElementById("out").innerHTML`)).toBe(
+      "<p>Fix the form</p>",
+    );
+    expect(await view.evaluate("events")).toEqual(["start:", "response:422"]);
+  });
+}, 60_000);
+
+it("closes the closest open dialog only on a successful answer", async () => {
+  await withAjax(async (view) => {
+    const open = `document.getElementById("save-dialog").open`;
+    await view.evaluate(`press("dialog-save")`);
+    await view.evaluate(`reply("", { status: 422 })`);
+    await idle(view, "dialog-form");
+    expect(await view.evaluate(open)).toBe(true);
+
+    await view.evaluate(`press("dialog-save")`);
+    await view.evaluate(`reply("")`);
+    await idle(view, "dialog-form");
+    expect(await view.evaluate(open)).toBe(false);
+  });
+}, 60_000);
+
+it("closes a dialog after a redirected page extraction succeeds", async () => {
+  await withAjax(async (view) => {
+    const dialogPage = pageAnswer(`<div id="out"><p>saved from page</p></div>`);
+    await view.evaluate(`(() => {
+      document.getElementById("dialog-form").dataset.ajaxTarget = "#out";
+      press("dialog-save");
+    })()`);
+    await view.evaluate(
+      `reply(${JSON.stringify(dialogPage)}, { redirectedTo: new URL("#ignored", location.href).href })`,
+    );
+    await waitForBrowser(view, `document.getElementById("save-dialog").open === false`);
+    expect(await view.evaluate(`document.getElementById("out").innerHTML`)).toBe(
+      "<p>saved from page</p>",
+    );
+    expect(await view.evaluate("location.hash")).toBe("");
+  });
+}, 60_000);
+
+it("reports the connected target when a same-answer zone replaces its parent", async () => {
+  await withAjax(async (view) => {
+    const wrappedPage = pageAnswer(
+      `<div id="out-wrap"><div id="out"><p>wrapped target</p></div></div>`,
+    );
+    await view.evaluate(`(() => {
+      const out = document.getElementById("out");
+      const wrap = document.createElement("div");
+      wrap.id = "out-wrap";
+      out.before(wrap);
+      wrap.append(out);
+      document.getElementById("post").dataset.ajaxRefresh = "#out-wrap";
+      window.targetReports = [];
+      document.addEventListener("actual:ajax-response", ({ detail }) => targetReports.push({
+        connected: detail.target?.isConnected ?? false,
+        id: detail.target?.id ?? null,
+        text: detail.target?.textContent ?? null,
+      }));
+      press("post-save");
+    })()`);
+    await view.evaluate(`reply(${JSON.stringify(wrappedPage)})`);
+    await waitForBrowser(view, `targetReports.length === 1`);
+    expect(await view.evaluate("targetReports")).toEqual([
+      { connected: true, id: "out", text: "wrapped target" },
+    ]);
+  });
+}, 60_000);
+
+it("refreshes zones from the same answer before falling back to their URLs", async () => {
+  await withAjax(async (view) => {
+    const zonesPage = pageAnswer(`<section id="appointments"><p>answer appointments</p></section>`);
+    await view.evaluate(`(() => {
+      document.getElementById("refreshing").dataset.ajaxRefresh = "#appointments, #summary, #static-zone";
+      press("refreshing-save");
+    })()`);
+    await view.evaluate(`reply(${JSON.stringify(zonesPage)})`);
+    await waitForBrowser(view, `calls.length === 2`);
+    expect(await view.evaluate(`document.getElementById("appointments").innerHTML`)).toBe(
+      "<p>answer appointments</p>",
+    );
+    expect(await view.evaluate(`document.getElementById("static-zone").textContent`)).toBe(
+      "initial static",
+    );
+    expect(await view.evaluate("calls[1].url")).toBe("zones/summary");
+
+    await view.evaluate(`replyAt(1, "<p>fresh summary</p>")`);
+    await waitForBrowser(
+      view,
+      `document.getElementById("summary").innerHTML === "<p>fresh summary</p>"`,
+    );
+  });
+}, 60_000);
+
+it("a same-answer zone aborts its stale fallback refresh", async () => {
+  await withAjax(async (view) => {
+    const zonesPage = pageAnswer(`<section id="appointments"><p>answer appointments</p></section>`);
+    await view.evaluate(`press("refreshing-save")`);
+    await view.evaluate(`reply("")`);
+    await waitForBrowser(view, `calls.length === 3`);
+
+    await view.evaluate(`press("refreshing-save")`);
+    await view.evaluate(`reply(${JSON.stringify(zonesPage)})`);
+    await waitForBrowser(
+      view,
+      `calls.length === 5 && document.getElementById("appointments").innerHTML === "<p>answer appointments</p>"`,
+    );
+    expect(await view.evaluate("calls[1].aborted")).toBe(true);
+    expect(await view.evaluate("calls[4].url")).toBe("zones/summary");
+  });
+}, 60_000);
+
+it("refreshes selected zones from their own URLs after a success", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`press("refreshing-save")`);
+    await view.evaluate(`reply("", { status: 422 })`);
+    await idle(view, "refreshing");
+    expect(await view.evaluate("calls.length")).toBe(1);
+
+    await view.evaluate(`press("refreshing-save")`);
+    await view.evaluate(`reply("")`);
+    await waitForBrowser(view, `calls.length === 4`);
+    const pending = await view.evaluate(`(() => ({
+      urls: calls.slice(2).map(({ url }) => url),
+      headers: calls.slice(2).map(({ init }) => init.headers["X-Requested-With"]),
+      busy: [
+        document.getElementById("appointments").getAttribute("aria-busy"),
+        document.getElementById("summary").getAttribute("aria-busy"),
+      ],
+      formBusy: document.getElementById("refreshing").hasAttribute("aria-busy"),
+    }))()`);
+    expect(pending).toEqual({
+      urls: ["zones/appointments", "zones/summary"],
+      headers: ["XMLHttpRequest", "XMLHttpRequest"],
+      busy: ["true", "true"],
+      formBusy: false,
+    });
+
+    await view.evaluate(`replyAt(3, "<p>fresh summary</p>")`);
+    await waitForBrowser(
+      view,
+      `document.getElementById("summary").innerHTML === "<p>fresh summary</p>"`,
+    );
+    await view.evaluate(`replyAt(2, "<p>fresh appointments</p>")`);
+    await waitForBrowser(
+      view,
+      `document.getElementById("appointments").innerHTML === "<p>fresh appointments</p>"`,
+    );
+    expect(
+      await view.evaluate(`[
+        document.getElementById("appointments").getAttribute("aria-busy"),
+        document.getElementById("summary").getAttribute("aria-busy"),
+      ]`),
+    ).toEqual([null, "false"]);
+  });
+}, 60_000);
+
+it("keeps focus inside a refreshed zone", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      document.getElementById("appointments").innerHTML = '<button id="zone-action">Open</button>';
+      press("refreshing-save");
+    })()`);
+    await clickSelector(view, "#zone-action");
+    await view.evaluate(`reply("")`);
+    await waitForBrowser(view, `calls.length === 3`);
+    await view.evaluate(`replyAt(1, "<p>fresh appointments</p>")`);
+    await waitForBrowser(view, `document.activeElement?.id === "appointments"`);
+    expect(
+      await view.evaluate(`document.getElementById("appointments").getAttribute("tabindex")`),
+    ).toBe("-1");
+    await view.evaluate(`document.getElementById("appointments").blur()`);
+    await waitForBrowser(
+      view,
+      `document.getElementById("appointments").getAttribute("tabindex") === null`,
+    );
+    await view.evaluate(`replyAt(2, "<p>fresh summary</p>")`);
+  });
+}, 60_000);
+
+it("keeps a refreshed focused submitter in the tab order", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      const button = document.getElementById("post-save");
+      document.getElementById("post").dataset.ajaxRefresh = "#post-save";
+      button.dataset.ajaxRefreshSrc = "zones/button";
+    })()`);
+    await clickSelector(view, "#post-save");
+    await view.evaluate(`reply("")`);
+    await waitForBrowser(view, `calls.length === 2`);
+    await view.evaluate(`replyAt(1, "<span>fresh button</span>")`);
+    await waitForBrowser(
+      view,
+      `document.getElementById("post-save").innerHTML === "<span>fresh button</span>"`,
+    );
+    expect(await view.evaluate(`document.activeElement?.id`)).toBe("post-save");
+    expect(
+      await view.evaluate(`document.getElementById("post-save").getAttribute("tabindex")`),
+    ).toBe(null);
+  });
+}, 60_000);
+
+it("does not keep a refreshed form or submitter busy", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      const form = document.getElementById("refreshing");
+      form.dataset.ajaxRefresh = "#refreshing";
+      form.dataset.ajaxRefreshSrc = "zones/form";
+      form.setAttribute("aria-busy", "false");
+      press("refreshing-save");
+    })()`);
+    await view.evaluate(`reply("")`);
+    await waitForBrowser(view, `calls.length === 2`);
+    await view.evaluate(`replyAt(1, "<p>fresh form</p>")`);
+    await waitForBrowser(
+      view,
+      `document.getElementById("refreshing").innerHTML === "<p>fresh form</p>" &&` +
+        `document.getElementById("refreshing").getAttribute("aria-busy") === "false"`,
+    );
+  });
+
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      const button = document.getElementById("post-save");
+      document.getElementById("post").dataset.ajaxRefresh = "#post-save";
+      button.dataset.ajaxRefreshSrc = "zones/button";
+      button.setAttribute("aria-busy", "false");
+      press("post-save");
+    })()`);
+    await view.evaluate(`reply("")`);
+    await waitForBrowser(view, `calls.length === 2`);
+    await view.evaluate(`replyAt(1, "<span>fresh button</span>")`);
+    await waitForBrowser(
+      view,
+      `document.getElementById("post-save").innerHTML === "<span>fresh button</span>" &&` +
+        `document.getElementById("post-save").getAttribute("aria-busy") === "false"`,
+    );
+  });
+}, 60_000);
+
+it("coordinates a submission with a refresh already running on its submitter", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      const button = document.getElementById("post-save");
+      document.getElementById("post").dataset.ajaxRefresh = "#post-save";
+      button.dataset.ajaxRefreshSrc = "zones/button";
+      button.setAttribute("aria-busy", "false");
+      press("post-save");
+    })()`);
+    await view.evaluate(`replyAt(0, "")`);
+    await waitForBrowser(view, `calls.length === 2`);
+
+    await view.evaluate(`press("post-save")`);
+    await waitForBrowser(view, `calls.length === 3`);
+    await view.evaluate(`replyAt(1, "<span>fresh button</span>")`);
+    await waitForBrowser(
+      view,
+      `document.getElementById("post-save").innerHTML === "<span>fresh button</span>"`,
+    );
+    await view.evaluate(`replyAt(2, "", { status: 422 })`);
+    await waitForBrowser(
+      view,
+      `document.getElementById("post-save").getAttribute("aria-busy") === "false"`,
+    );
+  });
+}, 60_000);
+
+it("a failed or non-HTML refresh leaves the current region in place", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`press("refreshing-save")`);
+    await view.evaluate(`reply("")`);
+    await waitForBrowser(view, `calls.length === 3`);
+    await view.evaluate(`replyAt(1, "<p>server failure</p>", { status: 500 })`);
+    await view.evaluate(`replyAt(2, "{}", { type: "application/json" })`);
+    await waitForBrowser(
+      view,
+      `!document.getElementById("appointments").hasAttribute("aria-busy") &&` +
+        `document.getElementById("summary").getAttribute("aria-busy") === "false"`,
+    );
+    expect(
+      await view.evaluate(`[
+        document.getElementById("appointments").textContent,
+        document.getElementById("summary").textContent,
+      ]`),
+    ).toEqual(["initial appointments", "initial summary"]);
+  });
+}, 60_000);
+
+it("a newer refresh aborts the previous one without losing the busy state", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`press("refreshing-save")`);
+    await view.evaluate(`reply("")`);
+    await waitForBrowser(view, `calls.length === 3`);
+
+    await view.evaluate(`press("refreshing-save")`);
+    await view.evaluate(`reply("")`);
+    await waitForBrowser(view, `calls.length === 6`);
+    expect(
+      await view.evaluate(`[
+        calls[1].aborted === true,
+        calls[2].aborted === true,
+        document.getElementById("appointments").getAttribute("aria-busy"),
+        document.getElementById("summary").getAttribute("aria-busy"),
+      ]`),
+    ).toEqual([true, true, "true", "true"]);
+
+    await view.evaluate(`replyAt(4, "<p>newer appointments</p>")`);
+    await view.evaluate(`replyAt(5, "<p>newer summary</p>")`);
+    await waitForBrowser(
+      view,
+      `document.getElementById("appointments").innerHTML === "<p>newer appointments</p>" &&` +
+        `document.getElementById("summary").innerHTML === "<p>newer summary</p>"`,
+    );
+    expect(
+      await view.evaluate(`[
+        document.getElementById("appointments").getAttribute("aria-busy"),
+        document.getElementById("summary").getAttribute("aria-busy"),
+      ]`),
+    ).toEqual([null, "false"]);
+  });
+}, 60_000);
+
 it("aborts the request when the form leaves the page", async () => {
   await withAjax(async (view) => {
     await view.evaluate(`press("post-save")`);
@@ -303,11 +756,16 @@ it("aborts the request when the form leaves the page", async () => {
 it("a network failure reaches actual:ajax-error", async () => {
   await withAjax(async (view) => {
     await view.evaluate(`(() => {
+      window.errorTarget = null;
+      document.addEventListener("actual:ajax-error", ({ detail }) => {
+        errorTarget = detail.target?.id ?? null;
+      });
       window.fetch = () => Promise.reject(new TypeError("Failed to fetch"));
       press("post-save");
     })()`);
     await idle(view, "post");
     expect(await view.evaluate("events")).toEqual(["start:", "error:"]);
+    expect(await view.evaluate("errorTarget")).toBe("out");
   });
 }, 60_000);
 

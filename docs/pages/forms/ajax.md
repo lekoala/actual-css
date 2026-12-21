@@ -27,8 +27,8 @@ target's content.
 The request carries what a native submission would: the submitter's name and
 value, its `formaction`, `formmethod` and `formenctype`, files as multipart or
 by name when URL-encoded, and `GET` data as the query string. It sends
-`X-Requested-With: XMLHttpRequest`, so the server can answer with a fragment
-instead of a page.
+`X-Requested-With: XMLHttpRequest`; the server may use that marker, but does
+not need to answer differently.
 
 The browser keeps the submissions the module cannot reproduce:
 `method="dialog"`, `enctype="text/plain"`, a `target`, `formtarget` or
@@ -55,30 +55,115 @@ listener on the form. The `validation` enhancer does so for an invalid form.
 
 The target is updated when the response is `text/html` with a 2xx or `422`
 status, the usual status for server-rendered errors. Any other answer leaves
-it alone. The answer is read as UTF-8. The target may contain the form: a
-server that re-renders the whole form with its errors replaces it, and the new
-form is enhanced again. A CSRF token in a hidden field is sent like any other
-field; when the server issues a new token per submission, re-render the form
-with the answer, or the next submission sends a spent token. A redirect, such as post/redirect/get, navigates the
-page; `fetch` has already followed it, so the destination loads twice.
+it alone. The answer is read as UTF-8. When the target has an `id` and the
+answer contains an element with the same `id`, only that element's content is
+used: a server can render one full page for every outcome instead of branching
+on `X-Requested-With`. Without a match, a fragment is used as received; from a
+full page, only the body content is used and the head is ignored. The target
+may contain the form: a server that re-renders the whole form with its errors
+replaces it, and the new form is enhanced again. A CSRF token in a hidden
+field is sent like any other field; when the server issues a new token per
+submission, re-render the form with the answer, or the next submission sends a
+spent token.
+
+For post/redirect/get, `fetch` follows a plain redirect once. When the final
+answer is 2xx HTML and contains the target's `id`, the module extracts it and
+stays in place, so the destination is not loaded again. Without that match it
+navigates to the final URL, at the cost of loading the destination twice.
+
+When success should navigate instead of updating the target, answer the ajax
+request with a 2xx status and an `Actual-Location: /next-page` header. The
+module follows it with `location.assign()` without downloading the destination
+first; the header is ignored on a non-2xx answer. Since the request carries
+`X-Requested-With`, one server middleware or helper can turn its redirect
+responses into `Actual-Location` answers and leave controllers unchanged.
+Convert only redirects that confirm the save: turning another redirect into a
+successful answer reports success and discards drafts before navigation.
+Copying `Location` preserves its meaning: a relative header resolves against
+the response URL, which normally is the submission URL. An absolute `http` or
+`https` URL may point to another origin; in a web page, other schemes are
+rejected as ajax errors.
 
 When the update removes the focused element, such as the submit button of a
 re-rendered form, focus moves to the answer's first `aria-invalid="true"`
 field, or else to an element marked `autofocus`, or else to the target if it
 has a `tabindex`. Focus outside the target is left alone.
 
-Every response reaches `actual:ajax-response` with
-`{ form, submitter, response }`, after the target update or before a redirect
-navigates; check `response.ok`. A network failure reaches `actual:ajax-error`
-with `{ form, submitter, error }`. `actual:ajax-start` marks the beginning of
-a request. The events bubble from the form, or from the document when the
-update replaced it; listen on the document. None of them can be canceled.
+A response reaches `actual:ajax-response` with
+`{ form, submitter, response, target }`, after the target update or before a
+redirect navigates; check `response.ok`. `target` is the element selected by
+`data-ajax-target`, or `null` without one. It remains the updated element even
+when the update removed the form inside it. A network failure reaches
+`actual:ajax-error` with `{ form, submitter, error, target }`, and
+`actual:ajax-start` marks the beginning of a request with
+`{ form, submitter, target }`. The events bubble from the form, or from the
+document when the update replaced it; listen on the document. None of them can
+be canceled.
 
 ```js
 document.addEventListener("actual:ajax-response", ({ detail }) => {
   if (detail.response.ok) detail.form.reset();
 });
 ```
+
+## Close a dialog on success
+
+**Related terms:** close modal after save, close drawer on submit, bottom sheet
+form.
+
+Add `data-ajax-close` to a form inside a dialog, drawer, or bottom sheet. A
+2xx answer closes the closest open `<dialog>` after the target and same-answer
+region updates; a `422` or another non-2xx status, or a network failure,
+leaves it open. A cancel button with `formmethod="dialog"` keeps its native
+behavior.
+
+```html
+<dialog class="modal" id="edit-contact">
+  <form class="stack" action="/contact" method="post"
+        data-enhance="validation ajax" data-ajax-close>
+    <!-- fields -->
+    <div class="cluster form-actions">
+      <button class="btn" type="submit" formmethod="dialog">Cancel</button>
+      <button class="btn primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+```
+
+## Refresh other regions
+
+**Related terms:** refresh a list after save, update another zone, partial
+page refresh, follow-up fragments.
+
+`data-ajax-refresh` selects regions to update after a 2xx answer handled in
+the page. A region whose `id` is present in that answer is replaced from it
+without another request. Otherwise `data-ajax-refresh-src` provides a fallback
+URL; a region with neither stays as it is.
+
+```html
+<form class="stack" action="/appointments" method="post"
+      data-enhance="validation ajax" data-ajax-refresh="#appointments, #customer-summary">
+  <!-- fields -->
+</form>
+
+<section id="appointments">
+  <!-- current appointments, also present in the save response -->
+</section>
+<aside id="customer-summary" data-ajax-refresh-src="/customers/42/summary">
+  <!-- current summary -->
+</aside>
+```
+
+A fallback region is fetched with `GET`, `Accept: text/html` and
+`X-Requested-With: XMLHttpRequest`. A 2xx HTML answer replaces its content;
+anything else leaves the current content in place. The region carries
+`aria-busy="true"` while its refresh runs, an authored `aria-busy="false"` is
+restored, and a newer refresh aborts the previous one. The form does not wait
+for fallback regions: its busy state ends with the submission, and
+`actual:ajax-response` fires without waiting for their requests. Inserted
+enhancement markup connects as usual. When focus disappears with the replaced
+content, an invalid or autofocused element in the answer receives it; otherwise
+the region itself receives focus with `tabindex="-1"` until focus leaves it.
 
 ## Confirm, show errors, recover
 
@@ -207,7 +292,7 @@ document.addEventListener("actual:draft-restore", () => {
 
 ## With unsaved changes
 
-Display and events never decide that a response means "saved". With
+The module never clears unsaved-change state itself. With
 [Unsaved Changes](unsaved-changes.md), clear the dirty state from the
 application, using the data that was sent:
 
@@ -227,5 +312,6 @@ Edits made during the request stay dirty.
 
 ## Beyond one form
 
-The module answers one submission with one target. Navigation, history, DOM
-morphing and coordinated region updates belong to a dedicated library.
+The module answers one submission with one target and simple region refreshes.
+Navigation history, DOM morphing and coordinated application state belong to a
+dedicated library.

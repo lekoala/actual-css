@@ -12,8 +12,11 @@
  *
  * /echo answers with what it received. Query or form fields tune the answer:
  *   _status=422   _delay=2000 (ms; random fast or slow without it)   _type=json
- * /redirect?to=done|foreign   303 to /done, or to the foreign origin (fetch
- *                             then fails on CORS: the ajax-error path)
+ * /page      a whole page carrying #out and #zone-a for extraction
+ * /redirect?to=done|page|foreign   303 to /done or /page, or to the foreign
+ *                             origin (fetch then fails on CORS: ajax-error)
+ * /location  204 with Actual-Location: /done: one navigation, no prior fetch
+ * /zone      a timestamped fragment for data-ajax-refresh
  * /swap      re-renders the form that contains it
  * /csrf      single-use tokens: 419 on a spent one; ?mode=render answers
  *            with the form and a fresh token, ?mode=message without
@@ -87,6 +90,13 @@ async function report(request, url, { entries, raw }, delay) {
       <tbody>${headers}</tbody>
     </table>
     ${raw ? `<p>Raw body</p><pre>${escapeHtml(raw)}</pre>` : ""}`;
+}
+
+function fullPage(body, status = 200) {
+  return new Response(
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Whole page answer</title></head><body>${body}</body></html>`,
+    { status, headers: { "content-type": "text/html; charset=utf-8" } },
+  );
 }
 
 // A native submission gets a whole page; the ajax request gets the fragment.
@@ -170,11 +180,38 @@ async function handle(request, foreign) {
       },
     });
   }
+  if (path === "/page") {
+    const submission = await readSubmission(request, url);
+    const delay = Math.round(latency(submission.entries));
+    await Bun.sleep(delay);
+    return fullPage(`
+      <div id="out">
+        <p><strong>Extracted from a whole page</strong> at ${new Date().toLocaleTimeString()}.</p>
+        <p>The rest of that page stays out of this region.</p>
+      </div>
+      <section id="zone-a"><p>Appointments came from the same answer at ${new Date().toLocaleTimeString()}.</p></section>
+      <p>This outside sentence is visible only when /page is opened directly.</p>`);
+  }
   if (path === "/redirect") {
+    const asked = url.searchParams.get("to");
     const to =
-      url.searchParams.get("to") === "foreign" ? `http://localhost:${foreignPort}/done` : "/done";
+      asked === "foreign"
+        ? `http://localhost:${foreignPort}/done`
+        : asked === "page"
+          ? "/page"
+          : "/done";
     await readSubmission(request, url);
     return new Response(null, { status: 303, headers: { location: to } });
+  }
+  if (path === "/location") {
+    await readSubmission(request, url);
+    return new Response(null, { status: 204, headers: { "actual-location": "/done" } });
+  }
+  if (path === "/zone") {
+    return html(
+      request,
+      `<p>${escapeHtml(url.searchParams.get("name") ?? "Zone")} rendered at ${new Date().toLocaleTimeString()}</p>`,
+    );
   }
   if (path === "/swap") {
     await Bun.sleep(latency([]));
