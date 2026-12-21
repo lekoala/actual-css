@@ -18,11 +18,16 @@
   padding-block: calc(var(--space-10) / 2);
 }
 
-/* The chevron is a physical background on the inline-end side. A browser
-   that cannot place it in RTL keeps the native arrow rather than a chevron
-   over the text: the shared control recipe removes that arrow, so it comes
-   back here, ungated, and the chevron below removes it again. */
-.select:not(:is([multiple], [size]:not([size="1"]))) {
+/* Dropdowns: size="1", or neither multiple nor size. The shared control
+   recipe removes their native arrow, so it comes back here, ungated, and the
+   chevron below replaces it on single selects. Two cases keep it:
+   - a browser that cannot place the chevron, a physical background, in RTL;
+   - multiple size="1", a multi-select dropdown in Chrome but a one-row list in
+     Firefox and Safari. Only the browser knows which one it draws, and a
+     chevron on a list would lie. base-select cannot tell them apart yet:
+     WebKit accepts it on the list, and Chrome ignores it on this dropdown.
+     Background: whatwg/html#12069. */
+.select:is([size="1"], :not([multiple]):not([size])) {
   appearance: auto;
   -webkit-appearance: auto;
 }
@@ -30,7 +35,7 @@
 @supports selector(:dir(rtl)) {
   /* --select-icon-size is typographic (em), so the reserved slot and the
      pictogram scale with the control's font size, not a fixed rem sliver. */
-  .select:not(:is([multiple], [size]:not([size="1"]))) {
+  .select:is([size="1"], :not([size])):not([multiple]) {
     --select-icon-size: 1em;
     /* why: optical, not geometric. The chevron is drawn on the middle half
        of its box (6..18 of 24), so a box at the pad left its ink a quarter
@@ -49,7 +54,7 @@
     background-repeat: no-repeat;
   }
 
-  .select:not(:is([multiple], [size]:not([size="1"]))):dir(rtl) {
+  .select:is([size="1"], :not([size])):not([multiple]):dir(rtl) {
     background-position: center left var(--select-icon-inset);
   }
 }
@@ -59,7 +64,7 @@
    simpler than maintaining contrast variants, and native rendering already
    matches whatever contrast mode the user picked. */
 @media (forced-colors: active), (prefers-contrast: more) {
-  .select:not(:is([multiple], [size]:not([size="1"]))) {
+  .select:is([size="1"], :not([size])):not([multiple]) {
     appearance: auto;
     -webkit-appearance: auto;
     background-image: none;

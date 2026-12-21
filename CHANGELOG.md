@@ -43,6 +43,7 @@
 - `button.card` aligns its content to the start instead of the UA button's centre, and darkens its border on hover.
 - `.indicator-item` is no longer capped at its container's width, which squeezed a `.badge` such as `99+` on a small icon.
 - `.app-nav` captions hyphenate (`hyphens: auto`) before breaking a word at an arbitrary letter in a crowded bottom bar.
+- `.select` with `multiple size="1"` shows the native arrow where the browser renders it as a dropdown.
 - `.app-nav` bottom-bar icons stay on one line when a caption wraps.
 - `.app-nav` side rows size their icon column from `--app-nav-icon-size` instead of a fixed `1.5rem`.
 

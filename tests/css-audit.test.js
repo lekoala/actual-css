@@ -78,7 +78,7 @@ test("size=1 selects follow the single-select paths", () => {
   const selectCss = readCss("src/css/forms/select.css");
   const customSelectCss = readCss("src/css/forms/custom-select.css");
 
-  expect(selectCss).toContain(':not(:is([multiple], [size]:not([size="1"])))');
+  expect(selectCss).toContain('.select:is([size="1"], :not([size])):not([multiple]) {');
   expect(customSelectCss).toContain('[size]:not([size="1"])');
 });
 

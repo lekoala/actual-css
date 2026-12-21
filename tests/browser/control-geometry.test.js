@@ -46,6 +46,26 @@ it("sm and lg rows keep input and button heights together", async () => {
   });
 });
 
+// multiple size="1" is a dropdown or a one-row list depending on the browser:
+// it keeps the native arrow, which shows only where a dropdown is drawn.
+it("single dropdowns take the chevron, multiple size=1 the native arrow, lists neither", async () => {
+  await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
+    const r = await view.evaluate(`Object.fromEntries(
+      [...document.querySelectorAll("#selects > select")].map((el) => {
+        const cs = getComputedStyle(el);
+        return [el.id, { chevron: cs.backgroundImage !== "none", native: cs.appearance === "auto" }];
+      }),
+    )`);
+    expect(r).toEqual({
+      "d-plain": { chevron: true, native: false },
+      "d-size-1": { chevron: true, native: false },
+      "d-multiple-1": { chevron: false, native: true },
+      "d-multiple": { chevron: false, native: false },
+      "d-size-3": { chevron: false, native: false },
+    });
+  });
+});
+
 // A field in a join shrinks before a button does: the input's 100% width once
 // squeezed every button label into a column of letters, and an input held at
 // its intrinsic width pushed the last face out of a narrow group.

@@ -155,6 +155,10 @@ long list where search helps.
 For a native fallback, use `<select multiple>` with `size` to set its height
 in rows. Tell users they can choose more than one option.
 
+`multiple size="1"` is a multi-select dropdown in Chrome, with a count such as
+"2 selected", but a list one row high in Firefox and Safari. `.select` keeps the
+browser's own arrow there, since only the browser knows which one it draws.
+
 ```html demo
 <label class="field">
   <span class="field-label">Topics</span>
