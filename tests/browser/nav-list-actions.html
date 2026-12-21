@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nav list actions fixture</title>
+  <link rel="stylesheet" href="../../src/css/actual.full.css">
+  <style>
+    /* A 1em icon box stands in for an icon font. */
+    .icon { display: inline-block; inline-size: 1em; block-size: 1em; background: currentColor; }
+    /* Narrow enough that the long label wraps in any font. */
+    nav { inline-size: 14rem; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Projects">
+    <ul class="nav-list">
+      <li>
+        <details id="group" open>
+          <summary class="nav-link" id="summary"><span class="icon" aria-hidden="true"></span><span id="summary-label">Web</span></summary>
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#board" id="child" aria-current="page">Board</a></li>
+          </ul>
+        </details>
+        <div class="nav-list-actions" id="group-actions">
+          <button class="btn ghost icon-only" type="button" id="create" aria-label="Create issue in Web">+</button>
+          <button class="btn ghost icon-only" type="button" id="more" aria-label="Web actions" aria-expanded="false">⋯</button>
+        </div>
+      </li>
+      <li>
+        <a class="nav-link" href="#ideas" id="link"><span id="link-label">Platform ideas, research notes and every experiment we never shipped</span></a>
+        <div class="nav-list-actions" id="link-actions">
+          <button class="btn ghost icon-only" type="button" id="single" aria-label="Ideas actions">⋯</button>
+        </div>
+      </li>
+      <li><a class="nav-link" href="#plain" id="plain">Plain</a></li>
+    </ul>
+  </nav>
+</body>
+</html>

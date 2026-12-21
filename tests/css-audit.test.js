@@ -628,7 +628,13 @@ test("navbar consumes the shared surface contract with an intent boundary", () =
   // tests/browser/surface-context.test.js.
   expect(rules).not.toContain("--ui-hover-bg");
   expect(css).toMatch(
-    /\.nav-link:hover \{[^}]*background: color-mix\(in oklch, currentColor 5%, transparent\);/,
+    /\.nav-link:is\(\s*:hover,[^{]*\) \{[^}]*background: color-mix\(in oklch, currentColor 5%, transparent\);/,
+  );
+  // A row keeps its hover while the pointer is on its .nav-list-actions. The
+  // extra match stays in :where() so hover keeps (0,2,0), under current, and
+  // in a forgiving :is() list so an engine without :has() keeps plain hover.
+  expect(css).toMatch(
+    /\.nav-link:is\(\s*:hover,\s*:where\(\s*\.nav-list li:has\(> \.nav-list-actions:hover\) > \*,/,
   );
   // nav-link is deliberately three-valued: page navigation ("page"),
   // scrollspy ("location") and a section holding the page ("true") share the

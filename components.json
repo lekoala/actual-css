@@ -613,6 +613,7 @@
     "classes": [
       "nav-link",
       "nav-list",
+      "nav-list-actions",
       "navbar",
       "navbar-brand",
       "rail"
@@ -621,15 +622,18 @@
       "--nav-current-bg",
       "--nav-current-fg",
       "--nav-list-icon-size",
-      "--nav-list-rail-color"
+      "--nav-list-rail-color",
+      "--nav-list-actions-size"
     ],
     "internalHooks": [
+      "--nav-list-actions-count",
       "--gap",
       "--nav-list-rail-inset",
       "--nav-list-rail-width"
     ],
     "states": [
       "aria-current",
+      "aria-expanded",
       "open",
       "target"
     ],

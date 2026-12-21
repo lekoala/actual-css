@@ -143,7 +143,8 @@ a button or native control for actions. Put row actions in the trailing region:
 a single control, or a `.flyout-trigger` around a `⋯` button when the row has
 several. The trigger stays a normal button and the menu keeps the
 `.menu > li > .menu-item` anatomy; [Flyout](../enhancements/flyout.md) owns the
-wiring.
+wiring. A sidebar `.nav-list` row takes its actions in
+[`.nav-list-actions`](navbar.md#row-actions).
 
 ```html demo
 <ul class="list grouped" style="max-inline-size: 34rem">

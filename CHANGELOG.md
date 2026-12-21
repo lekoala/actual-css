@@ -13,6 +13,8 @@
 - `button.avatar[aria-pressed="true"]` wears a `--state-selected` ring and keeps its fill, for a filter by person in an `.avatar-stack`.
 - `.app-nav` tile counter: a `.badge` as a direct child of a tile sits on the icon in the bottom bar and on the rail, and ends the row in labelled side navigation.
 - `.app-nav > section`: content for labelled side navigation only, such as a project tree, hidden in the bottom bar and on the rail; it keeps its own layout.
+- `.nav-list-actions`: a `.nav-list` row's own buttons beside its link or group, at the end of its first line, revealed on hover and focus.
+- `--nav-list-actions-size` sets the side of each `.nav-list-actions` button.
 
 ### Changed
 - `.app-nav` paints a tile with `aria-current="true"` as current, as `.nav-link` and `.tab` do for section navigation.

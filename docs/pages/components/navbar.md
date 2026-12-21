@@ -50,13 +50,14 @@ section titles, a pinned account footer, and the native current state.
 
 ## Class reference
 
-| Class           | Kind        | Description                                           |
-| --------------- | ----------- | ----------------------------------------------------- |
-| `.navbar`       | Component   | Horizontal bar shell.                                 |
-| `.navbar-brand` | Composition | Brand link at the inline start.                       |
-| `.nav-link`     | Component   | A link item; current page via `aria-current="page"`.  |
-| `.nav-list`     | Component   | Shared vertical navigation list, reused by `.drawer`. |
-| `.rail`         | Modifier    | `.nav-list` as a table of contents on one rail.       |
+| Class               | Kind        | Description                                           |
+| ------------------- | ----------- | ----------------------------------------------------- |
+| `.navbar`           | Component   | Horizontal bar shell.                                 |
+| `.navbar-brand`     | Composition | Brand link at the inline start.                       |
+| `.nav-link`         | Component   | A link item; current page via `aria-current="page"`.  |
+| `.nav-list`         | Component   | Shared vertical navigation list, reused by `.drawer`. |
+| `.rail`             | Modifier    | `.nav-list` as a table of contents on one rail.       |
+| `.nav-list-actions` | Slot        | A row's own buttons, beside its link.                 |
 
 ## Current link
 
@@ -108,6 +109,51 @@ focus elsewhere draws its own segment, and the band stays where it is.
 - The band takes `--focus`; `--nav-list-rail-color` sets the rail. In forced
   colors the band widens past the rail, since both take the same system color.
 - Pair it with Scrollspy to move the band while the page scrolls.
+
+## Row actions
+
+**Related terms:** hover actions, row menu, more button, add button, sidebar item actions.
+
+`.nav-list-actions` holds a row's own buttons, such as "+" and a "⋯" menu,
+at the end of its first line. It is a sibling of the row's link, or of the
+`<details>` of a collapsible group, in the `li`: never inside the link or the
+`summary`, which would nest one control in another.
+
+```html demo
+<nav aria-label="Projects" style="max-inline-size: 16rem">
+  <ul class="nav-list">
+    <li>
+      <details open>
+        <summary class="nav-link">Web Platform</summary>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#board" aria-current="page">Board</a></li>
+          <li><a class="nav-link" href="#backlog">Backlog</a></li>
+        </ul>
+      </details>
+      <div class="nav-list-actions">
+        <button class="btn ghost sm icon-only" type="button" aria-label="Create issue in Web Platform">
+          <i class="ti ti-plus" aria-hidden="true"></i>
+        </button>
+        <button class="btn ghost sm icon-only" type="button" aria-label="Web Platform actions">
+          <i class="ti ti-dots" aria-hidden="true"></i>
+        </button>
+      </div>
+    </li>
+    <li><a class="nav-link" href="#ideas">Platform Ideas</a></li>
+  </ul>
+</nav>
+```
+
+- A pointer reveals the actions on the row it is over, and the row keeps its
+  hover while the pointer is on them. Keyboard focus reveals them too, and a
+  button with `aria-expanded="true"` keeps them shown. Touch screens show them
+  always.
+- The link reserves room for up to three actions, so its label never runs
+  under them and does not reflow when they appear.
+- Give each button an `aria-label` that names the row, such as "Create issue
+  in Web Platform". For a menu, wrap the "⋯" button in a `.flyout-trigger`;
+  [Flyout](../enhancements/flyout.md) owns the wiring.
+- `--nav-list-actions-size` sets the side of each button.
 
 ## Responsive: navbar + drawer
 

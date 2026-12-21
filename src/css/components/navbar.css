@@ -7,15 +7,18 @@
  * links are a .cluster using .nav-link items. .nav-list is the vertical nav
  * list shared with .drawer, fed by the shared --gap token. .nav-list.rail is
  * the table-of-contents form: one rail, the current link a band on it, and a
- * focus outline that lands on the same band.
+ * focus outline that lands on the same band. .nav-list-actions holds a row's
+ * own buttons, beside its link or group in the li, revealed on hover.
  *
  * Public hooks:
  * --nav-current-bg (fallback-only: current-link fill)
  * --nav-current-fg (fallback-only: current-link ink)
  * --nav-list-icon-size (fallback-only: leading icon width the nested rail centres on)
  * --nav-list-rail-color (fallback-only: transparent hides the rail, alignment kept)
+ * --nav-list-actions-size (fallback-only: side of each row action button)
  *
  * Internal:
+ * --nav-list-actions-count (actions the link reserves room for, up to three)
  * --gap (local value for the shared gap token)
  * --nav-list-rail-inset (half the icon on each side of the nested rail)
  * --nav-list-rail-width (.rail band width, tied to --focus-ring-width)
@@ -92,8 +95,19 @@
    against --text-muted at rest. That is a luminance step on both ink and
    fill, so the state does not rest on hue. A brand-accent ink was measured
    and dropped: on light presets the accent is already at 4.5:1 on the page,
-   so any fill strong enough to carry the state pushed it under. */
-.nav-link:hover {
+   so any fill strong enough to carry the state pushed it under.
+
+   A row's .nav-list-actions overlay its link, so the pointer on them leaves
+   the link: the row keeps its hover through them. :where() keeps hover at
+   (0,2,0), under the current rule; the list is forgiving, so an engine
+   without :has() keeps the plain hover. */
+.nav-link:is(
+  :hover,
+  :where(
+    .nav-list li:has(> .nav-list-actions:hover) > *,
+    .nav-list li:has(> .nav-list-actions:hover) > details > summary
+  )
+) {
   background: var(--surface-subtle);
   color: var(--text);
 }
@@ -115,7 +129,13 @@
    its own. The baseline above keeps a light chip where color-mix is
    missing. */
 @supports (color: color-mix(in oklch, red, white)) {
-  .nav-link:hover {
+  .nav-link:is(
+    :hover,
+    :where(
+      .nav-list li:has(> .nav-list-actions:hover) > *,
+      .nav-list li:has(> .nav-list-actions:hover) > details > summary
+    )
+  ) {
     background: color-mix(in oklch, currentColor 5%, transparent);
     color: var(--ui-fg, var(--text));
   }
@@ -181,6 +201,74 @@
 
 .nav-list details[open] > summary.nav-link::after {
   transform: rotate(180deg);
+}
+
+/* Row actions: buttons for the row's item ("+", "⋯"), beside its link or its
+   group's <details> in the li, never inside them, where they would nest one
+   control in another. A row of compact icon buttons; without :has() it stays
+   in flow under the link, usable. */
+.nav-list-actions {
+  --btn-min-size: var(--nav-list-actions-size, calc(var(--control-size-sm) * 0.75));
+
+  display: flex;
+  align-items: center;
+}
+
+/* With :has(), the actions overlay the end of the row's first line, inset
+   as far from the end as from the top and bottom, and the link reserves
+   their room so its label and chevron stay clear. The reserve counts the
+   actions (up to three) instead of measuring them, so the label does not
+   reflow when they appear. */
+.nav-list li:has(> .nav-list-actions) {
+  --nav-list-actions-count: 1;
+
+  position: relative;
+}
+
+.nav-list li:has(> .nav-list-actions > :nth-child(2)) {
+  --nav-list-actions-count: 2;
+}
+
+.nav-list li:has(> .nav-list-actions > :nth-child(3)) {
+  --nav-list-actions-count: 3;
+}
+
+.nav-list li:has(> .nav-list-actions) > .nav-list-actions {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: calc((var(--control-size-sm) - var(--btn-min-size)) / 2);
+  block-size: var(--control-size-sm);
+}
+
+.nav-list li:has(> .nav-list-actions) > .nav-link,
+.nav-list li:has(> .nav-list-actions) > details > summary.nav-link {
+  padding-inline-end: calc(
+    var(--control-size-sm) +
+    (var(--nav-list-actions-count) - 1) *
+    var(--nav-list-actions-size, calc(var(--control-size-sm) * 0.75))
+  );
+}
+
+/* A pointer reveals the actions on the row it is over; keyboard focus on the
+   row or inside the actions reveals them too, and an open menu keeps them.
+   The row is its link or summary, not the li: hovering a group's nested rows
+   leaves the group's own actions hidden. Touch screens show them always.
+   Opacity, not visibility: the buttons stay in the tab order. */
+@media (hover: hover) {
+  .nav-list-actions {
+    opacity: 0;
+    transition: opacity var(--duration);
+  }
+
+  .nav-list li > .nav-link:is(:hover, :focus-visible) ~ .nav-list-actions,
+  .nav-list-actions:is(:hover, :focus-within) {
+    opacity: 1;
+  }
+
+  .nav-list li > details:has(> summary:is(:hover, :focus-visible)) ~ .nav-list-actions,
+  .nav-list-actions:has([aria-expanded="true"]) {
+    opacity: 1;
+  }
 }
 
 /* A nested list hangs from a rail under the centre of the parent's leading
