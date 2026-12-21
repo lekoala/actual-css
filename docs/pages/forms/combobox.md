@@ -44,7 +44,11 @@ customElements.get("combo-box").setDefaultChipClass("badge primary");
 With a bundler, use `Combobox.setDefaultChipClass("badge primary")`.
 The `chip-class` attribute overrides the default for one element.
 
-The card in the template documents the full token map of this recipe.
+The card in the template documents the token map. The full bridge lives once
+in [the shared demo recipe](../../demo/shared/actual-combobox.css), loaded by
+the combobox, neo-brutalist, contrast-contexts and issue-board demos. It stays
+a demo recipe: no `actual-combobox.css` ships with the framework and no widget
+version is pinned by it.
 
 ## Bridge contract
 

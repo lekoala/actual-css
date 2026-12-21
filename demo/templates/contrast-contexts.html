@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../../dist/actual.full.css">
   <link rel="stylesheet" href="../assets/actual-themes.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/combobox@0.8.2/dist/combobox.css">
+  <link rel="stylesheet" href="../shared/actual-combobox.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/date-picker@0.6.3/dist/date-picker.css">
   <script src="../scripts/theme-picker.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@lekoala/combobox@0.8.2/dist/combobox.js"></script>
@@ -133,53 +134,9 @@
       font-size: var(--font-size-xs);
     }
 
-    /* Third-party bridges, as documented in docs/pages/forms/combobox.md.
-       Tokens resolve on the element, so islands reach them. */
-    .actual-combobox {
-      --cb-bg: var(--surface);
-      --cb-color: var(--text);
-      --cb-border-color: var(--form-invalid-border, var(--control-default-border, var(--border-control)));
-      --cb-border-radius: var(--radius);
-      --cb-focus-color: var(--focus);
-      --cb-focus-width: var(--focus-ring-width);
-      --cb-muted-color: var(--text-muted);
-      --cb-error-color: var(--danger);
-      --cb-control-height: var(--control-size);
-      --cb-option-min-height: var(--control-size);
-    }
-
-    .actual-combobox :is(.cb-text-control:focus-visible, .cb-control:has(.cb-input:focus-visible)) {
-      border-color: var(--form-invalid-border, var(--cb-border-color));
-      outline: var(--focus-ring-width) solid var(--form-invalid-border, var(--focus));
-      outline-offset: calc(var(--focus-ring-width) * -1);
-      box-shadow: var(--control-shadow, none);
-    }
-
-    .actual-combobox :is(.cb-text-control[aria-invalid="true"], .cb-control:has([aria-invalid="true"])) {
-      --form-invalid-border: var(--danger);
-    }
-
-    :where(.actual-combobox) combo-box {
-      border-radius: var(--cb-border-radius);
-    }
-
-    .actual-combobox :is(.cb-control, .cb-text-control) {
-      border-width: var(--border-width);
-      border-radius: inherit;
-      box-shadow: var(--control-shadow, none);
-    }
-
-    .actual-combobox :is(.cb-control, .cb-text-control):hover {
-      border-color: var(--form-invalid-border, var(--control-hover-border, var(--text-subtle)));
-    }
-
-    .cb-popover {
-      --cb-picker-bg: var(--surface-raised);
-      border-color: var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-popout);
-    }
-
+    /* Date-picker bridge, as documented in docs/pages/forms/combobox.md and
+       file-upload.md. The combobox bridge is the shared demo recipe. Tokens
+       resolve on the element, so islands reach them. */
     /* The library declares its defaults on the element itself, so the bridge
        must too (an inherited value would lose to them). Header controls take
        Actual classes (controlClasses, script below). */

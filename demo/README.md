@@ -2,6 +2,8 @@
 
 Hand-authored example sources:
 
+- `shared/` for CSS recipes several demos load from one copy (the composer and
+  the combobox token bridge).
 - `styles/` for demo-only CSS.
 - `scripts/` for demo-only JS. `theme-picker.js` defines `<theme-picker>`, the
   one theme select every page uses; a new theme is added to its `THEMES` list

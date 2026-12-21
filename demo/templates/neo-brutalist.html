@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.46.0/dist/tabler-icons.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/date-picker@0.6.3/dist/date-picker.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/combobox@0.8.2/dist/combobox.css">
+  <link rel="stylesheet" href="../shared/actual-combobox.css">
   <script src="../scripts/theme-picker.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@lekoala/date-picker@0.6.3/dist/date-picker.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@lekoala/combobox@0.8.2/dist/combobox.js"></script>
@@ -205,66 +206,6 @@
     .dp-picker-panel[popover] {
       border-width: var(--border-width);
       box-shadow: var(--shadow-popout);
-    }
-
-    /* Combobox on the token bridge (docs: Forms · Combobox). Its picker is a
-       popover too, so it opens above the modal like the calendar. */
-    .actual-combobox {
-      --cb-bg: var(--control-default-bg, var(--surface));
-      --cb-color: var(--text);
-      --cb-border-color: var(--form-invalid-border, var(--control-default-border, var(--border-control)));
-      --cb-border-radius: var(--radius);
-      --cb-focus-color: var(--focus);
-      --cb-focus-width: var(--focus-ring-width);
-      --cb-muted-color: var(--text-muted);
-      --cb-error-color: var(--danger);
-      --cb-control-height: var(--control-size);
-      --cb-option-min-height: var(--control-size);
-    }
-
-    .actual-combobox :is(.cb-text-control:focus-visible, .cb-control:has(.cb-input:focus-visible)) {
-      border-color: var(--form-invalid-border, var(--cb-border-color));
-      outline: var(--focus-ring-width) solid var(--form-invalid-border, var(--focus));
-      outline-offset: calc(var(--focus-ring-width) * -1);
-      box-shadow: var(--control-shadow, none);
-    }
-
-    :where(.actual-combobox) combo-box {
-      border-radius: var(--cb-border-radius);
-    }
-
-    /* The control is a field: the theme's border width and field elevation,
-       like .input. */
-    .actual-combobox :is(.cb-control, .cb-text-control) {
-      border-width: var(--border-width);
-      border-radius: inherit;
-      box-shadow: var(--control-shadow, none);
-    }
-
-    /* Hover follows .input (you type in it), not the library's own mix. */
-    .actual-combobox :is(.cb-control, .cb-text-control):hover {
-      border-color: var(--form-invalid-border, var(--control-hover-border, var(--text-subtle)));
-    }
-
-    .cb-popover {
-      --cb-picker-bg: var(--surface-raised);
-      --cb-muted-color: var(--text-muted);
-      --cb-error-color: var(--danger);
-
-      border-color: var(--border);
-      border-radius: var(--radius);
-      background: var(--cb-picker-bg);
-      box-shadow: var(--shadow-popout);
-    }
-
-    .cb-option:is(:hover, [data-active]) {
-      background: var(--hover-overlay);
-      color: var(--text);
-    }
-
-    .cb-option[aria-selected="true"] {
-      background: color-mix(in oklab, var(--surface) var(--soft-bg-mix), var(--primary));
-      color: color-mix(in oklab, var(--primary) var(--soft-fg-mix), var(--text));
     }
 
     /* Stamped icon tile, the same mark the theme gives .alert-icon. */

@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../../dist/actual.full.css">
   <link rel="stylesheet" href="../assets/actual-themes.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/combobox@0.8.2/dist/combobox.css">
+  <link rel="stylesheet" href="../shared/actual-combobox.css">
   <script src="../scripts/theme-picker.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@lekoala/combobox@0.8.2/dist/combobox.js"></script>
   <script>
@@ -40,115 +41,6 @@
 
     .page-note code {
       color: var(--text);
-    }
-
-    /* ================================================================== */
-    /* THEME BRIDGE — the whole skin in one block                          */
-    /*                                                                     */
-    /* Actual CSS provides the visual language, combobox the behaviour.    */
-    /* No adapter package, no compatibility layer, no JS integration:      */
-    /* just shared CSS contracts on top of the public --cb-* tokens.       */
-    /* ================================================================== */
-
-    /* 1. Control — one recipe, same as .input/.textarea/.select */
-    .actual-combobox {
-      --cb-bg: var(--control-default-bg, var(--surface));
-      --cb-color: var(--text);
-      --cb-border-color: var(--form-invalid-border, var(--control-default-border, var(--border-control)));
-      --cb-border-radius: var(--radius);
-      --cb-focus-color: var(--focus);
-      --cb-focus-width: var(--focus-ring-width);
-      --cb-muted-color: var(--text-muted);
-      --cb-error-color: var(--danger);
-      --cb-control-height: var(--control-size);
-      --cb-option-min-height: var(--control-size);
-    }
-
-    /* 2. Focus — the .input inset outline while the search input is focused,
-          replacing the library's accent border. Chips and their × keep the
-          library's own inner ring, at the mapped --cb-focus-width. */
-    .actual-combobox :is(.cb-text-control:focus-visible, .cb-control:has(.cb-input:focus-visible)) {
-      border-color: var(--form-invalid-border, var(--cb-border-color));
-      outline: var(--focus-ring-width) solid var(--form-invalid-border, var(--focus));
-      outline-offset: calc(var(--focus-ring-width) * -1);
-      box-shadow: var(--control-shadow, none);
-    }
-
-    /* 3. Invalid — the native source is required; join the field validation
-          hook, so .field.danger and aria-invalid color border and outline. */
-    .actual-combobox :is(
-      .cb-text-control[aria-invalid="true"],
-      .cb-control:has([aria-invalid="true"])
-    ) {
-      --form-invalid-border: var(--danger);
-    }
-
-    /* The element owns the radius at zero specificity, so a .join can give
-       it the group corners; the visible control inherits them. */
-    :where(.actual-combobox) combo-box {
-      border-radius: var(--cb-border-radius);
-    }
-
-    /* The control is a field: the theme's border width and field elevation,
-       like .input. */
-    .actual-combobox :is(.cb-control, .cb-text-control) {
-      border-width: var(--border-width);
-      border-radius: inherit;
-      box-shadow: var(--control-shadow, none);
-    }
-
-    /* Hover follows .input (you type in it), not the library's own mix. */
-    .actual-combobox :is(.cb-control, .cb-text-control):hover {
-      border-color: var(--form-invalid-border, var(--control-hover-border, var(--text-subtle)));
-    }
-
-    /* 4. Chips — the global chip class makes each chip a real .badge,
-          so badge theme rules reach it without extra CSS. */
-
-    /* 5. Picker — the popover renders in the top layer, appended to
-          <body>, so its tokens are declared on .cb-popover directly. */
-    .cb-popover {
-      --cb-picker-bg: var(--surface-raised);
-      --cb-muted-color: var(--text-muted);
-      --cb-error-color: var(--danger);
-
-      border-color: var(--border);
-      border-radius: var(--radius);
-      background: var(--cb-picker-bg);
-      box-shadow: var(--shadow-popout);
-    }
-
-    .cb-option {
-      border-radius: var(--radius-sm);
-    }
-
-    /* Active row uses the subtle overlay, not a full primary fill */
-    .cb-option:is(:hover, [data-active]) {
-      background: var(--hover-overlay);
-      color: var(--text);
-    }
-
-    .cb-option[aria-selected="true"] {
-      background: color-mix(in oklab, var(--surface) var(--soft-bg-mix), var(--primary));
-      color: color-mix(in oklab, var(--primary) var(--soft-fg-mix), var(--text));
-    }
-
-    .cb-option[aria-selected="true"]::after {
-      color: var(--primary);
-    }
-
-    .cb-option[aria-selected="true"]:is(:hover, [data-active]) {
-      background: color-mix(in oklab, var(--surface) calc(var(--soft-bg-mix) - 12%), var(--primary));
-      color: color-mix(in oklab, var(--primary) var(--soft-fg-mix), var(--text));
-    }
-
-    .cb-create .cb-option-label {
-      color: var(--primary);
-    }
-
-    .cb-input:disabled,
-    .cb-control:has(.cb-input:disabled) {
-      opacity: var(--disabled-opacity);
     }
   </style>
 </head>
@@ -390,8 +282,8 @@
             <h2 id="bridge-title" style="margin: 0;">Theme bridge</h2>
             <p class="muted">
               This page adds no Actual CSS package, no compatibility layer and no JS.
-              Fewer than sixty lines of CSS map the combobox <code>--cb-*</code> tokens onto the
-              Actual visible vocabulary.
+              The shared recipe <code>demo/shared/actual-combobox.css</code> maps the
+              combobox <code>--cb-*</code> tokens onto the Actual visible vocabulary.
             </p>
           </hgroup>
         </header>

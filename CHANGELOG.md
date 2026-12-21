@@ -29,6 +29,7 @@
 - `.app-nav` labelled side rows take the `.nav-link` gap and inline padding, so a `.nav-list` in a nav section lines up with them.
 - `.app-nav` `aria-current="true"` takes the `.nav-link` tint in labelled side navigation; the rail and the bottom bar keep the selected fill.
 - `.app-nav` hover in labelled side navigation is the `.nav-link` tint, a step under the section tint.
+- Combobox demos load one shared `demo/shared/actual-combobox.css` recipe instead of four copies.
 
 ### Fixed
 - `.join` ignores `hidden` children and `<input type="hidden">` when assigning outer corners and the first overlap.
