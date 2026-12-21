@@ -111,6 +111,7 @@
       padding-block-end: var(--space-40);
     }
 
+    /* A faint tint is enough: the eye follows the cards, not the lane. */
     .board-column {
       display: flex;
       flex-direction: column;
@@ -118,7 +119,7 @@
       max-block-size: 100%;
       padding: var(--space-20);
       border-radius: var(--radius-lg);
-      background: var(--surface-subtle);
+      background: color-mix(in oklab, var(--surface-subtle) 50%, var(--surface));
     }
 
     .board-column h2 {
@@ -151,11 +152,13 @@
       flex: none;
     }
 
-    /* A whole-card button: the card keeps its own column layout. */
+    /* A whole-card button: the card keeps its own column layout. The last row
+       is small text, so it needs less room below than the title above. */
     .board-card {
       --card-pad: var(--space-30);
       --card-gap: var(--space-20);
       inline-size: 100%;
+      padding-block-end: var(--space-20);
     }
 
     .board-card-title {
@@ -172,7 +175,13 @@
       font-size: var(--font-size-sm);
     }
 
-    .board-card-meta > .avatar {
+    .board-age {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-10);
+    }
+
+    .board-card-priority {
       margin-inline-start: auto;
     }
 
@@ -737,13 +746,13 @@
 
   <template id="card-template">
     <li>
-      <button class="card board-card" type="button" aria-haspopup="dialog" aria-controls="issue-dialog">
+      <button class="card surface board-card" type="button" aria-haspopup="dialog" aria-controls="issue-dialog">
         <span class="board-card-title"></span>
         <span class="badge sm board-epic" hidden><span class="dot" aria-hidden="true"></span><span></span></span>
         <span class="cluster board-card-meta">
           <i class="board-card-type" aria-hidden="true"></i>
           <span class="board-card-key"></span>
-          <span class="badge sm board-age"><i class="ti ti-clock" aria-hidden="true"></i><span></span></span>
+          <span class="board-age"><i class="ti ti-clock" aria-hidden="true"></i><span></span></span>
           <i class="board-card-priority" aria-hidden="true"></i>
           <span class="avatar sm" aria-hidden="true"></span>
         </span>
@@ -883,11 +892,12 @@
       card.querySelector(".board-card-title").textContent = issue.title;
       card.querySelector(".board-card-type").className = `ti ${types[issue.type].icon} type-${issue.type}`;
       card.querySelector(".board-card-key").textContent = issue.key;
-      card.querySelector(".board-card-priority").className = `ti ${priorities[issue.priority].icon} priority-${issue.priority}`;
+      card.querySelector(".board-card-priority").className = `board-card-priority ti ${priorities[issue.priority].icon} priority-${issue.priority}`;
 
       const age = card.querySelector(".board-age");
       const intent = ageIntent(issue.age);
-      if (intent) age.classList.add(intent);
+      // Only an issue that lingers earns a pill; a fresh age stays plain text.
+      if (intent) age.classList.add("badge", "sm", intent);
       age.lastElementChild.textContent = ageLabel(issue.age);
       age.setAttribute("aria-label", `${issue.age} days in this column`);
 
@@ -912,7 +922,7 @@
         section.className = "board-column";
         section.setAttribute("aria-labelledby", `col-${column.id}`);
         section.innerHTML = `
-          <h2 id="col-${column.id}">${column.name} <span class="badge count sm">${items.length}</span></h2>
+          <h2 id="col-${column.id}">${column.name} <span>${items.length}</span></h2>
           <ol class="board-cards scroller stable-gutter"></ol>
           <button class="btn outline dashed sm board-add" type="button" data-create="${column.id}"
             commandfor="create-dialog" command="show-modal" aria-haspopup="dialog" aria-controls="create-dialog">
