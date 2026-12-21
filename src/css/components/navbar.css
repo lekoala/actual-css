@@ -260,13 +260,14 @@
     transition: opacity var(--duration);
   }
 
-  .nav-list li > .nav-link:is(:hover, :focus-visible) ~ .nav-list-actions,
-  .nav-list-actions:is(:hover, :focus-within) {
-    opacity: 1;
-  }
-
-  .nav-list li > details:has(> summary:is(:hover, :focus-visible)) ~ .nav-list-actions,
-  .nav-list-actions:has([aria-expanded="true"]) {
+  /* :is() is forgiving: an engine without :has() drops those arguments alone. */
+  .nav-list-actions:is(
+    :hover,
+    :focus-within,
+    :has([aria-expanded="true"]),
+    .nav-link:is(:hover, :focus-visible) ~ *,
+    details:has(> summary:is(:hover, :focus-visible)) ~ *
+  ) {
     opacity: 1;
   }
 }

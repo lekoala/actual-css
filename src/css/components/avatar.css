@@ -199,12 +199,12 @@ a.avatar[aria-disabled="true"] {
   pointer-events: none;
 }
 
-.avatar.sm {
+:is(.avatar, .avatar-stack).sm {
   --avatar-stack-size: 1.75rem;
   --avatar-stack-font-size: var(--font-size-xs);
 }
 
-.avatar.lg {
+:is(.avatar, .avatar-stack).lg {
   --avatar-stack-size: 3rem;
   --avatar-stack-font-size: var(--font-size-lg);
 }
@@ -237,16 +237,6 @@ a.avatar[aria-disabled="true"] {
 
   display: inline-flex;
   align-items: center;
-}
-
-.avatar-stack.sm {
-  --avatar-stack-size: 1.75rem;
-  --avatar-stack-font-size: var(--font-size-xs);
-}
-
-.avatar-stack.lg {
-  --avatar-stack-size: 3rem;
-  --avatar-stack-font-size: var(--font-size-lg);
 }
 
 /* Overlapping avatars hide their neighbour: a translucent fill (--surface-subtle

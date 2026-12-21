@@ -1564,7 +1564,9 @@ test("app navigation stays semantic and app-layout owns its adaptive geometry", 
   expect(layoutCss).toContain('"topbar" auto');
   expect(layoutCss).toContain('"nav topbar" auto');
   expect(layoutCss).toContain(".app-layout > .app-nav");
-  expect(layoutCss).toContain(".app-layout > .app-nav > :is(a, button)");
+  // The labelled row is scoped off the rail, which keeps the bar's tile: an
+  // unscoped row rule would have to be undone there.
+  expect(layoutCss).not.toContain(".app-layout > .app-nav > :is(a, button)");
   expect(layoutCss).toContain(".app-layout > .app-main");
   expect(layoutCss).toContain("block-size: var(--viewport-block);");
   expect(layoutCss).toContain(
@@ -1582,7 +1584,7 @@ test("app navigation stays semantic and app-layout owns its adaptive geometry", 
   expect(layoutCss).toContain("grid-template-columns: var(--app-nav-icon-size) minmax(0, 1fr);");
   expect(layoutCss).toContain("align-items: center;");
   expect(layoutCss).toMatch(
-    /@media \(min-width: 48rem\)[\s\S]*?\.app-layout > \.app-nav\s*\{[\s\S]*?gap: var\(--space-20\);[\s\S]*?padding-inline: var\(--space-20\);/,
+    /@media \(min-width: 48rem\)[\s\S]*?\.app-layout > \.app-nav\s*\{[^}]*gap: var\(--space-10\);[^}]*padding-inline: var\(--space-20\);/,
   );
 });
 

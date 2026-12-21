@@ -30,15 +30,13 @@
 .indicator-item.start {
   --indicator-translate-x: -50%;
 
-  inset-inline-start: 0;
-  inset-inline-end: auto;
+  inset-inline: 0 auto;
 }
 
 .indicator-item.bottom {
   --indicator-translate-y: 50%;
 
-  inset-block-start: auto;
-  inset-block-end: 0;
+  inset-block: auto 0;
 }
 
 /* On a bare glyph the container's corner is not a visible edge: the item

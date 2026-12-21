@@ -95,7 +95,9 @@
     inset-block: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-20);
+    /* Rows sit a hair apart, as in .nav-list: each is already a
+       control-height target. */
+    gap: var(--space-10);
     min-block-size: 0;
     padding-block: max(var(--space-20), env(safe-area-inset-top))
       max(var(--space-20), env(safe-area-inset-bottom));
@@ -137,39 +139,30 @@
     margin-block-start: auto;
   }
 
-  /* A labelled row reads as a .nav-link: body size, and the link's gap and
-     inline padding, so a .nav-list in a nav section lines its labels up with
-     the rows'. */
-  .app-layout > .app-nav > :is(a, button) {
+  /* A labelled row reads as a .nav-link: body size, and the link's gap,
+     inline padding and hover tint (a step under the section tint below), so a
+     .nav-list in a nav section lines its labels up with the rows'. It is the
+     target itself: the state fills the whole row and the icon drops its pill
+     (app-nav.css), back to a plain glyph. The bar's touch height was a
+     phone's need: here the row follows the density, a minimum so a long label
+     still wraps. Column flow puts a counter after the label, in a column that
+     exists only when it does. Scoped off the rail, which keeps the bar's
+     tile instead of undoing this one. */
+  .app-layout:not([data-nav="rail"]) > .app-nav > :is(a, button) {
+    --app-nav-hover-mix: 5%;
+
     grid-template-rows: auto;
     grid-template-columns: var(--app-nav-icon-size) minmax(0, 1fr);
+    grid-auto-flow: column;
     place-content: center start;
     align-items: center;
     justify-items: start;
     gap: var(--space-20);
+    min-block-size: var(--control-size);
     padding-inline: var(--space-20);
+    background: var(--app-nav-fill, transparent);
     font-size: inherit;
     text-align: start;
-  }
-
-  /* Rows sit a hair apart, as in .nav-list: each is already a control-height
-     target. The hover tint is the .nav-link one, a step under the section
-     tint below. */
-  .app-layout:not([data-nav="rail"]) > .app-nav {
-    --app-nav-hover-mix: 5%;
-
-    gap: var(--space-10);
-  }
-
-  /* A labelled row is the target itself: the state fills the whole row and
-     the icon drops its pill (app-nav.css), back to a plain glyph. The bar's
-     touch height was a phone's need: here the row follows the density, a
-     minimum so a long label still wraps. Column flow puts a counter after
-     the label, in a column that exists only when it does. */
-  .app-layout:not([data-nav="rail"]) > .app-nav > :is(a, button) {
-    grid-auto-flow: column;
-    min-block-size: var(--control-size);
-    background: var(--app-nav-fill, transparent);
   }
 
   .app-layout:not([data-nav="rail"])
@@ -229,6 +222,7 @@
      with the nav's inline padding narrowed so the tile keeps that width; two
      words wrap onto a second line. */
   .app-layout[data-nav="rail"] > .app-nav {
+    gap: var(--space-20);
     padding-inline: var(--space-10);
   }
 
@@ -237,14 +231,8 @@
   }
 
   .app-layout[data-nav="rail"] > .app-nav > :is(a, button) {
-    grid-template-rows: auto auto;
-    grid-template-columns: auto;
     place-content: center;
-    justify-items: center;
-    gap: var(--space-10);
     padding: var(--space-10) 0;
-    font-size: var(--font-size-xs);
-    text-align: center;
   }
 
   /* In the side layout the FAB owns the viewport's bottom safe-area inset. */
