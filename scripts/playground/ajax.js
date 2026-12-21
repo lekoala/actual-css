@@ -14,6 +14,8 @@
  *   _status=422   _delay=2000 (ms; random fast or slow without it)   _type=json
  * /redirect?to=done|foreign   303 to /done, or to the foreign origin (fetch
  *                             then fails on CORS: the ajax-error path)
+ * /location  204 with Actual-Location: /done: one navigation, no prior fetch
+ * /zone      a timestamped fragment for data-ajax-refresh
  * /swap      re-renders the form that contains it
  * /csrf      single-use tokens: 419 on a spent one; ?mode=render answers
  *            with the form and a fresh token, ?mode=message without
@@ -175,6 +177,16 @@ async function handle(request, foreign) {
       url.searchParams.get("to") === "foreign" ? `http://localhost:${foreignPort}/done` : "/done";
     await readSubmission(request, url);
     return new Response(null, { status: 303, headers: { location: to } });
+  }
+  if (path === "/location") {
+    await readSubmission(request, url);
+    return new Response(null, { status: 204, headers: { "actual-location": "/done" } });
+  }
+  if (path === "/zone") {
+    return html(
+      request,
+      `<p>${escapeHtml(url.searchParams.get("name") ?? "Zone")} rendered at ${new Date().toLocaleTimeString()}</p>`,
+    );
   }
   if (path === "/swap") {
     await Bun.sleep(latency([]));

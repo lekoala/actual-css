@@ -64,5 +64,17 @@
     <input id="email" name="email" type="email" required>
     <button id="checked-save" type="submit">Save</button>
   </form>
+
+  <dialog id="save-dialog" open>
+    <form id="dialog-form" action="save" method="post" data-enhance="ajax" data-ajax-close>
+      <button id="dialog-save" type="submit">Save</button>
+    </form>
+  </dialog>
+
+  <form id="refreshing" action="save" method="post" data-enhance="ajax" data-ajax-refresh="#appointments, #summary">
+    <button id="refreshing-save" type="submit">Save</button>
+  </form>
+  <section id="appointments" data-ajax-refresh-src="zones/appointments">initial appointments</section>
+  <section id="summary" data-ajax-refresh-src="zones/summary" aria-busy="false">initial summary</section>
 </body>
 </html>

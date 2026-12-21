@@ -13,9 +13,12 @@
  *
  * Display, kept apart: with data-ajax-target, an HTML response (2xx or 422)
  * replaces the target's content, and focus lost with the old content lands in
- * the new one. Everything else only reaches the events.
- * Display and events never decide that a response means "saved"; data-draft
- * fields (draft.js) take a 2xx answer as saved, the convention they opt into.
+ * the new one. A 2xx may close the closest dialog (data-ajax-close) and
+ * refresh the zones selected by data-ajax-refresh, each from its own
+ * data-ajax-refresh-src. An Actual-Location answer navigates without fetching
+ * the destination first. Everything else only reaches the events.
+ * Meaning stays opt-in: data-ajax-close treats a 2xx answer as success for its
+ * dialog, and data-draft fields (draft.js) take it as saved.
  */
 
 import { discardDrafts, draftsOf } from "./draft.js";
@@ -24,7 +27,9 @@ import { EVENTS } from "./events.js";
 import { submissionSetting, submissionTarget } from "./form-submission.js";
 
 const BUSY = "aria-busy";
+const REDIRECT_HEADER = "Actual-Location";
 const ENCODINGS = new Set(["application/x-www-form-urlencoded", "multipart/form-data"]);
+const refreshStates = new WeakMap();
 
 function isFormElement(el) {
   return typeof HTMLFormElement !== "undefined" && el instanceof HTMLFormElement;
@@ -72,6 +77,18 @@ function targetElement(root, selector) {
   }
 }
 
+// Best-effort target context for events. Display does its own lookup at
+// response time and keeps the invalid-selector warning with that feature.
+function configuredTarget(form, root) {
+  const selector = form.dataset.ajaxTarget;
+  if (!selector) return null;
+  try {
+    return root.querySelector(selector);
+  } catch {
+    return null;
+  }
+}
+
 // The update removed the focused element (a re-rendered form, a confirmation
 // in its place): without a new place, focus falls back to the body and a
 // keyboard user starts over from the top. The answer says where to land: the
@@ -101,7 +118,61 @@ function display(form, root, response) {
       const focused = target.contains(root.activeElement);
       target.innerHTML = html;
       if (focused) refocus(target);
+      return target;
     });
+}
+
+function refreshZone(zone) {
+  const url = zone.dataset.ajaxRefreshSrc;
+  if (!url) {
+    console.warn("data-ajax-refresh matched an element without data-ajax-refresh-src");
+    return;
+  }
+
+  let state = refreshStates.get(zone);
+  if (!state) {
+    state = { rest: zone.getAttribute(BUSY), controller: null };
+    refreshStates.set(zone, state);
+  }
+  state.controller?.abort();
+  const controller = new AbortController();
+  state.controller = controller;
+  zone.setAttribute(BUSY, "true");
+
+  fetch(url, {
+    headers: { Accept: "text/html", "X-Requested-With": "XMLHttpRequest" },
+    signal: controller.signal,
+  })
+    .then(async (response) => {
+      const type = response.headers.get("Content-Type")?.toLowerCase() ?? "";
+      if (!response.ok || !type.includes("text/html")) return;
+      const html = await response.text();
+      // A slower stale answer must not overwrite a newer refresh.
+      if (state.controller === controller) zone.innerHTML = html;
+    })
+    .catch(() => {
+      // A refresh failure leaves the current content in place.
+    })
+    .finally(() => {
+      // Only the newest refresh owns the busy state it superseded.
+      if (state.controller !== controller) return;
+      if (state.rest === null) zone.removeAttribute(BUSY);
+      else zone.setAttribute(BUSY, state.rest);
+      refreshStates.delete(zone);
+    });
+}
+
+function refreshZones(form, root) {
+  const selector = form.dataset.ajaxRefresh;
+  if (!selector) return;
+  let zones;
+  try {
+    zones = root.querySelectorAll(selector);
+  } catch {
+    console.warn(`data-ajax-refresh is not a valid selector: "${selector}"`);
+    return;
+  }
+  for (const zone of zones) refreshZone(zone);
 }
 
 function connectForm(form) {
@@ -123,22 +194,46 @@ function connectForm(form) {
     const busy = [form, submitter].filter(Boolean).map((el) => [el, el.getAttribute(BUSY)]);
     for (const [el] of busy) el.setAttribute(BUSY, "true");
     const drafts = draftsOf(form);
-    emit(EVENTS.ajaxStart, { submitter });
+    emit(EVENTS.ajaxStart, { submitter, target: configuredTarget(form, root) });
     try {
       const response = await fetch(url, { ...init, signal: lifetime.signal });
       // Before display: a form re-rendered by the answer must not restore
       // what was just saved.
       if (response.ok) discardDrafts(drafts);
+      const destination = response.headers.get(REDIRECT_HEADER);
+      if (destination) {
+        emit(EVENTS.ajaxResponse, {
+          submitter,
+          response,
+          target: configuredTarget(form, root),
+        });
+        location.assign(destination);
+        return;
+      }
       if (response.redirected) {
-        emit(EVENTS.ajaxResponse, { submitter, response });
+        emit(EVENTS.ajaxResponse, {
+          submitter,
+          response,
+          target: configuredTarget(form, root),
+        });
         location.assign(response.url);
         return;
       }
-      await display(form, root, response);
-      emit(EVENTS.ajaxResponse, { submitter, response });
+      const dialog =
+        response.ok && form.hasAttribute("data-ajax-close") ? form.closest("dialog[open]") : null;
+      const displayedTarget = await display(form, root, response);
+      dialog?.close();
+      if (response.ok) refreshZones(form, root);
+      emit(EVENTS.ajaxResponse, {
+        submitter,
+        response,
+        target: displayedTarget ?? configuredTarget(form, root),
+      });
     } catch (error) {
       // An abort means the form left the page: nobody is listening.
-      if (!lifetime.signal.aborted) emit(EVENTS.ajaxError, { submitter, error });
+      if (!lifetime.signal.aborted) {
+        emit(EVENTS.ajaxError, { submitter, error, target: configuredTarget(form, root) });
+      }
     } finally {
       pending = false;
       for (const [el, rest] of busy) {
