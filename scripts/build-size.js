@@ -35,8 +35,8 @@ const DIST = join(ROOT, "dist");
  * growth, not against a component gaining a layer.
  */
 const BUDGETS = {
-  coreCssBrotli: 3100, // src/css/actual.css, minified in memory (current 3022; .dashed stroke axis and its @property)
-  fullCssBrotli: 24000, // actual.full.min.css (current 23906; .dashed on card/btn/badge/bubble, .list-item.dashed slot, .chat-event)
+  coreCssBrotli: 3100, // src/css/actual.css, minified in memory (current 3045; .dashed stroke axis and its @property)
+  fullCssBrotli: 24500, // actual.full.min.css (current 24454; .app-nav counters/sections/density, .nav-list-actions, .indicator overlap, badge/avatar/button fixes)
   fullJsBrotli: 23100, // actual.full.js (current 23059; ajax whole-page extraction)
 };
 
