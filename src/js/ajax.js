@@ -156,6 +156,16 @@ function replaceHTML(el, html, fallback = false) {
   if (focused && !el.contains(rootNode.activeElement)) refocus(el, fallback);
 }
 
+function cancelRefresh(zone) {
+  const state = refreshStates.get(zone);
+  if (!state) return;
+  state.controller?.abort();
+  // Invalidate continuations already past the fetch; their finally still
+  // releases the busy hold.
+  state.controller = null;
+  refreshStates.delete(zone);
+}
+
 function refreshZone(zone) {
   const url = zone.dataset.ajaxRefreshSrc;
   if (!url) return;
@@ -202,8 +212,11 @@ function refreshZones(form, root, answer) {
   }
   for (const zone of zones) {
     const extracted = answer ? extractAnswer(answer, zone.id) : null;
-    if (extracted?.found) replaceHTML(zone, extracted.html, true);
-    else refreshZone(zone);
+    if (extracted?.found) {
+      // The same-answer update supersedes a fallback refresh still in flight.
+      cancelRefresh(zone);
+      replaceHTML(zone, extracted.html, true);
+    } else refreshZone(zone);
   }
 }
 

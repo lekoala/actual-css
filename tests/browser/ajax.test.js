@@ -488,6 +488,24 @@ it("refreshes zones from the same answer before falling back to their URLs", asy
   });
 }, 60_000);
 
+it("a same-answer zone aborts its stale fallback refresh", async () => {
+  await withAjax(async (view) => {
+    const zonesPage = pageAnswer(`<section id="appointments"><p>answer appointments</p></section>`);
+    await view.evaluate(`press("refreshing-save")`);
+    await view.evaluate(`reply("")`);
+    await waitForBrowser(view, `calls.length === 3`);
+
+    await view.evaluate(`press("refreshing-save")`);
+    await view.evaluate(`reply(${JSON.stringify(zonesPage)})`);
+    await waitForBrowser(
+      view,
+      `calls.length === 5 && document.getElementById("appointments").innerHTML === "<p>answer appointments</p>"`,
+    );
+    expect(await view.evaluate("calls[1].aborted")).toBe(true);
+    expect(await view.evaluate("calls[4].url")).toBe("zones/summary");
+  });
+}, 60_000);
+
 it("refreshes selected zones from their own URLs after a success", async () => {
   await withAjax(async (view) => {
     await view.evaluate(`press("refreshing-save")`);
