@@ -79,26 +79,18 @@
   --alert-pad-block: var(--space-40);
 }
 
+/* The alert owns the space between its children, the way .stack and .prose own
+   theirs, so a title and a description are plain siblings: UA paragraph
+   margins made that pair read as detached. Content keeps its own rhythm
+   inside. */
 .alert > * {
   min-inline-size: 0;
-}
-
-/* The alert owns the block spacing between its direct content blocks, the way
-   .stack and .prose own theirs, so a title and a description are plain
-   siblings instead of a wrapper carrying an inline --gap. What made that pair
-   read as detached is the UA paragraph margin: trimming only the outer edges
-   left it in place between them. Content keeps its own internal rhythm — a
-   list keeps its bullets, a .prose child keeps its flow.
-   The slots are excluded because they are anatomy, not content: an
-   admonition's title bar has to stay flush against its body. The list follows
-   the anatomy, so it grows with it. */
-.alert > :not(:where(.alert-icon, .close, .alert-title, .alert-body)) {
   margin-block: 0;
 }
 
-.alert
-  > :not(:where(.alert-icon, .close, .alert-title, .alert-body))
-  + :not(:where(.alert-icon, .close, .alert-title, .alert-body)) {
+/* Two neighbours stay flush: the text beside the icon, and an admonition's
+   body under its title bar. A .close sets its own margins below. */
+.alert > :not(.alert-icon, .alert-title) + * {
   margin-block-start: var(--space-10);
 }
 

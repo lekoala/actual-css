@@ -31,6 +31,31 @@ it("keeps the body under its title with a tall icon or a stretched alert", async
   });
 });
 
+// The alert spaces its content blocks; the text beside an icon and the body
+// under an admonition's title bar stay flush.
+it("spaces content blocks and keeps the icon and title bar neighbours flush", async () => {
+  await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
+    const margins = await view.evaluate(`(() => {
+      const start = (selector) =>
+        getComputedStyle(document.querySelector(selector)).marginBlockStart;
+      const probe = document.createElement("div");
+      probe.style.marginBlockStart = "var(--space-10)";
+      document.body.append(probe);
+      return {
+        step: getComputedStyle(probe).marginBlockStart,
+        title: start("#plain > strong"),
+        body: start("#plain > p"),
+        admonitionBody: start("#admonition > .alert-body"),
+      };
+    })()`);
+
+    expect(margins.step).not.toBe("0px");
+    expect(margins.body).toBe(margins.step);
+    expect(margins.title).toBe("0px");
+    expect(margins.admonitionBody).toBe("0px");
+  });
+});
+
 // Trap: the dismiss button is taller than the line. Top-aligned, it sat 2px
 // below the title centre — next to an icon centred on it, the pair read as
 // misaligned — and it grew row 1, pushing the body away from the title.
