@@ -26,6 +26,7 @@
  */
 import { fileURLToPath } from "node:url";
 import { bundleCss } from "@lekoala/web-utils/css/bundle";
+import { CHROME } from "./chrome.js";
 import { composite, contrast, RASTERIZE } from "./color.js";
 import { themeNameOf } from "./design-tokens.js";
 
@@ -98,7 +99,7 @@ const ratio = (fg, bg) => (fg[3] < 255 || bg[3] < 255 ? null : contrast(fg, bg))
  * row per island.
  */
 export async function measureContrast({ css, themes, label = "default" }) {
-  await using view = new Bun.WebView({ backend: "chrome" });
+  await using view = new Bun.WebView({ backend: CHROME });
   await view.navigate("about:blank");
 
   // Transitions off: a forced :hover must compute its end state at once.

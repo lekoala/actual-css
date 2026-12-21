@@ -16,6 +16,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { CHROME } from "../../src/tooling/chrome.js";
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -249,7 +250,7 @@ export async function useSourceCss(view, { timeoutMs = 15_000 } = {}) {
 }
 
 let available;
-export async function browserAvailable(createView = () => new Bun.WebView({ backend: "chrome" })) {
+export async function browserAvailable(createView = () => new Bun.WebView({ backend: CHROME })) {
   if (available !== undefined) return available;
   try {
     const view = createView();
@@ -293,7 +294,7 @@ export async function withBrowserPage(
 ) {
   const consoleLines = [];
   await using view = new Bun.WebView({
-    backend: "chrome",
+    backend: CHROME,
     width,
     height,
     console: (type, ...args) => consoleLines.push([type, ...args.map(String)]),

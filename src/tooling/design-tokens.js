@@ -12,6 +12,7 @@
  * Bun only: Bun.WebView drives the browser.
  */
 import { readFile } from "node:fs/promises";
+import { CHROME } from "./chrome.js";
 import { stripComments } from "./css-source.js";
 
 const CORE_TOKEN_FILES = ["../css/core/tokens.css", "../css/core/theme.css"];
@@ -285,7 +286,7 @@ function readIslands({ css, islands, colors, lengths, weights, raws }) {
 /* Runs `fn(input)` in a blank headless page. `fn` is serialized, so it must be
    self-contained: no closure over module scope. */
 export async function inPage(fn, input) {
-  await using view = new Bun.WebView({ backend: "chrome" });
+  await using view = new Bun.WebView({ backend: CHROME });
   await view.navigate("about:blank");
   // `return await`: a bare return lets `await using` close the view first.
   return await view.evaluate(`(${fn.toString()})(${JSON.stringify(input)})`);

@@ -72,3 +72,13 @@ test("readFlags consumes boolean flags without eating the next argument", () => 
   expect(flags).toEqual({ "--src-css": true, "--top-layer": false, "--width": "900" });
   expect(args).toEqual(["page.html"]);
 });
+
+// The first view of a process sets Chrome's flags for all the others: one
+// call site without them would turn hover off for the whole suite on CI.
+test("every Bun.WebView launches the shared Chrome", async () => {
+  const strays = [];
+  for await (const file of new Bun.Glob("{src,scripts,tests}/**/*.js").scan(".")) {
+    if (/backend:\s*["']chrome["']/.test(await Bun.file(file).text())) strays.push(file);
+  }
+  expect(strays).toEqual([]);
+});

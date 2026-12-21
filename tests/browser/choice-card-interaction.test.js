@@ -39,10 +39,9 @@ for (const [fixture, id] of [
   it(`${fixture}: hover preserves selection and keyboard focus`, async () => {
     await withBrowserPage(fixtureUrl(`tests/browser/${fixture}.html`), async (view) => {
       const resting = await state(view, id);
-      const canHover = await view.evaluate('matchMedia("(hover: hover)").matches');
       await forceStates(view, { [`#${id}`]: ["hover"] });
       await settled(view);
-      expect((await state(view, id)).border === resting.border).toBe(!canHover);
+      expect((await state(view, id)).border).not.toBe(resting.border);
 
       await clickSelector(view, `#${id}`);
       await settled(view);

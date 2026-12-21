@@ -25,6 +25,12 @@ async function accessibleName(view, selector) {
   return nodes[0].name.value.replace(/\s+/g, " ").trim();
 }
 
+// Trap: WebKit on macOS follows the system setting, where Tab only reaches
+// text fields and lists; buttons and links need Option+Tab. CI runs WebKit
+// on macOS, so a test that tabbed to a button passed on Windows and failed there.
+const tabKey = (engine) =>
+  engine === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+
 // Opt in from suites that exercise the same contract in every engine.
 export async function browserSuite() {
   const engine = process.env.ACTUAL_TEST_BROWSER;
@@ -64,18 +70,14 @@ export async function browserSuite() {
     },
     clickSelector: (page, selector) => page.locator(selector).click(),
     hoverSelector: (page, selector) => page.locator(selector).hover(),
-    pressKey: (page, key) => page.keyboard.press(key),
+    pressKey: (page, key) => page.keyboard.press(key === "Tab" ? tabKey(engine) : key),
     // Needs a page opened with { touch: true }: Playwright taps only where hasTouch is set.
     tapSelector: (page, selector) => page.locator(selector).tap(),
     // Real Tab presses, like the CDP helper: focus assertions need dispatched input.
-    // Trap: WebKit on macOS follows the system setting, where Tab only reaches
-    // text fields and lists; buttons and links need Option+Tab. CI runs WebKit
-    // on macOS, so a test that tabbed to a button passed on Windows and failed there.
     async tabUntil(page, expression, { max = 12 } = {}) {
-      const key = engine === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
       for (let i = 0; i < max; i++) {
         if (await page.evaluate(`!!(${expression})`)) return true;
-        await page.keyboard.press(key);
+        await page.keyboard.press(tabKey(engine));
       }
       return await page.evaluate(`!!(${expression})`);
     },

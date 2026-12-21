@@ -72,10 +72,9 @@ it("a floating select keeps the headroom of a floating input", async () => {
       };
     })()`);
     // The bug only exists under the enhancement, which custom-select.css gates
-    // on hover + fine pointer. The Ubuntu CI runner's headless Chrome reports
-    // neither, and CDP cannot emulate them, so CI measures the native select.
-    // Where the gate matches, prove the enhancement is the one measured.
-    if (read.enhanced) expect(read.appearance).toBe("base-select");
+    // on hover + fine pointer: prove the enhancement is the one measured.
+    expect(read.enhanced).toBe(true);
+    expect(read.appearance).toBe("base-select");
     expect(read.select).toBe(read.input);
   });
 });

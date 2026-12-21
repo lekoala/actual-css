@@ -23,6 +23,7 @@
  * Usage: bun run report:paint <page>... [--window 3000] [--cpu 1] [--width 1280]
  *   --cpu  CPU throttling rate (4 approximates a mid-range phone)
  */
+import { CHROME } from "../src/tooling/chrome.js";
 import { fixtureUrl, readFlags, setViewport } from "./utils/browser.js";
 
 const args = process.argv.slice(2);
@@ -44,7 +45,7 @@ const WARM_UP_MS = 500;
 const metric = (metrics, name) => metrics.find((m) => m.name === name)?.value ?? 0;
 
 await using view = new Bun.WebView({
-  backend: "chrome",
+  backend: CHROME,
   width: Number(flags["--width"]),
   height: 900,
 });

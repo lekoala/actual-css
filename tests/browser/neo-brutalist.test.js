@@ -137,10 +137,9 @@ for (const touch of [false, true]) {
     await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
       await view.cdp("Emulation.setTouchEmulationEnabled", { enabled: touch });
       const canHover = await view.evaluate('matchMedia("(hover: hover)").matches');
-      if (touch) expect(canHover).toBe(false);
+      expect(canHover).toBe(!touch);
 
-      // Forcing :hover does not change @media (hover: hover). Headless CI
-      // may report no hover capability even without touch emulation.
+      // Forcing :hover does not change @media (hover: hover).
       await forceStates(view, { "#lift": ["hover"] });
       await settled(view);
       expect((await read(view, "lift")).transform).toBe(

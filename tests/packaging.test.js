@@ -271,6 +271,7 @@ packTest("packed tarball ships public exports with usable JS declarations", asyn
       "package/src/tooling/design-export.js", // actual-css design
       "package/src/tooling/penpot-plugin/plugin.js", // copied next to the export
       "package/src/tooling/theme-contrast.js", // actual-css contrast
+      "package/src/tooling/chrome.js", // browser launch, shared by both commands
       "package/src/tooling/color.js", // contrast math, shared with the reports
       "package/reserved-classes.json", // actual-css/reserved-classes.json
       "package/components.json", // actual-css/components.json
