@@ -34,6 +34,7 @@
 - `.app-nav` `aria-current="true"` takes the `.nav-link` tint in labelled side navigation; the rail and the bottom bar keep the selected fill.
 - `.app-nav` hover in labelled side navigation is the `.nav-link` tint, a step under the section tint.
 - Combobox demos load one shared `demo/shared/actual-combobox.css` recipe instead of four copies.
+- Demos pin `@lekoala/combobox` 0.9.0 and `@lekoala/date-picker` 0.7.0.
 
 ### Fixed
 - `.join` ignores `hidden` children and `<input type="hidden">` when assigning outer corners and the first overlap.
