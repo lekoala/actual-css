@@ -38,11 +38,16 @@ Add relevant guards for future-us when needed based on traps and discoveries.
   Use `bun run shot:page`
   (full page), `bun run shot:multi` (widths), `bun run shot:crop --selector`
   (one element crop per call), `bun run shot:states` (motion/reduced/forced/
-  contrast/transparency matrix) or `bun run probe` (numbers, not pixels). Shared helpers
+  contrast/transparency/touch matrix) or `bun run probe` (numbers, not pixels). Shared helpers
   live in that module: `setViewport`, `forceStates` (+ `--force` on the shot
   scripts), `clickSelector`/`tabUntil` for real dispatched input,
   `elementRect` for crops. Prefer `fixtureUrl` over a `tmp/` `Bun.serve`;
   serve only for fetch/CORS needs, via `scripts/serve.js`.
+  A `--eval` script runs inside a synchronous function: when it awaits a
+  transition or animation, return an async IIFE (`return (async () => { … })()`),
+  or the capture lands on the first frame. `Emulation.setEmulatedMedia` ignores
+  `hover`: pass `touch: true` to `withBrowserPage` (or `--states touch` to
+  `shot:states`) for `(hover: none)` tests.
 - Demo templates link built CSS (`dist/actual.full.css`, the demo themes
   bundle), which you do not rebuild — a probe of a demo measured the last
   build and passed on stale evidence. Pass `--src-css` to `probe` and every

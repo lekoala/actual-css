@@ -4,7 +4,7 @@
  * forced-colors and contrast variants without a tmp/ script per state.
  *
  * Usage:
- *   bun scripts/shot-states.js [page] [--states motion,reduced,forced,contrast,transparency]
+ *   bun scripts/shot-states.js [page] [--states motion,reduced,forced,contrast,transparency,touch]
  *       [--width 700] [--scheme light|dark]
  *       [--force ".f:focus+focus-visible"] [--eval file.js] [--src-css]
  *       [--out dir]
@@ -98,6 +98,7 @@ for (const state of states) {
     out,
     width,
     sourceCss,
+    touch: state === "touch",
     mediaFeatures: [...MEDIA_STATES[state], ...schemeFeatures],
     beforeShot:
       program || Object.keys(forceEntries).length > 0

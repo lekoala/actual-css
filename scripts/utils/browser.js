@@ -268,7 +268,9 @@ export async function browserAvailable(createView = () => new Bun.WebView({ back
  *
  * `media` overrides the media type (`screen`, `print`) and `mediaFeatures`
  * (e.g. prefers-reduced-motion) are emulated before fixture navigation so the
- * page sees them from the first render. `sourceCss` swaps
+ * page sees them from the first render. `touch` flips `(hover: hover)` to none
+ * through touch emulation, which `Emulation.setEmulatedMedia` ignores.
+ * `sourceCss` swaps
  * built stylesheets for their sources before `run` (see useSourceCss) and
  * reports the swaps on stderr outside `bun test`. Page `console.*`
  * calls are captured; on failure they are appended to the error and, when
@@ -368,7 +370,15 @@ export async function withBrowserPage(
  */
 export async function capture(
   pageUrl,
-  { out, mediaFeatures = [], settleMs = 400, width, beforeShot, sourceCss = false } = {},
+  {
+    out,
+    mediaFeatures = [],
+    settleMs = 400,
+    width,
+    beforeShot,
+    sourceCss = false,
+    touch = false,
+  } = {},
 ) {
   await withBrowserPage(
     pageUrl,
@@ -384,7 +394,7 @@ export async function capture(
       await mkdir(dirname(out), { recursive: true });
       await writeFile(out, Buffer.from(shot.data, "base64"));
     },
-    { mediaFeatures, settleMs, sourceCss },
+    { mediaFeatures, settleMs, sourceCss, touch },
   );
   return out;
 }
@@ -557,11 +567,14 @@ export async function elementRect(view, selector, { padding = 0 } = {}) {
   };
 }
 
-/* Media presets shared by shot:states (and ad-hoc tmp/ captures). */
+/* Media presets shared by shot:states (and ad-hoc tmp/ captures). `touch` is
+   not a media feature: Emulation.setEmulatedMedia ignores hover, so capture
+   turns on touch emulation for it instead, flipping (hover: hover) to none. */
 export const MEDIA_STATES = {
   motion: [],
   reduced: [{ name: "prefers-reduced-motion", value: "reduce" }],
   forced: [{ name: "forced-colors", value: "active" }],
   contrast: [{ name: "prefers-contrast", value: "more" }],
   transparency: [{ name: "prefers-reduced-transparency", value: "reduce" }],
+  touch: [],
 };

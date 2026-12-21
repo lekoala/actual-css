@@ -18,6 +18,7 @@
 - `issue-board` demo: an issue tracker on `.app-layout` with a search combobox, a project tree, a kanban board and a two-pane issue dialog.
 - Docs: Dialog · "Two-pane dialog" recipe with the two narrow variants and the `min-block-size: auto` trap.
 - Dev: `app-nav-presentations` and `nav-list-actions` run in Firefox and WebKit through `browserSuite()`, with forced-colors coverage for the tile counter, section navigation and row actions.
+- Dev: `shot:states --states touch` and `withBrowserPage(…, { touch: true })` emulate a touch screen, flipping `(hover: hover)` to none.
 
 ### Changed
 - `.app-nav` paints a tile with `aria-current="true"` as current, as `.nav-link` and `.tab` do for section navigation.
