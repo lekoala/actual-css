@@ -255,10 +255,11 @@ conversation, not the page: field ids repeat from one thread to the next.
   as the tab, through navigations and reloads.
 - A 2xx answer means saved and discards the drafts that were sent; an edit
   made during the request stays. Any other answer or a network failure keeps
-  them. A disabled or unnamed field is not sent, so its draft stays.
-- A `422` answer may re-render the field empty: the draft fills it again,
-  beside the server error. Submissions without JavaScript still need the
-  server to refill the field.
+  them. Disabled and unnamed fields keep their drafts, as do fields whose
+  name and value were removed or replaced by a `formdata` listener.
+- A `422` answer can return the submitted text or an initially empty field.
+  The latest draft appears beside the server error, including edits made
+  during the request. Without JavaScript the server must refill the field.
 - A submission left to the browser discards the drafts, since the server
   answers it as it would without JavaScript. A `method="dialog"` submission
   keeps them.

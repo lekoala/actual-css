@@ -181,6 +181,24 @@ it("controls named action, method or target do not shadow the form's settings", 
   });
 }, 60_000);
 
+it("a control named elements leaves validation, dirty and ajax working", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      document.getElementById("comment").insertAdjacentHTML("beforeend", '<input name="elements" value="ok">');
+      write("body", "Sent");
+      press("comment-send");
+    })()`);
+    expect(
+      await view.evaluate(
+        `[calls[0]?.init.body.get("elements"), document.getElementById("comment").hasAttribute("data-dirty")]`,
+      ),
+    ).toEqual(["ok", true]);
+    await view.evaluate(`reply("", { type: "application/json" })`);
+    await idle(view, "comment");
+    expect(await view.evaluate(`draft("comment:thread-42")`)).toBeNull();
+  });
+}, 60_000);
+
 it("an empty formtarget overrides <base target> and means the page itself", async () => {
   await withAjax(async (view) => {
     const result = await view.evaluate(`(() => {
@@ -534,6 +552,25 @@ it("a same-answer zone aborts its stale fallback refresh", async () => {
   });
 }, 60_000);
 
+it("a direct target update cancels a stale fallback refresh", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => { press("refreshing-save"); reply(""); })()`);
+    await waitForBrowser(view, "calls.length === 3");
+    await view.evaluate(`(() => {
+      document.getElementById("post").dataset.ajaxTarget = "#appointments";
+      press("post-save");
+      reply("New appointments");
+    })()`);
+    await idle(view, "post");
+    expect(
+      await view.evaluate(
+        `[calls[1].aborted, document.getElementById("appointments").textContent]`,
+      ),
+    ).toEqual([true, "New appointments"]);
+    await idle(view, "appointments");
+  });
+}, 60_000);
+
 it("refreshes selected zones from their own URLs after a success", async () => {
   await withAjax(async (view) => {
     await view.evaluate(`press("refreshing-save")`);
@@ -832,6 +869,25 @@ it("a 422 answer re-rendering the form gets the draft back beside the server err
   });
 }, 60_000);
 
+it("a 422 echo keeps later edits against the original server value", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      document.getElementById("edit").dataset.ajaxTarget = "#message";
+      write("edit-body", "Rejected");
+      press("edit-save");
+      write("edit-body", "Later");
+      reply('<form data-enhance="ajax"><textarea id="edit-body" name="body" data-draft="message:7" aria-invalid="true">Rejected</textarea></form>', {status: 422});
+    })()`);
+    await waitForBrowser(view, 'events.includes("response:422")');
+    expect(
+      await view.evaluate(`[document.getElementById("edit-body").value, draft("message:7")]`),
+    ).toEqual(["Later", "Later"]);
+    await view.evaluate(`write("edit-body", "Edited again")`);
+    await view.evaluate(rerenderEdit("Original"));
+    await waitForBrowser(view, 'document.getElementById("edit-body").value === "Edited again"');
+  });
+}, 60_000);
+
 it("a 2xx answer discards what was sent, not what was typed during the request", async () => {
   await withAjax(async (view) => {
     await view.evaluate(`(() => { write("body", "First"); press("comment-send"); })()`);
@@ -912,6 +968,34 @@ it("a 2xx keeps the drafts of fields the form did not send", async () => {
   });
 }, 60_000);
 
+it("a 2xx only clears drafts whose name and value survived formdata", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      const form = document.getElementById("edit");
+      form.insertAdjacentHTML("beforeend",
+        '<textarea id="extra" name="body" data-draft="extra"></textarea>' +
+        '<textarea id="removed" name="other" data-draft="removed"></textarea>');
+      form.addEventListener("formdata", ({formData}) => {
+        formData.delete("other");
+        formData.set("body", "Sent");
+      });
+    })()`);
+    await view.evaluate(`(() => {
+      write("edit-body", "Sent");
+      write("extra", "Replaced");
+      write("removed", "Omitted");
+      press("edit-save");
+      reply("");
+    })()`);
+    await idle(view, "edit");
+    expect(await view.evaluate(`[draft("message:7"), draft("extra"), draft("removed")]`)).toEqual([
+      null,
+      "Replaced",
+      "Omitted",
+    ]);
+  });
+}, 60_000);
+
 it("keeps text fields only, even when a type changes later", async () => {
   await withAjax(async (view) => {
     await view.evaluate(`(() => {
@@ -960,6 +1044,20 @@ it("a native submission discards the draft unless canceled; a dialog submission 
       return draft("comment:thread-42");
     })()`);
     expect(beforeTask).toBeNull();
+  });
+}, 60_000);
+
+it("a native submission keeps a draft omitted by formdata", async () => {
+  await withAjax(async (view) => {
+    const kept = await view.evaluate(`(() => {
+      write("body", "Local only");
+      document.getElementById("comment").addEventListener("formdata", ({ formData }) => formData.delete("body"));
+      letThrough = true;
+      press("comment-away");
+      dispatchEvent(new PageTransitionEvent("pagehide"));
+      return draft("comment:thread-42");
+    })()`);
+    expect(kept).toBe("Local only");
   });
 }, 60_000);
 

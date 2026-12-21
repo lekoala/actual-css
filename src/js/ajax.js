@@ -22,7 +22,7 @@
  * dialog, and data-draft fields (draft.js) take it as saved.
  */
 
-import { discardDrafts, draftsOf } from "./draft.js";
+import { discardDrafts, draftsOf, keepRejectedDrafts, sentDrafts } from "./draft.js";
 import { registerEnhancement } from "./enhance.js";
 import { EVENTS } from "./events.js";
 import { submissionSetting, submissionTarget } from "./form-submission.js";
@@ -83,12 +83,13 @@ function requestFor(form, submitter) {
   // works where fetch would fail. (file: pages compare "null" to "null".)
   if (url.origin !== form.ownerDocument.location.origin) return null;
 
+  const drafts = draftsOf(form);
   const data = new FormData(form, submitter);
   // De facto marker a server can use to recognize an ajax request.
   const init = { method, headers: { Accept: "text/html", "X-Requested-With": "XMLHttpRequest" } };
   if (method === "get") url.search = urlEncoded(data).toString();
   else init.body = enctype === "multipart/form-data" ? data : urlEncoded(data);
-  return { url, init };
+  return { url, init, drafts: sentDrafts(drafts, data) };
 }
 
 function targetElement(root, selector, warn = true) {
@@ -232,13 +233,12 @@ function connectForm(form) {
     origin.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: { form, ...detail } }));
   };
 
-  const send = async (submitter, { url, init }) => {
+  const send = async (submitter, { url, init, drafts }) => {
     pending = true;
     // Restored afterwards, not removed: an authored aria-busy="false" is what
     // keeps a last-child .spinner hidden at rest (busy.css).
     const busy = [form, submitter].filter(Boolean);
     for (const el of busy) holdBusy(el);
-    const drafts = draftsOf(form);
     emit(EVENTS.ajaxStart, { submitter, target: configuredTarget(form, root) });
     try {
       const response = await fetch(url, { ...init, signal: lifetime.signal });
@@ -285,7 +285,9 @@ function connectForm(form) {
         response.ok && form.hasAttribute("data-ajax-close") ? form.closest("dialog[open]") : null;
       let displayedTarget = null;
       if (target && answer) {
+        cancelRefresh(target);
         replaceHTML(target, extractAnswer(answer, target.id).html);
+        if (response.status === 422) keepRejectedDrafts(target, drafts);
         displayedTarget = target;
       }
       if (response.ok) refreshZones(form, root, answer);
@@ -327,11 +329,18 @@ function connectForm(form) {
         // backs the task up, in case the navigation replaces the page first.
         if (submissionSetting(form, event.submitter, "method") !== "dialog") {
           const sent = draftsOf(form);
+          if (!sent.length) return;
+          let data;
+          const capture = (event) => {
+            data = event.formData;
+          };
+          form.addEventListener("formdata", capture);
           const view = form.ownerDocument.defaultView;
           const discard = () => {
             clearTimeout(timer);
             view.removeEventListener("pagehide", discard);
-            if (!event.defaultPrevented) discardDrafts(sent);
+            form.removeEventListener("formdata", capture);
+            if (!event.defaultPrevented && data) discardDrafts(sentDrafts(sent, data));
           };
           const timer = setTimeout(discard);
           view.addEventListener("pagehide", discard);

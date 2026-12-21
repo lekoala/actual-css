@@ -18,6 +18,7 @@
 
 import { registerEnhancement } from "./enhance.js";
 import { EVENTS } from "./events.js";
+import { formElements } from "./form-submission.js";
 
 const ATTR = "data-dirty";
 const IGNORE_ATTR = "data-dirty-ignore";
@@ -34,7 +35,7 @@ function isFormElement(el) {
 
 function ignoredNames(form) {
   const names = new Set();
-  for (const el of form.elements) {
+  for (const el of formElements(form)) {
     if (el.hasAttribute(IGNORE_ATTR) && el.name) names.add(el.name);
   }
   return names;
@@ -87,7 +88,7 @@ function connectForm(form) {
   const onEdit = ({ target }) => {
     // A form-associated custom element exposes no .form on its host, but it
     // is listed in form.elements like any native control.
-    if (target.form === form || Array.prototype.includes.call(form.elements, target)) update();
+    if (target.form === form || Array.prototype.includes.call(formElements(form), target)) update();
   };
 
   // Listen on the root: a control associated through form="…" sits outside

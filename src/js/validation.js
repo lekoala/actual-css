@@ -21,6 +21,7 @@
 
 import { registerEnhancement } from "./enhance.js";
 import { EVENTS } from "./events.js";
+import { formElements } from "./form-submission.js";
 import { CLASSES } from "./selectors.js";
 
 const NOVALIDATE = "novalidate";
@@ -255,7 +256,7 @@ function markValid(el) {
 }
 
 function hydrateServerErrors(form) {
-  for (const el of form.elements) {
+  for (const el of formElements(form)) {
     if (ignoreField(el)) continue;
     if (el.getAttribute("aria-invalid") === "true" && !el.dataset.validationErrors) {
       el.dataset.validationErrors = "server";
@@ -297,7 +298,9 @@ function validateField(el, trigger) {
 // left its siblings aria-invalid and the field error showing.
 function radioGroup(el) {
   if (el.type !== "radio" || !el.name || !el.form) return [el];
-  return [...el.form.elements].filter((other) => other.type === "radio" && other.name === el.name);
+  return [...formElements(el.form)].filter(
+    (other) => other.type === "radio" && other.name === el.name,
+  );
 }
 
 function connectForm(form) {
@@ -339,7 +342,7 @@ function connectForm(form) {
     "reset",
     () => {
       form.classList.remove(WAS_VALIDATED_CLASS);
-      for (const el of form.elements) {
+      for (const el of formElements(form)) {
         if (ignoreField(el)) continue;
         el.setCustomValidity("");
         markValid(el);
@@ -355,7 +358,7 @@ function connectForm(form) {
 
       let firstInvalid = null;
 
-      for (const el of form.elements) {
+      for (const el of formElements(form)) {
         if (ignoreField(el)) continue;
 
         if (checkRules(el)) {
@@ -440,7 +443,7 @@ export class FormValidator {
   static setErrors(form, errors) {
     if (!isFormElement(form)) return;
     for (const [name, message] of Object.entries(errors)) {
-      const found = form.elements.namedItem(name);
+      const found = formElements(form).namedItem(name);
       if (!found) continue;
       if (found instanceof Element) {
         FormValidator.setFieldError(found, message);

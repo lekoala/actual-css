@@ -10,6 +10,11 @@ function formProperty(form, name) {
   return Object.getOwnPropertyDescriptor(HTMLFormElement.prototype, name).get.call(form);
 }
 
+// A control named "elements" also shadows the collection itself.
+export function formElements(form) {
+  return formProperty(form, "elements");
+}
+
 /**
  * Reads action, method, enctype or target: a submitter's form* attribute
  * overrides the form's own, as natively. Reflected values, so method and

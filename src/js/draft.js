@@ -18,6 +18,7 @@
 
 import enhance from "./enhance.js";
 import { EVENTS } from "./events.js";
+import { formElements } from "./form-submission.js";
 
 const PREFIX = "actual-css:draft:";
 // Text a person writes. Never password, hidden or file.
@@ -25,6 +26,9 @@ const TEXT_TYPES = new Set(["text", "search", "email", "url", "tel"]);
 
 // The last value a 2xx answer accepted, per field still on the page.
 const savedValues = new WeakMap();
+// A 422 can echo rejected text as the new default. Keep the original base
+// for later edits and reloads, scoped to the fields inserted by that answer.
+const rejectedBases = new WeakMap();
 
 // Checked on every use, not only at connection: a type or key can change
 // after the fact, and a password must never reach storage.
@@ -65,7 +69,8 @@ function store(key, draft) {
 function save(field) {
   const key = draftKey(field);
   if (!key) return;
-  const { value, defaultValue: base } = field;
+  const { value } = field;
+  const base = rejectedBases.get(field) ?? field.defaultValue;
   const saved = savedValues.get(field);
   store(key, value === base || value === saved ? null : { base, saved, value });
 }
@@ -74,7 +79,8 @@ function restore(field) {
   const key = draftKey(field);
   const draft = key && read(key);
   if (!draft) return;
-  if (field.defaultValue !== draft.base && field.defaultValue !== draft.saved) {
+  const base = rejectedBases.get(field) ?? field.defaultValue;
+  if (base !== draft.base && base !== draft.saved) {
     store(key, null);
     return;
   }
@@ -105,7 +111,15 @@ function connectField(field) {
   field.addEventListener("input", update, options);
   field.addEventListener("change", update, options);
   // reset fires before the controls revert; a task runs after.
-  field.form.addEventListener("reset", () => setTimeout(update), options);
+  field.form.addEventListener(
+    "reset",
+    (event) =>
+      setTimeout(() => {
+        const key = draftKey(field);
+        if (key && !event.defaultPrevented && field.value === field.defaultValue) store(key, null);
+      }),
+    options,
+  );
   // After the other enhancers of the same pass, so dirty takes its baseline
   // from the server value and counts the draft as unsaved. A dirty module
   // loaded later, apart from this one, sees the draft as its baseline.
@@ -115,14 +129,34 @@ function connectField(field) {
   return () => controller.abort();
 }
 
-/** The drafts the form sends, as FormData would: named, enabled fields. */
+/** Snapshot before formdata listeners can change the controls. */
 export function draftsOf(form) {
   const sent = [];
-  for (const el of form.elements) {
+  for (const el of formElements(form)) {
     const key = draftKey(el);
-    if (key && el.name && !el.matches(":disabled")) sent.push([el, key, el.value]);
+    if (key && el.name && !el.matches(":disabled")) {
+      sent.push({ field: el, key, name: el.name, value: el.value });
+    }
   }
   return sent;
+}
+
+// A formdata listener can remove or replace entries, including repeated names.
+export function sentDrafts(drafts, data) {
+  return drafts.filter(({ name, value }) => data.getAll(name).includes(value));
+}
+
+export function keepRejectedDrafts(target, sent) {
+  if (!sent.length) return;
+  for (const field of target.querySelectorAll("[data-draft]")) {
+    const key = draftKey(field);
+    if (!sent.some((item) => item.key === key && item.value === field.defaultValue)) continue;
+    const draft = read(key);
+    if (draft) {
+      rejectedBases.set(field, draft.base);
+      savedValues.set(field, draft.saved);
+    }
+  }
 }
 
 /**
@@ -130,7 +164,7 @@ export function draftsOf(form) {
  * request stays a draft, and the sent value becomes one it may return to.
  */
 export function discardDrafts(sent) {
-  for (const [field, key, value] of sent) {
+  for (const { field, key, value } of sent) {
     savedValues.set(field, value);
     const draft = read(key);
     if (!draft) continue;
