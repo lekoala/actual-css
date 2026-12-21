@@ -78,6 +78,7 @@ line two</textarea>
           <button class="btn" type="submit" formaction="/echo?_type=json">JSON (no display)</button>
           <button class="btn" type="submit" formaction="/echo?_delay=3000">Slow 3 s</button>
           <button class="btn" type="submit" formaction="/redirect?to=done">Redirect</button>
+          <button class="btn" type="submit" formaction="/redirect?to=page">Redirected page</button>
           <button class="btn" type="submit" formaction="/location">Actual-Location</button>
           <button class="btn" type="submit" formaction="/redirect?to=foreign">Redirect off-origin (error)</button>
           <span class="spinner" aria-hidden="true"></span>
@@ -116,6 +117,12 @@ line two</textarea>
             answer after a save). <code>fetch</code> follows it, then the module
             navigates to /done like a native submission: the page
             <strong>leaves</strong>, and /done is requested twice.
+          </dd>
+          <dt>Redirected page</dt>
+          <dd>
+            The server answers 303 to a whole page containing <code>#out</code>.
+            <code>fetch</code> follows it once, the module extracts the region,
+            and the page <strong>stays in place</strong>.
           </dd>
           <dt>Actual-Location</dt>
           <dd>
@@ -163,16 +170,16 @@ line two</textarea>
       <section class="card stack">
         <h2>Refresh regions</h2>
         <p class="muted">
-          A successful save answers in #out and reloads both regions from their
-          own URLs. Each region carries its own busy state.
+          A successful save answers with a whole page: Appointments is extracted
+          from it without another request, while Summary falls back to its own URL.
         </p>
-        <form class="cluster" action="/echo" method="post" data-enhance="ajax"
+        <form class="cluster" action="/page" method="post" data-enhance="ajax"
               data-ajax-target="#out" data-ajax-refresh="#zone-a, #zone-b" aria-busy="false">
           <button class="btn" type="submit">Save and refresh</button>
           <span class="spinner" aria-hidden="true"></span>
         </form>
         <div class="grid">
-          <section class="card" id="zone-a" data-ajax-refresh-src="/zone?name=Appointments" aria-busy="false">
+          <section class="card" id="zone-a" aria-busy="false">
             <p>Appointments waiting for a refresh.</p>
           </section>
           <section class="card" id="zone-b" data-ajax-refresh-src="/zone?name=Summary" aria-busy="false">

@@ -68,6 +68,8 @@ const harness = `
 `;
 
 const page = fixtureUrl("tests/browser/ajax.html");
+const pageAnswer = (body) =>
+  `<!doctype html><html><head><title>Answer page</title></head><body>${body}</body></html>`;
 const load = (view) => view.evaluate(`(() => { ${harness}; ${source} })()`);
 
 // The edit form as the server renders it on a return to the page.
@@ -265,6 +267,44 @@ it("focus lost with the replaced content lands on the answer's invalid field or 
   });
 }, 60_000);
 
+it("extracts the target from a page answer and keeps fragments whole", async () => {
+  await withAjax(async (view) => {
+    const out = `document.getElementById("out").innerHTML`;
+    const targetPage = pageAnswer(`<div id="out"><p>from page</p></div><p>outside</p>`);
+    await view.evaluate(`press("post-save")`);
+    await view.evaluate(`reply(${JSON.stringify(targetPage)})`);
+    await idle(view, "post");
+    expect(await view.evaluate(out)).toBe("<p>from page</p>");
+
+    await view.evaluate(`press("post-save")`);
+    await view.evaluate(`reply("<p>fragment</p>")`);
+    await idle(view, "post");
+    expect(await view.evaluate(out)).toBe("<p>fragment</p>");
+
+    const wholePage = pageAnswer("<p>whole body</p>");
+    await view.evaluate(`press("post-save")`);
+    await view.evaluate(`reply(${JSON.stringify(wholePage)})`);
+    await idle(view, "post");
+    expect(await view.evaluate(out)).toBe("<p>whole body</p>");
+  });
+}, 60_000);
+
+it("extracts a 422 page re-render and moves focus to its invalid field", async () => {
+  await withAjax(async (view) => {
+    await clickSelector(view, "#swap-save");
+    const invalidPage = pageAnswer(
+      `<main>outside</main><div id="card"><form id="swap" action="save" method="post" data-enhance="ajax" data-ajax-target="#card">` +
+        `<input id="invalid-field" aria-invalid="true"><button id="swap-save" type="submit">Save</button></form></div>`,
+    );
+    await view.evaluate(`reply(${JSON.stringify(invalidPage)}, { status: 422 })`);
+    await waitForBrowser(view, `document.activeElement?.id === "invalid-field"`);
+    expect(await view.evaluate(`document.getElementById("card").textContent`)).not.toContain(
+      "outside",
+    );
+    expect(await view.evaluate(`document.getElementById("swap")`)).not.toBeNull();
+  });
+}, 60_000);
+
 it("an invalid target selector warns instead of reporting a failed request", async () => {
   await withAjax(async (view) => {
     await view.evaluate(`(() => {
@@ -297,6 +337,33 @@ it("shows only HTML answers with a 2xx or 422 status", async () => {
       "response:422",
       "response:500",
     ]);
+  });
+}, 60_000);
+
+it("uses a redirected page with the target id in place", async () => {
+  await withAjax(async (view) => {
+    const redirectedPage = pageAnswer(`<div id="out"><p>redirected target</p></div><p>outside</p>`);
+    await view.evaluate(`press("post-save")`);
+    await view.evaluate(
+      `reply(${JSON.stringify(redirectedPage)}, { redirectedTo: new URL("#landed", location.href).href })`,
+    );
+    await idle(view, "post");
+    expect(await view.evaluate(`document.getElementById("out").innerHTML`)).toBe(
+      "<p>redirected target</p>",
+    );
+    expect(await view.evaluate("location.hash")).toBe("");
+  });
+}, 60_000);
+
+it("navigates a redirected page without the target id", async () => {
+  await withAjax(async (view) => {
+    const redirectedPage = pageAnswer("<p>no target here</p>");
+    await view.evaluate(`press("post-save")`);
+    await view.evaluate(
+      `reply(${JSON.stringify(redirectedPage)}, { redirectedTo: new URL("#landed", location.href).href })`,
+    );
+    await waitForBrowser(view, `location.hash === "#landed"`);
+    expect(await view.evaluate(`document.getElementById("out").textContent`)).toBe("initial");
   });
 }, 60_000);
 
@@ -348,6 +415,21 @@ it("rejects a non-web Actual-Location scheme as an ajax error", async () => {
   });
 }, 60_000);
 
+it("ignores Actual-Location on a non-2xx answer", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`press("post-save")`);
+    await view.evaluate(
+      `reply("<p>Fix the form</p>", { status: 422, headers: { "Actual-Location": "#ignored" } })`,
+    );
+    await idle(view, "post");
+    expect(await view.evaluate("location.hash")).toBe("");
+    expect(await view.evaluate(`document.getElementById("out").innerHTML`)).toBe(
+      "<p>Fix the form</p>",
+    );
+    expect(await view.evaluate("events")).toEqual(["start:", "response:422"]);
+  });
+}, 60_000);
+
 it("closes the closest open dialog only on a successful answer", async () => {
   await withAjax(async (view) => {
     const open = `document.getElementById("save-dialog").open`;
@@ -360,6 +442,49 @@ it("closes the closest open dialog only on a successful answer", async () => {
     await view.evaluate(`reply("")`);
     await idle(view, "dialog-form");
     expect(await view.evaluate(open)).toBe(false);
+  });
+}, 60_000);
+
+it("closes a dialog after a redirected page extraction succeeds", async () => {
+  await withAjax(async (view) => {
+    const dialogPage = pageAnswer(`<div id="out"><p>saved from page</p></div>`);
+    await view.evaluate(`(() => {
+      document.getElementById("dialog-form").dataset.ajaxTarget = "#out";
+      press("dialog-save");
+    })()`);
+    await view.evaluate(
+      `reply(${JSON.stringify(dialogPage)}, { redirectedTo: new URL("#ignored", location.href).href })`,
+    );
+    await waitForBrowser(view, `document.getElementById("save-dialog").open === false`);
+    expect(await view.evaluate(`document.getElementById("out").innerHTML`)).toBe(
+      "<p>saved from page</p>",
+    );
+    expect(await view.evaluate("location.hash")).toBe("");
+  });
+}, 60_000);
+
+it("refreshes zones from the same answer before falling back to their URLs", async () => {
+  await withAjax(async (view) => {
+    const zonesPage = pageAnswer(`<section id="appointments"><p>answer appointments</p></section>`);
+    await view.evaluate(`(() => {
+      document.getElementById("refreshing").dataset.ajaxRefresh = "#appointments, #summary, #static-zone";
+      press("refreshing-save");
+    })()`);
+    await view.evaluate(`reply(${JSON.stringify(zonesPage)})`);
+    await waitForBrowser(view, `calls.length === 2`);
+    expect(await view.evaluate(`document.getElementById("appointments").innerHTML`)).toBe(
+      "<p>answer appointments</p>",
+    );
+    expect(await view.evaluate(`document.getElementById("static-zone").textContent`)).toBe(
+      "initial static",
+    );
+    expect(await view.evaluate("calls[1].url")).toBe("zones/summary");
+
+    await view.evaluate(`replyAt(1, "<p>fresh summary</p>")`);
+    await waitForBrowser(
+      view,
+      `document.getElementById("summary").innerHTML === "<p>fresh summary</p>"`,
+    );
   });
 }, 60_000);
 
@@ -422,6 +547,11 @@ it("keeps focus inside a refreshed zone", async () => {
     expect(
       await view.evaluate(`document.getElementById("appointments").getAttribute("tabindex")`),
     ).toBe("-1");
+    await view.evaluate(`document.getElementById("appointments").blur()`);
+    await waitForBrowser(
+      view,
+      `document.getElementById("appointments").getAttribute("tabindex") === null`,
+    );
     await view.evaluate(`replyAt(2, "<p>fresh summary</p>")`);
   });
 }, 60_000);

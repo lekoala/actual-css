@@ -6,8 +6,9 @@
 - `actual:draft-restore` event, dispatched by a `data-draft` field whose stored value was put back.
 - Ajax events carry the display target in `detail.target`.
 - `data-ajax-close`: a successful ajax form closes its closest open `<dialog>`.
-- `Actual-Location`: an ajax response header followed with `location.assign()` without downloading the destination first; non-web schemes are rejected as ajax errors.
-- `data-ajax-refresh` and `data-ajax-refresh-src`: a successful ajax form refreshes selected regions from their own URLs.
+- Ajax targets and refresh regions extract matching `id` content from a full-page answer, including a followed redirect when it can stay in place.
+- `Actual-Location`: a 2xx ajax response header followed with `location.assign()` without downloading the destination first; non-web schemes are rejected as ajax errors.
+- `data-ajax-refresh` and `data-ajax-refresh-src`: a successful ajax form refreshes selected regions from the answer or their own URLs.
 
 ### Changed
 - `.btn` labels wrap unbroken strings (URLs, translated compounds) inside the button instead of widening it past its container.

@@ -8,15 +8,16 @@
  * always works.
  *
  * Transport: one request at a time per form, aria-busy on the form and the
- * submitter, the request aborted when the form leaves the page, redirects
- * followed by navigation like a native submission.
+ * submitter, and the request aborted when the form leaves the page.
  *
  * Display, kept apart: with data-ajax-target, an HTML response (2xx or 422)
- * replaces the target's content, and focus lost with the old content lands in
- * the new one. A 2xx may close the closest dialog (data-ajax-close) and
- * refresh the zones selected by data-ajax-refresh, each from its own
- * data-ajax-refresh-src. An Actual-Location answer navigates without fetching
- * the destination first. Everything else only reaches the events.
+ * replaces the target's content, extracting the element with the target's id
+ * from a whole page. A followed redirect uses that extraction instead of
+ * navigating when it can. A 2xx may close the closest dialog (data-ajax-close)
+ * and refresh the zones selected by data-ajax-refresh, first from the same
+ * answer and then from data-ajax-refresh-src. An Actual-Location answer
+ * navigates without fetching the destination first. Everything else only
+ * reaches the events.
  * Meaning stays opt-in: data-ajax-close treats a 2xx answer as success for its
  * dialog, and data-draft fields (draft.js) take it as saved.
  */
@@ -83,19 +84,19 @@ function requestFor(form, submitter) {
   if (url.origin !== form.ownerDocument.location.origin) return null;
 
   const data = new FormData(form, submitter);
-  // De facto marker servers use to answer with a fragment instead of a page.
+  // De facto marker a server can use to recognize an ajax request.
   const init = { method, headers: { Accept: "text/html", "X-Requested-With": "XMLHttpRequest" } };
   if (method === "get") url.search = urlEncoded(data).toString();
   else init.body = enctype === "multipart/form-data" ? data : urlEncoded(data);
   return { url, init };
 }
 
-function targetElement(root, selector) {
+function targetElement(root, selector, warn = true) {
   try {
     return root.querySelector(selector);
   } catch {
     // A configuration error, not a failed request: keep it out of ajax-error.
-    console.warn(`data-ajax-target is not a valid selector: "${selector}"`);
+    if (warn) console.warn(`data-ajax-target is not a valid selector: "${selector}"`);
     return null;
   }
 }
@@ -104,12 +105,7 @@ function targetElement(root, selector) {
 // response time and keeps the invalid-selector warning with that feature.
 function configuredTarget(form, root) {
   const selector = form.dataset.ajaxTarget;
-  if (!selector) return null;
-  try {
-    return root.querySelector(selector);
-  } catch {
-    return null;
-  }
+  return selector ? targetElement(root, selector, false) : null;
 }
 
 // The update removed the focused element (a re-rendered form, a confirmation
@@ -126,35 +122,43 @@ function refocus(target, fallback = false) {
   else if (target.hasAttribute("tabindex")) target.focus();
   else if (fallback) {
     target.setAttribute("tabindex", "-1");
+    target.addEventListener("blur", () => target.removeAttribute("tabindex"), { once: true });
     target.focus();
   }
 }
 
-function display(form, root, response) {
-  const selector = form.dataset.ajaxTarget;
-  if (!selector || !(response.ok || response.status === 422)) return null;
+function isHtml(response) {
   const type = response.headers.get("Content-Type")?.toLowerCase() ?? "";
-  if (!type.includes("text/html")) return null;
-  const target = targetElement(root, selector);
-  if (!target) return null;
-  // The clone leaves the original body readable by event listeners.
-  return response
-    .clone()
-    .text()
-    .then((html) => {
-      const focused = target.contains(root.activeElement);
-      target.innerHTML = html;
-      if (focused) refocus(target);
-      return target;
-    });
+  return type.includes("text/html");
+}
+
+// The clone leaves the original body readable by event listeners.
+async function readAnswer(response) {
+  const text = await response.clone().text();
+  return { text, doc: new DOMParser().parseFromString(text, "text/html") };
+}
+
+function extractAnswer(answer, id) {
+  const match = id ? answer.doc.getElementById(id) : null;
+  let html = answer.text;
+  if (match) html = match.innerHTML;
+  // Fragment answers keep their exact parsing context; only a page loses its head.
+  else if (/<!doctype|<(?:html|head|body)[\s>]/i.test(answer.text)) {
+    html = answer.doc.body?.innerHTML ?? answer.text;
+  }
+  return { found: !!match, html };
+}
+
+function replaceHTML(el, html, fallback = false) {
+  const rootNode = el.getRootNode();
+  const focused = el.contains(rootNode.activeElement);
+  el.innerHTML = html;
+  if (focused && !el.contains(rootNode.activeElement)) refocus(el, fallback);
 }
 
 function refreshZone(zone) {
   const url = zone.dataset.ajaxRefreshSrc;
-  if (!url) {
-    console.warn("data-ajax-refresh matched an element without data-ajax-refresh-src");
-    return;
-  }
+  if (!url) return;
 
   let state = refreshStates.get(zone);
   if (!state) {
@@ -171,15 +175,11 @@ function refreshZone(zone) {
     signal: controller.signal,
   })
     .then(async (response) => {
-      const type = response.headers.get("Content-Type")?.toLowerCase() ?? "";
-      if (!response.ok || !type.includes("text/html")) return;
+      if (!response.ok || !isHtml(response)) return;
       const html = await response.text();
       // A slower stale answer must not overwrite a newer refresh.
       if (state.controller !== controller) return;
-      const rootNode = zone.getRootNode();
-      const focused = zone.contains(rootNode.activeElement);
-      zone.innerHTML = html;
-      if (focused && !zone.contains(rootNode.activeElement)) refocus(zone, true);
+      replaceHTML(zone, html, true);
     })
     .catch(() => {
       // A refresh failure leaves the current content in place.
@@ -190,7 +190,7 @@ function refreshZone(zone) {
     });
 }
 
-function refreshZones(form, root) {
+function refreshZones(form, root, answer) {
   const selector = form.dataset.ajaxRefresh;
   if (!selector) return;
   let zones;
@@ -200,7 +200,11 @@ function refreshZones(form, root) {
     console.warn(`data-ajax-refresh is not a valid selector: "${selector}"`);
     return;
   }
-  for (const zone of zones) refreshZone(zone);
+  for (const zone of zones) {
+    const extracted = answer ? extractAnswer(answer, zone.id) : null;
+    if (extracted?.found) replaceHTML(zone, extracted.html, true);
+    else refreshZone(zone);
+  }
 }
 
 function connectForm(form) {
@@ -229,7 +233,7 @@ function connectForm(form) {
       // what was just saved.
       if (response.ok) discardDrafts(drafts);
       const destination = response.headers.get(REDIRECT_HEADER);
-      if (destination) {
+      if (destination && response.ok) {
         const base = response.url || url.href;
         const next = new URL(destination, base);
         const local = next.protocol === "file:" && new URL(base).protocol === "file:";
@@ -244,20 +248,35 @@ function connectForm(form) {
         location.assign(next.href);
         return;
       }
+
+      const usable = isHtml(response) && (response.ok || response.status === 422);
+      const target =
+        usable && form.dataset.ajaxTarget ? targetElement(root, form.dataset.ajaxTarget) : null;
+      const needsAnswer = usable && (target || (response.ok && form.dataset.ajaxRefresh));
+      const answer = needsAnswer ? await readAnswer(response) : null;
+
       if (response.redirected) {
-        emit(EVENTS.ajaxResponse, {
-          submitter,
-          response,
-          target: configuredTarget(form, root),
-        });
-        location.assign(response.url);
-        return;
+        const match = target?.id && answer?.doc.getElementById(target.id);
+        if (!response.ok || !match) {
+          emit(EVENTS.ajaxResponse, {
+            submitter,
+            response,
+            target: configuredTarget(form, root),
+          });
+          location.assign(response.url);
+          return;
+        }
       }
+
       const dialog =
         response.ok && form.hasAttribute("data-ajax-close") ? form.closest("dialog[open]") : null;
-      const displayedTarget = await display(form, root, response);
+      let displayedTarget = null;
+      if (target && answer) {
+        replaceHTML(target, extractAnswer(answer, target.id).html);
+        displayedTarget = target;
+      }
+      if (response.ok) refreshZones(form, root, answer);
       dialog?.close();
-      if (response.ok) refreshZones(form, root);
       emit(EVENTS.ajaxResponse, {
         submitter,
         response,

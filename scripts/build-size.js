@@ -37,7 +37,7 @@ const DIST = join(ROOT, "dist");
 const BUDGETS = {
   coreCssBrotli: 3100, // src/css/actual.css, minified in memory (current 3022; .dashed stroke axis and its @property)
   fullCssBrotli: 24000, // actual.full.min.css (current 23906; .dashed on card/btn/badge/bubble, .list-item.dashed slot, .chat-event)
-  fullJsBrotli: 22900, // actual.full.js (current 22856; ajax navigation and follow-up updates)
+  fullJsBrotli: 23100, // actual.full.js (current 23033; ajax whole-page extraction)
 };
 
 async function collectCSS(root, base = "") {
