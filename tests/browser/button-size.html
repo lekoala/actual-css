@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Button size hook fixture</title>
+  <link rel="stylesheet" href="../../src/css/actual.full.css">
+</head>
+<body>
+  <div class="cluster">
+    <button class="btn icon-only" id="default-icon" type="button" aria-label="Default">+</button>
+    <button class="btn sm icon-only" id="default-sm-icon" type="button" aria-label="Small">+</button>
+  </div>
+  <!-- A row of actions sizes every button inside from one declaration. -->
+  <div class="cluster" id="row" style="--btn-min-size: 1.5rem">
+    <button class="btn ghost" id="row-text" type="button">Edit</button>
+    <button class="btn ghost icon-only" id="row-icon" type="button" aria-label="Add">+</button>
+    <button class="btn ghost sm icon-only" id="row-sm-icon" type="button" aria-label="More">…</button>
+    <button class="btn icon-only" id="own-icon" type="button" aria-label="Own" style="--btn-min-size: 3rem">+</button>
+  </div>
+</body>
+</html>

@@ -127,9 +127,20 @@
   margin-block-start: auto;
 }
 
-/* A whole-tile action, such as a dashed "new project" slot. */
+/* A whole-tile action: a dashed "new project" slot, a board card that opens
+   a dialog. The UA centres a button's text; a card's content reads from the
+   start edge. */
 button.card {
+  text-align: start;
   cursor: pointer;
+}
+
+/* The border darkens, as on .choice-card. Touch can retain :hover after a
+   tap, so only a hovering pointer gets it. */
+@media (hover: hover) {
+  button.card:not(:disabled):hover {
+    border-color: var(--text-subtle);
+  }
 }
 
 .card.raised {

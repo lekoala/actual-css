@@ -534,7 +534,7 @@ test("the public CLI bundles custom stylesheets", async () => {
   // Braces are compact; the rule and its resolved import are present and the
   // ordinary comment is gone.
   expect(bundled).toContain(".app{color: red;}");
-  expect(bundled).toContain("--btn-min-size:");
+  expect(bundled).toContain("--btn-pad-x:");
   expect(bundled).not.toContain("remove me");
   expect(bundled).not.toContain('@import "./local.css";');
 });

@@ -126,6 +126,20 @@ that size without their own size classes. Child sizes do not resize the stack.
 </div>
 ```
 
+### Filter by person
+
+A stack of `button.avatar` with `aria-pressed` filters a list by assignee or
+author. A pressed avatar keeps its color and takes a selected ring; the page
+toggles `aria-pressed`.
+
+```html demo
+<div class="avatar-stack" role="group" aria-label="Filter by assignee">
+  <button class="avatar primary" type="button" aria-pressed="true" aria-label="Ana Moreau">AM</button>
+  <button class="avatar success" type="button" aria-pressed="false" aria-label="Ravi Mehta">RM</button>
+  <button class="avatar warning" type="button" aria-pressed="false" aria-label="Tom Vidal">TV</button>
+</div>
+```
+
 ### Hooks
 
 - `--avatar-size` — inline and block size.

@@ -7,7 +7,12 @@
  * .stack > * { margin-block: 0 }), and for footer.bleed.
  */
 import { expect, test } from "bun:test";
-import { browserAvailable, fixtureUrl, withBrowserPage } from "../../scripts/utils/browser.js";
+import {
+  browserAvailable,
+  fixtureUrl,
+  forceStates,
+  withBrowserPage,
+} from "../../scripts/utils/browser.js";
 
 const FIXTURE = "tests/browser/card.html";
 const TIMEOUT = 60_000;
@@ -172,5 +177,43 @@ it("slot rows are defaults that a primitive, role or utility on the slot replace
       expect(result.localGap).toBe("8px");
     },
     { artifactName: "card-slots" },
+  );
+});
+
+// A button.card kept the UA's centred text and showed no hover: the issue
+// board restored both locally. The page font comes from the reset.
+it("a button card reads from the start and darkens its border on hover", async () => {
+  await withBrowserPage(
+    fixtureUrl(FIXTURE),
+    async (view) => {
+      const read = () =>
+        view.evaluate(`(() => {
+          const button = getComputedStyle(document.getElementById("button-card"));
+          const section = getComputedStyle(document.getElementById("button-card").parentElement);
+          const subtle = document.createElement("span");
+          subtle.style.color = "var(--text-subtle)";
+          document.body.append(subtle);
+          const result = {
+            font: [button.fontFamily, button.fontSize],
+            page: [section.fontFamily, section.fontSize],
+            align: button.textAlign,
+            border: button.borderTopColor,
+            resting: getComputedStyle(document.getElementById("article-card")).borderTopColor,
+            subtle: getComputedStyle(subtle).color,
+          };
+          subtle.remove();
+          return result;
+        })()`);
+
+      const rest = await read();
+      expect(rest.font).toEqual(rest.page);
+      expect(rest.align).toBe("start");
+      expect(rest.border).toBe(rest.resting);
+
+      await forceStates(view, { "#button-card": ["hover"] });
+      const hover = await read();
+      expect(hover.border).toBe(hover.subtle);
+    },
+    { artifactName: "card-button" },
   );
 });

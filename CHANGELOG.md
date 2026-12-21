@@ -10,19 +10,23 @@
 - `Actual-Location`: a 2xx ajax response header followed with `location.assign()` without downloading the destination first; non-web schemes are rejected as ajax errors.
 - `data-ajax-refresh` and `data-ajax-refresh-src`: a successful ajax form refreshes selected regions from the answer or their own URLs.
 - `.indicator-item.overlap`: places a counter over an icon, starting at the glyph's middle instead of straddling the corner.
+- `button.avatar[aria-pressed="true"]` wears a `--state-selected` ring and keeps its fill, for a filter by person in an `.avatar-stack`.
 
 ### Changed
 - `.app-nav` paints a tile with `aria-current="true"` as current, as `.nav-link` and `.tab` do for section navigation.
 - `.btn` labels wrap unbroken strings (URLs, translated compounds) inside the button instead of widening it past its container.
 - Focus removal rules use `outline: 0` instead of `outline: none`, so a later `outline-style` cannot restore the browser's medium width.
 - `.input` and `.select` in a `.join` size as flex items that share the free space, so a `.select` fits its options instead of a share of the group.
+- `--btn-min-size` is fallback-only, so a container can set it for every `.btn` inside; unset, it still follows `--control-size`.
 - `.badge.count` on an `.indicator-item` is compact (1rem, 11px digits) unless a size class says otherwise.
 - `.badge.count` is a block with `text-box` trim, so its digits are centred rather than the font's em box; it holds text only.
 
 ### Fixed
 - `.join` ignores `hidden` children and `<input type="hidden">` when assigning outer corners and the first overlap.
 - `.tabs` and `.steps-horizontal` no longer scroll at load when the current link tab or step is already in view.
+- `button.card` aligns its content to the start instead of the UA button's centre, and darkens its border on hover.
 - `.indicator-item` is no longer capped at its container's width, which squeezed a `.badge` such as `99+` on a small icon.
+- `.app-nav` captions hyphenate (`hyphens: auto`) before breaking a word at an arbitrary letter in a crowded bottom bar.
 
 ## [0.24.0] - 2026-12-14
 ### Added

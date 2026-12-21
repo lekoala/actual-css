@@ -75,6 +75,11 @@
   line-height: var(--line-height-tight);
   text-align: center;
   text-decoration: none;
+  /* A caption gets about 65px in a five-tile bar at 390px: "Dashboards"
+     broke as "Dashboard/s". Hyphenation breaks at a syllable where the
+     browser has a dictionary for the page's lang; anywhere stays the last
+     resort, so a word never pushes into the next tile. */
+  hyphens: auto;
   overflow-wrap: anywhere;
   /* A rounded tile: opt out of the bare-link tap flash from base.css. */
   -webkit-tap-highlight-color: transparent;

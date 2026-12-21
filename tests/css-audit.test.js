@@ -701,9 +701,20 @@ test("btn.link is intrinsically content-sized", () => {
 test("icon-only buttons stay square with icons larger than the text line", () => {
   const css = readCss("src/css/components/button.css");
 
+  const size = String.raw`var\(--btn-min-size, var\(--control-size\)\)`;
   expect(css).toMatch(
-    /\.btn\.icon-only\s*\{[\s\S]*?inline-size:\s*var\(--btn-min-size\);[\s\S]*?block-size:\s*var\(--btn-min-size\);[\s\S]*?padding:\s*0;/,
+    new RegExp(
+      String.raw`\.btn\.icon-only\s*\{[\s\S]*?inline-size:\s*${size};[\s\S]*?block-size:\s*${size};[\s\S]*?padding:\s*0;`,
+    ),
   );
+});
+
+test("--btn-min-size is fallback-only so a container can size its buttons", () => {
+  const css = readCss("src/css/components/button.css");
+
+  // A declaration on .btn reset the value a toolbar set for its buttons.
+  expect(css).not.toMatch(/^\s*--btn-min-size:/m);
+  expect(css).toContain("min-block-size: var(--btn-min-size, var(--control-size));");
 });
 
 test("joined icon-only buttons release their fixed block size", () => {
@@ -1480,6 +1491,12 @@ test("app navigation stays semantic and app-layout owns its adaptive geometry", 
   const currentRe = String.raw`\.app-nav > a:is\(\[aria-current="page"\], \[aria-current="true"\]\)`;
   expect(navCss).toContain(current);
   expect(navCss).toContain("env(safe-area-inset-bottom)");
+  // A caption hyphenates before the anywhere break, which split
+  // "Dashboard/s" in a five-tile bar. Headless engines ship no hyphenation
+  // dictionary, so the rendered break cannot be asserted in the browser suite.
+  expect(navCss).toMatch(
+    /\.app-nav > :is\(a, button\) \{[^}]*hyphens: auto;[^}]*overflow-wrap: anywhere;/,
+  );
   // Only the hover is contextual (a tint of the tile's ink, never the bar's
   // own --ui-hover-bg); the current tile keeps the --state-selected /
   // --state-selected-fg contract behind fallback-only hooks. The tinted hover

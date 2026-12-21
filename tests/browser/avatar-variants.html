@@ -23,5 +23,13 @@
     <span class="avatar primary soft" id="stacked-soft"><span aria-hidden="true">AB</span></span>
     <span class="avatar outline" id="stacked-outline"><span aria-hidden="true">CD</span></span>
   </div>
+
+  <!-- Filter by person: toggle buttons in a stack, and one on its own. -->
+  <div class="avatar-stack" role="group" aria-label="Assignee">
+    <button class="avatar primary" id="filter-on" type="button" aria-pressed="true" aria-label="Ana">AN</button>
+    <button class="avatar primary" id="filter-off" type="button" aria-pressed="false" aria-label="Ben">BE</button>
+  </div>
+  <button class="avatar success" id="toggle-on" type="button" aria-pressed="true" aria-label="Cleo">CL</button>
+  <span id="selected" style="color: var(--state-selected)">x</span>
 </body>
 </html>

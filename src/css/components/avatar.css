@@ -268,3 +268,24 @@ a.avatar[aria-disabled="true"] {
 .avatar-stack > .avatar:is(:hover, :focus-visible) {
   z-index: 1;
 }
+
+/* A pressed avatar (a filter by person) keeps its fill, the person's colour,
+   and takes the selected colour as a ring outside a gap, at the stack ring's
+   width. A shadow, not an outline: the focus ring would hide the state while
+   the keyboard toggles it. */
+button.avatar[aria-pressed="true"] {
+  z-index: 1;
+  box-shadow:
+    0 0 0 var(--avatar-stack-ring, 2px) var(--indicator-ring),
+    0 0 0 calc(var(--avatar-stack-ring, 2px) * 2) var(--state-selected),
+    inset 0 0 0 var(--border-width) var(--avatar-border);
+}
+
+/* Forced colors drop the shadow: a transparent outline is the carrier, since
+   the browser forces its color. */
+@media (forced-colors: active) {
+  button.avatar[aria-pressed="true"] {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+}

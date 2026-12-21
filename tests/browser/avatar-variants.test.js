@@ -23,6 +23,7 @@ const read = (view) =>
       const cs = getComputedStyle(el);
       const r = el.getBoundingClientRect();
       out[el.id] = {
+        z: cs.zIndex,
         bg: cs.backgroundColor,
         image: cs.backgroundImage,
         shadow: cs.boxShadow,
@@ -71,6 +72,22 @@ it("a stacked tint keeps its opaque base and an outline keeps its rim", async ()
     expect(s["stacked-outline"].shadow).toContain("inset");
     // Two shadows: the separating ring and the rim.
     expect(s["stacked-outline"].shadow.split("px,").length).toBeGreaterThan(1);
+  });
+});
+
+it("a pressed avatar keeps its fill and wears the selected ring", async () => {
+  await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
+    const s = await read(view);
+    const selected = s.selected.color;
+
+    for (const id of ["filter-on", "toggle-on"]) {
+      expect(s[id].shadow, id).toContain(selected);
+    }
+    expect(s["filter-off"].shadow).not.toContain(selected);
+    // The fill is the person's colour, pressed or not.
+    expect(s["filter-on"].bg).toBe(s["filter-off"].bg);
+    // Raised over its neighbour, so the ring is not cut by the overlap.
+    expect(s["filter-on"].z).toBe("1");
   });
 });
 

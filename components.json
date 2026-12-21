@@ -112,6 +112,7 @@
     ],
     "states": [
       "aria-disabled",
+      "aria-pressed",
       "disabled"
     ],
     "pseudoElements": {
@@ -277,6 +278,9 @@
       "--heading",
       "--busy-overlay-bg",
       "--surface-link"
+    ],
+    "states": [
+      "disabled"
     ]
   },
   {

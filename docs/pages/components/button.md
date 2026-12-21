@@ -377,6 +377,9 @@ on its components. Tap both rows on a phone to compare:
   selected by `.sm`/`.lg`. It inherits, so a container can set it for every
   button inside. `.btn.link` takes the surrounding text size and `.icon-only`
   the field text size instead.
+- `--btn-min-size` — control height, and the side of an `.icon-only` square;
+  unset, it follows `--control-size` (`.sm`/`.lg`). It inherits, so a toolbar
+  or a row of actions can set it for every button inside.
 - `--btn-radius` — corner radius of every button, variants included; set it on a theme or region.
   Unset, `.link` keeps a smaller corner.
 - `--btn-gap` — space between an icon and the label text (default `0.375em`).

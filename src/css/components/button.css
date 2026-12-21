@@ -47,8 +47,10 @@
   --ui-hover-bg: initial;
 }
 
+/* --btn-min-size is fallback-only (read as var(--btn-min-size,
+   var(--control-size))): declared here, it reset the value inherited from a
+   container, so a toolbar or a row of actions could not size its buttons. */
 .btn {
-  --btn-min-size: var(--control-size);
   --btn-pad-x: var(--control-pad-x, 1em);
   --btn-bg: var(--ui-bg, var(--btn-default-bg, var(--intent, var(--neutral))));
   --btn-fg: var(--ui-fg, var(--btn-default-fg, var(--intent-fg, var(--neutral-fg))));
@@ -65,14 +67,14 @@
   align-items: center;
   justify-content: center;
   gap: var(--btn-gap, 0.375em);
-  min-block-size: var(--btn-min-size);
+  min-block-size: var(--btn-min-size, var(--control-size));
   padding-block: var(--space-20);
   /* why: centres one line in --btn-min-size and keeps that rhythm when the
      label wraps. min-block-size is a border-box length, so both borders come
      out of it; without them .btn stood 2px taller than .input. */
   padding-block: max(
     var(--space-10),
-    calc((var(--btn-min-size) - 1lh - var(--btn-border-block)) / 2)
+    calc((var(--btn-min-size, var(--control-size)) - 1lh - var(--btn-border-block)) / 2)
   );
   padding-inline: var(--btn-pad-x);
   border: var(--border-width) var(--ui-border-style, solid)
@@ -133,8 +135,8 @@
   /* why: beside a full-width control (.join, a flex row) it would share the
      shrink and stop being square. */
   flex: none;
-  inline-size: var(--btn-min-size);
-  block-size: var(--btn-min-size);
+  inline-size: var(--btn-min-size, var(--control-size));
+  block-size: var(--btn-min-size, var(--control-size));
   padding: 0;
   /* why: an icon font glyph is 1em; it keeps the field text size, not the
      smaller label step, so the icon fills the square as before. */
