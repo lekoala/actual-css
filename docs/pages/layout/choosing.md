@@ -11,6 +11,7 @@ number of children visible in one mockup.
 | Full-width bands over a centered content column | `.center` inside each landmark              |
 | Persistent sidebar + main, drawer on a phone    | `.sidebar-shell`                            |
 | Topbar + scrolling main + adaptive nav          | `.app-layout`                               |
+| Sidebar that collapses to an icon rail          | `.app-layout` with `data-nav="rail"`        |
 
 For public, marketing, and editorial pages, use semantic landmarks and add
 `.navbar` for site navigation.

@@ -113,9 +113,12 @@
      keeps its height, since padding-block is derived from 1lh above. */
   line-height: 1.25;
   /* why: an unbroken label (URL, translated compound) must not widen the
-     button past its container; anywhere also lowers its min-content width
-     as a flex or grid item. */
-  overflow-wrap: anywhere;
+     button past its container. break-word, not anywhere: anywhere lowers the
+     min-content width to one character, so beside a growing field a short
+     label shrank and broke mid-word. The cap clamps a flex or grid item's
+     automatic minimum instead, so only a word wider than the container wraps. */
+  overflow-wrap: break-word;
+  max-inline-size: 100%;
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -252,7 +255,6 @@
   /* why: a link reads as text, so it takes the size of the sentence around it
      rather than the button label step. */
   font-size: inherit;
-  max-inline-size: 100%;
   /* No border at all: a link reads through its underline, and the inherited
      .btn border made transparent would turn into a visible box in forced
      colors. :focus-visible keeps its own outline. */

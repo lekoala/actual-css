@@ -694,7 +694,8 @@ test("btn.link is intrinsically content-sized", () => {
   const css = readCss("src/css/components/button.css");
 
   expect(css).toMatch(/\.btn\.link \{[\s\S]*inline-size: fit-content;/);
-  expect(css).toMatch(/\.btn\.link \{[\s\S]*max-inline-size: 100%;/);
+  // The cap is every button's (a long label wraps inside its container).
+  expect(css).toMatch(/\n\.btn \{[^}]*max-inline-size: 100%;/);
 });
 
 test("icon-only buttons stay square with icons larger than the text line", () => {
@@ -799,7 +800,9 @@ test("steps keep complete and current distinct, and current wins when both apply
     ),
   ];
   for (const [rule, body] of composed) {
-    expect(body.trim(), rule).toBe("scroll-initial-target: nearest;");
+    expect(body.replace(/\s+/g, " ").trim(), rule).toBe(
+      "scroll-initial-target: nearest; scroll-snap-align: none end;",
+    );
   }
 });
 
@@ -1472,7 +1475,10 @@ test("app navigation stays semantic and app-layout owns its adaptive geometry", 
   const navCss = readCss("src/css/components/app-nav.css");
   const layoutCss = readCss("src/css/layout/app-layout.css");
 
-  expect(navCss).toContain('.app-nav > a[aria-current="page"]');
+  // "true" is section navigation, painted like the page (as on .nav-link).
+  const current = '.app-nav > a:is([aria-current="page"], [aria-current="true"])';
+  const currentRe = String.raw`\.app-nav > a:is\(\[aria-current="page"\], \[aria-current="true"\]\)`;
+  expect(navCss).toContain(current);
   expect(navCss).toContain("env(safe-area-inset-bottom)");
   // Only the hover is contextual (a tint of the tile's ink, never the bar's
   // own --ui-hover-bg); the current tile keeps the --state-selected /
@@ -1483,12 +1489,14 @@ test("app navigation stays semantic and app-layout owns its adaptive geometry", 
   expect(navCss).not.toContain("--ui-hover-bg");
   const tintedHover = navCss.indexOf("color-mix(in oklch, currentColor 10%, transparent)");
   expect(tintedHover).toBeGreaterThan(-1);
-  expect(tintedHover).toBeLessThan(navCss.indexOf('.app-nav > a[aria-current="page"] {'));
+  expect(tintedHover).toBeLessThan(navCss.indexOf(`${current} {`));
   expect(navCss).not.toMatch(/:is\([^)]*\):hover/);
   // States set the fill and ink; the presentation picks what paints them
   // (the icon pill here, the whole row in app-layout's labelled side nav).
   expect(navCss).toMatch(
-    /\.app-nav > a\[aria-current="page"\] \{[^}]*--app-nav-fill: var\(--app-nav-current-bg, var\(--state-selected\)\);[^}]*--app-nav-ink: var\(--app-nav-current-fg, var\(--state-selected-fg\)\);/,
+    new RegExp(
+      String.raw`${currentRe} \{[^}]*--app-nav-fill: var\(--app-nav-current-bg, var\(--state-selected\)\);[^}]*--app-nav-ink: var\(--app-nav-current-fg, var\(--state-selected-fg\)\);`,
+    ),
   );
   expect(layoutCss).toMatch(
     /\.app-layout:not\(\[data-nav="rail"\]\) > \.app-nav > :is\(a, button\) \{[^}]*background: var\(--app-nav-fill, transparent\);/,
@@ -1505,10 +1513,12 @@ test("app navigation stays semantic and app-layout owns its adaptive geometry", 
   // "Forced colors invariant"): no repaint into Highlight, no opt-out, and no
   // content-box shift from an element border. The rendered frame is asserted
   // in tests/browser/app-nav.test.js.
-  expect(navCss).not.toMatch(/> a\[aria-current="page"\]\s*\{[^}]*font-weight:/);
+  expect(navCss).not.toMatch(/> a:is\(\[aria-current="page"\][^)]*\)\s*\{[^}]*font-weight:/);
   expect(navCss).toMatch(/\.app-nav > :is\(a, button\) \{[^}]*position: relative;/);
   expect(navCss).toMatch(
-    /\.app-nav > a\[aria-current="page"\]::before \{[^}]*border: var\(--border-width\) solid transparent;/,
+    new RegExp(
+      String.raw`${currentRe}::before \{[^}]*border: var\(--border-width\) solid transparent;`,
+    ),
   );
   expect(navCss).not.toContain("@media (forced-colors");
   expect(navCss).not.toMatch(/forced-color-adjust\s*:/);
@@ -1597,15 +1607,19 @@ test("application lists provide optional regions without owning their controls",
   expect(css).toMatch(/a\.list-item \{[^}]*position: relative;/);
 });
 
-test("indicator exposes only logical four-corner positioning", () => {
+test("indicator exposes only logical positioning", () => {
   const css = readCss("src/css/components/indicator.css");
 
   expect(css).toContain(".indicator-item.start");
   expect(css).toContain(".indicator-item.bottom");
+  expect(css).toContain(".indicator-item.overlap");
   expect(css).toContain(".indicator-item:dir(rtl)");
+  // The item owns no paint or size. Lifting a component's own cap
+  // (max-inline-size: none) is not a size.
   expect(css).not.toMatch(
-    /\.indicator-item\s*\{[^}]*?(?:background|box-shadow|inline-size|block-size):/s,
+    /\.indicator-item\s*\{[^}]*?(?:background|box-shadow|(?<!max-)inline-size|block-size):/s,
   );
+  expect(css).toMatch(/\.indicator \.indicator-item \{\s*max-inline-size: none;/);
 });
 
 test("steps derive markers from list order and keep state semantic", () => {

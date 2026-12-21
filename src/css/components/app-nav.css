@@ -10,6 +10,10 @@
  * belong to the side presentation only (app-layout.css); the bottom bar has
  * room for destinations alone.
  *
+ * A tile is current on aria-current="page", or "true" for section navigation:
+ * its section holds the current page without being it, as on .nav-link and
+ * .tab. Any other value is inert.
+ *
  * Public hooks:
  * --app-nav-size
  * --app-nav-gap
@@ -144,18 +148,21 @@
    current or an application places its own decoration. A pale
    --app-nav-current-bg must still stand out from the nav surface: its
    contrast is the theme's to keep. */
-.app-nav > a[aria-current="page"] {
+.app-nav > a:is([aria-current="page"], [aria-current="true"]) {
   --app-nav-fill: var(--app-nav-current-bg, var(--state-selected));
   --app-nav-ink: var(--app-nav-current-fg, var(--state-selected-fg));
 
   color: var(--ui-fg, var(--text));
 }
 
-.app-nav > a[aria-current="page"]:not(:has(> :where(svg, img, [aria-hidden="true"]))) {
+.app-nav
+  > a:is([aria-current="page"], [aria-current="true"]):not(
+    :has(> :where(svg, img, [aria-hidden="true"]))
+  ) {
   color: var(--app-nav-ink);
 }
 
-.app-nav > a[aria-current="page"]::before {
+.app-nav > a:is([aria-current="page"], [aria-current="true"])::before {
   content: "";
   position: absolute;
   inset: 0;

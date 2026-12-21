@@ -111,11 +111,16 @@
 /* A strip that loads on a current link tab starts scrolled to it. Horizontal
    only: the strip is then its nearest scroll container, while a vertical
    rail would hand the target to the page. Engines without the property start
-   at the first tab, and the fade says there is more. */
+   at the first tab, and the fade says there is more.
+   The target aligns by its scroll-snap-align, start when none: a tab already
+   in view still pulled the strip off its first tabs. The strip starts at 0, so
+   a hidden tab lies past the end edge; aligning the end reveals it, honouring
+   scroll-padding, and leaves a visible one alone. The strip never snaps. */
 :where(.tabs:not([aria-orientation="vertical"]))
   .tab:is([aria-current="page"], [aria-current="true"]) {
   /* biome-ignore lint/correctness/noUnknownProperty: CSS Scroll Snap 2 property that Biome's list predates; an engine without it drops the declaration. */
   scroll-initial-target: nearest;
+  scroll-snap-align: none end;
 }
 
 /* Forced colors keep every label at full contrast. */

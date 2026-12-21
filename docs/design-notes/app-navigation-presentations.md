@@ -159,6 +159,11 @@ nav's inline padding narrowed to `--space-10` and none on the tile, leaves
   bottom sheet with the same items: the first use of button tiles, and the
   duplication this note accepts. The demo hides the tile from `48rem` in the
   same media block that hides its topbar, so the literal is still copied once.
+- `aria-current="true"` on a link tile is section navigation, painted like
+  the page, as on `.nav-link` and `.tab`. The `issue-board` demo found the
+  need: its current board lives in a side-only project tree, which the rail
+  hides, so no tile showed where the user was. Links only: whether "More"
+  can take it stays open below.
 - Hover is in `:where(a, button:enabled)`. `:is()` takes its strongest
   argument, so `button:enabled` raised hover over `a[aria-current]` and
   repainted the current tile.

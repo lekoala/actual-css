@@ -35,6 +35,23 @@
     </ul>
   </nav>
 
+  <!-- Current tab already in view in a strip that overflows: nothing moves.
+       Trap: the initial target aligned the tab to the start edge, so the
+       strip scrolled off its first tabs although the current one showed.
+       Two short labels first, so the current one shows inside the width the
+       script gives every strip. Hidden until then: the initial position is
+       set at the strip's first layout, so it must happen at its final width. -->
+  <nav class="box" aria-label="Sections in view" hidden>
+    <ul class="tabs" id="links-start">
+      <li><a class="tab" href="#a">One</a></li>
+      <li><a class="tab" href="#b" aria-current="page">Two</a></li>
+      <li><a class="tab" href="#c">Notifications</a></li>
+      <li><a class="tab" href="#d">Integrations</a></li>
+      <li><a class="tab" href="#e">Advanced</a></li>
+      <li><a class="tab" href="#f">Billing</a></li>
+    </ul>
+  </nav>
+
   <!-- An authored item floor guarantees overflow independently of label wrapping. -->
   <div class="box">
     <ol class="steps steps-horizontal" id="steps-row" style="--step-min: 7rem">
@@ -42,6 +59,17 @@
       <li class="step-complete"><span class="step-label">Profile</span></li>
       <li class="step-complete"><span class="step-label">Delivery</span></li>
       <li aria-current="step"><span class="step-label">Payment</span></li>
+      <li><span class="step-label">Confirmation</span></li>
+    </ol>
+  </div>
+
+  <!-- The same floor, three items wide: the second step shows, five overflow. -->
+  <div class="box" style="inline-size: 21rem">
+    <ol class="steps steps-horizontal" id="steps-start" style="--step-min: 7rem">
+      <li class="step-complete"><span class="step-label">Account</span></li>
+      <li aria-current="step"><span class="step-label">Profile</span></li>
+      <li><span class="step-label">Delivery</span></li>
+      <li><span class="step-label">Payment</span></li>
       <li><span class="step-label">Confirmation</span></li>
     </ol>
   </div>
@@ -98,6 +126,10 @@
       const pad = parseFloat(getComputedStyle(strip).scrollPaddingInlineStart) || 0;
       strip.closest(".box").style.inlineSize = `${widest + pad * 2 + 8}px`;
     }
+    // Same long labels as links-mid, so the same width; laid out only now.
+    const late = document.getElementById("links-start").closest(".box");
+    late.style.inlineSize = document.getElementById("links-mid").closest(".box").style.inlineSize;
+    late.hidden = false;
   </script>
 </body>
 </html>

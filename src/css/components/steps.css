@@ -179,10 +179,12 @@
 }
 
 /* A row that loads mid-flow starts scrolled to its current step; engines
-   without the property start at the first. */
+   without the property start at the first. End alignment, as in tab.css:
+   only a step past the end edge moves the row. */
 .steps-horizontal > [aria-current="step"] {
   /* biome-ignore lint/correctness/noUnknownProperty: CSS Scroll Snap 2 property that Biome's list predates; an engine without it drops the declaration. */
   scroll-initial-target: nearest;
+  scroll-snap-align: none end;
 }
 
 /* A scroll container clips at the padding edge, so a navigable row reserves the

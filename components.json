@@ -127,7 +127,8 @@
     "docs": "https://lekoala.github.io/actual-css/site/components/badge.html",
     "classes": [
       "badge",
-      "count"
+      "count",
+      "indicator-item"
     ],
     "publicHooks": [
       "--badge-size",
@@ -439,6 +440,7 @@
       "bottom",
       "indicator",
       "indicator-item",
+      "overlap",
       "start"
     ],
     "internalHooks": [

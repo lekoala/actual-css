@@ -113,6 +113,23 @@
 .badge.count {
   --badge-pad-x: calc(var(--badge-size) / 6);
   font-variant-numeric: tabular-nums;
+  /* Line-height 1 centres the font's em box, whose ascent outweighs its
+     descent: digits sat about 1px low. Trimming the line to cap height and
+     baseline centres the digits themselves. text-box does not apply to a flex
+     container, and a count holds text only, so it is a block that centres
+     its line. Without text-box support it renders as the flex badge did. */
+  display: inline-block;
+  align-content: center;
+  text-align: center;
+  text-box: trim-both cap alphabetic;
+}
+
+/* A counter overlaid on something is compact: it marks the thing rather than
+   labelling it. Zero-specificity context, so .sm and .lg still apply. 11px
+   sits below the type scale on purpose: a superscript, not a label. */
+.badge:where(.count.indicator-item) {
+  --badge-size: 1rem;
+  --badge-font-size: 0.6875rem;
 }
 
 /* Decorative children follow the badge's optical size. Text, the .close

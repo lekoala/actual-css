@@ -110,6 +110,11 @@ it("link tabs and steps start on their current item without a runtime", async ()
       }
       // Mid-strip, the scroll-padding (the fade inset) keeps the tab clear of the fade.
       expect(strips["links-mid"].clear).toBe(true);
+      // Already in view: the strip keeps its first items instead of aligning
+      // the current one to the start edge.
+      for (const id of ["links-start", "steps-start"]) {
+        expect(strips[id], id).toMatchObject({ overflows: true, scrolled: false, inBox: true });
+      }
       expect(strips["steps-fit"]).toMatchObject({ overflows: false, scrolled: false, inBox: true });
       // Neither the strip below the fold nor the vertical rail moved the page.
       expect(pageY).toBe(0);

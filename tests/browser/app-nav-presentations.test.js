@@ -250,19 +250,35 @@ it("the bar and rail fill the icon pill, the labelled side nav the row", async (
         await view.evaluate(SET);
         if (rail) await setRail(view);
         await forceStates(view, { "#more": ["hover"] });
-        const p = await view.evaluate(PAINT);
-        if (label === "side") {
-          expect(p.tile, label).toBe("rgb(1, 2, 3)");
-          expect(p.pill, label).toBe(CLEAR);
-          expect(p.label, label).toBe("rgb(4, 5, 6)");
-          expect(p.hoverTile, label).not.toBe(CLEAR);
-        } else {
-          expect(p.tile, label).toBe(CLEAR);
-          expect(p.pill, label).toBe("rgb(1, 2, 3)");
-          expect(p.label, label).not.toBe("rgb(4, 5, 6)");
-          expect(p.hoverTile, label).toBe(CLEAR);
-          expect(p.hoverPill, label).not.toBe(CLEAR);
+        // "true" is section navigation, as on .nav-link and .tab: the tile
+        // whose section holds the current page (a project tree hidden on the
+        // rail) paints like the page itself.
+        for (const value of ["page", "true"]) {
+          await view.evaluate(
+            `document.getElementById("current").setAttribute("aria-current", "${value}")`,
+          );
+          const p = await view.evaluate(PAINT);
+          const at = `${label} ${value}`;
+          if (label === "side") {
+            expect(p.tile, at).toBe("rgb(1, 2, 3)");
+            expect(p.pill, at).toBe(CLEAR);
+            expect(p.label, at).toBe("rgb(4, 5, 6)");
+            expect(p.hoverTile, at).not.toBe(CLEAR);
+          } else {
+            expect(p.tile, at).toBe(CLEAR);
+            expect(p.pill, at).toBe("rgb(1, 2, 3)");
+            expect(p.label, at).not.toBe("rgb(4, 5, 6)");
+            expect(p.hoverTile, at).toBe(CLEAR);
+            expect(p.hoverPill, at).not.toBe(CLEAR);
+          }
         }
+        // Any other value is inert.
+        await view.evaluate(
+          `document.getElementById("current").setAttribute("aria-current", "false")`,
+        );
+        const inert = await view.evaluate(PAINT);
+        expect(inert.tile, `${label} false`).toBe(CLEAR);
+        expect(inert.pill, `${label} false`).toBe(CLEAR);
       },
       { ...size, artifactName: `app-nav-presentations-fill-${label}` },
     );

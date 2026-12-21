@@ -147,7 +147,9 @@
     background: var(--app-nav-fill, transparent);
   }
 
-  .app-layout:not([data-nav="rail"]) > .app-nav > a[aria-current="page"] {
+  .app-layout:not([data-nav="rail"])
+    > .app-nav
+    > a:is([aria-current="page"], [aria-current="true"]) {
     color: var(--app-nav-ink);
   }
 

@@ -81,7 +81,11 @@ The shared intents are `.primary`, `.secondary`, `.success`, `.warning` and
 
 `.count` tightens the padding for a number (unread, notifications, items in a
 cart): one or two digits fill a disc, and a longer value such as `99+` grows
-into a pill. It works with every variant and size.
+into a pill. It works with every variant and size. A count holds text only;
+put an icon in a plain badge.
+
+Overlaid on an [indicator](indicator.md#on-an-icon), a count is compact; a
+size class still applies.
 
 ```html demo
 <span class="badge primary count">8</span>

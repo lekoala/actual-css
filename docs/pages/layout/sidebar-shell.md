@@ -41,6 +41,10 @@ The demo sets `--viewport-block` to fit the page; an application leaves it to
 the viewport. The `aside` keeps its own `display`, so `.stack` lays it out.
 Put the topbar inside the main region: it then spans the content column only.
 
+The side region has no collapsed state. For a sidebar that collapses to an
+icon rail (mini sidebar, collapsed sidebar), use
+[`.app-layout` with `data-nav="rail"`](app-layout.md#rail).
+
 ## Drawer on a phone
 
 Keep the drawer outside the shell and open it from a button that only the

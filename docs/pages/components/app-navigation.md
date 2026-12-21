@@ -3,7 +3,8 @@
 > Primary application destinations in a persistent bottom bar or labelled side navigation.
 
 Use one `.app-nav` landmark for the application's primary destinations. Links
-remain links, and `aria-current="page"` is the only current-page state.
+remain links: `aria-current="page"` marks the current page, and
+`aria-current="true"` a destination whose section holds it.
 
 Reach for `.app-nav` only as part of a persistent application shell: it exists
 as a direct child of `.app-layout`, which turns the landmark from a bottom bar
@@ -44,6 +45,10 @@ The icon slot accepts SVGs, images, and decorative elements such as icon-font
 - `aria-current="page"` goes on a link only. When the current page lives in
   the "More" drawer, mark the link in the drawer, not the button: the button
   opens a group of destinations and keeps `aria-expanded`.
+- When the current page sits below a destination, such as a board in a project
+  tree, mark that destination `aria-current="true"`. It paints like the current
+  page, so the rail and the bottom bar, which hide the sub-level, still show
+  where the user is.
 - A disabled destination is a `button` with `disabled`.
 
 ## Header and footer

@@ -4,7 +4,8 @@
  * Every badge is at least as wide as it is tall, so a one-character label is a
  * disc. .badge.count tightens the padding so one digit fills exactly that disc
  * at every size and variant, while a longer value grows into a pill. The dot
- * and an icon-only badge keep their own geometry.
+ * and an icon-only badge keep their own geometry. Overlaid on an .indicator,
+ * a count is compact and overhangs its container.
  */
 import { expect, test } from "bun:test";
 import { browserAvailable, fixtureUrl, withBrowserPage } from "../../scripts/utils/browser.js";
@@ -40,5 +41,57 @@ it("a count badge is a disc for one digit and a pill for longer values", async (
     expect(box.dot.w).toBeCloseTo(box.dot.h, 1);
     expect(box.dot.w).toBeLessThan(box["count-sm"].w);
     expect(box.icon.w).toBeGreaterThanOrEqual(box.icon.h);
+  });
+});
+
+it("an overlaid count is compact and never clamped to its indicator", async () => {
+  await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
+    const box = await view.evaluate(`(() => {
+      const out = {};
+      for (const el of document.querySelectorAll("[id]")) {
+        const r = el.getBoundingClientRect();
+        out[el.id] = { w: r.width, h: r.height, overflow: el.scrollWidth - el.clientWidth };
+      }
+      return out;
+    })()`);
+
+    // The flow guard (max-inline-size: 100%) once resolved against the
+    // glyph and squeezed 99+ into its width.
+    expect(box["overlay-long"].w).toBeGreaterThan(box.glyph.w);
+    expect(box["overlay-long"].overflow).toBeLessThanOrEqual(0);
+    expect(box["overlay-one"].h).toBeLessThan(box["count-sm"].h);
+    expect(box["overlay-one"].w).toBeCloseTo(box["overlay-one"].h, 1);
+    // A size class still wins over the overlay default.
+    expect(box["overlay-lg"].h).toBeCloseTo(box["count-lg"].h, 1);
+  });
+});
+
+/* Where text-box is supported, the digits' ink is centred in the disc; the
+   em box centring it replaces left them about 1px low. */
+it("a count centres its digits, not the font's em box", async () => {
+  await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
+    const result = await view.evaluate(`(() => {
+      const ctx = document.createElement("canvas").getContext("2d");
+      const offsets = {};
+      for (const id of ["count-one", "count-sm", "count-lg", "overlay-one"]) {
+        const el = document.getElementById(id);
+        const cs = getComputedStyle(el);
+        ctx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+        const m = ctx.measureText(el.textContent);
+        // The text range spans the font's ascent + descent box.
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const baseline = range.getBoundingClientRect().top + m.fontBoundingBoxAscent;
+        const ink = baseline - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+        const r = el.getBoundingClientRect();
+        offsets[id] = ink - (r.top + r.height / 2);
+      }
+      return { trims: CSS.supports("text-box", "trim-both cap alphabetic"), offsets };
+    })()`);
+
+    if (!result.trims) return;
+    for (const [id, offset] of Object.entries(result.offsets)) {
+      expect(Math.abs(offset), id).toBeLessThan(0.35);
+    }
   });
 });

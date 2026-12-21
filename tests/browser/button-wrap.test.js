@@ -16,6 +16,8 @@ it("an unbroken button label wraps within its container", async () => {
     fixtureUrl(FIXTURE),
     async (view) => {
       const result = await view.evaluate(`(() => {
+        const ref = document.getElementById("create-ref").getBoundingClientRect().width;
+        document.getElementById("crowded").style.inlineSize = ref + 24 + "px";
         const box = (id) => {
           const el = document.getElementById(id);
           const r = el.getBoundingClientRect();
@@ -36,6 +38,8 @@ it("an unbroken button label wraps within its container", async () => {
           clusterBtn: box("cluster-btn"),
           join: box("join"),
           joinBtn: box("join-btn"),
+          crowdedBtn: box("crowded-btn"),
+          createRef: box("create-ref"),
         };
       })()`);
 
@@ -49,6 +53,10 @@ it("an unbroken button label wraps within its container", async () => {
 
       expect(result.joinBtn.right).toBeLessThanOrEqual(result.join.right + 1);
       expect(result.joinBtn.scrollWidth).toBeLessThanOrEqual(result.joinBtn.clientWidth + 1);
+
+      // A word that fits the container stays whole: the field gives way.
+      expect(result.crowdedBtn.height).toBe(result.createRef.height);
+      expect(result.crowdedBtn.width).toBe(result.createRef.width);
     },
     { artifactName: "button-wrap" },
   );

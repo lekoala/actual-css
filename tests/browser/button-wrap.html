@@ -21,6 +21,16 @@
       <button class="btn outline" id="cluster-btn" type="button">https://example.com/another-long-unbroken-path-that-must-wrap</button>
     </div>
 
+    <!-- Trap: a min-content of one character let a short label shrink and
+         break mid-word beside a growing field ("Cre / ate"). The test sizes
+         the row from #create-ref: room for the button and a sliver of field,
+         never both at their content width, whatever the font. -->
+    <div><button class="btn primary" id="create-ref" type="button">Create</button></div>
+    <div id="crowded" style="display: flex; gap: 0.5rem">
+      <input class="input" aria-label="Search" style="flex: 1 1 auto; min-inline-size: 0">
+      <button class="btn primary" id="crowded-btn" type="button">Create</button>
+    </div>
+
     <div class="join" id="join" role="group" aria-label="Endpoint" style="inline-size: 20rem">
       <input class="input" id="join-input" aria-label="Endpoint" value="x">
       <button class="btn outline" id="join-btn" type="button">https://example.com/long-unbroken-action-label</button>

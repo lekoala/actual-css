@@ -1,5 +1,6 @@
 /*
- * Indicator — generic corner positioning for overlaid component content.
+ * Indicator — generic corner positioning for overlaid component content;
+ * .overlap sets the item over an icon instead of on the corner.
  *
  * Docs: docs/pages/components/indicator.md
  *
@@ -38,6 +39,27 @@
 
   inset-block-start: auto;
   inset-block-end: 0;
+}
+
+/* On a bare glyph the container's corner is not a visible edge: the item
+   starts at the inline middle and overlaps the glyph instead of straddling
+   that corner. Put .indicator on the glyph, not on a ghost button around it. */
+.indicator-item.overlap {
+  --indicator-translate-x: 0%;
+
+  inset-inline: 50% auto;
+}
+
+.indicator-item.overlap.start {
+  inset-inline: auto 50%;
+}
+
+/* why: .badge and .btn cap themselves at 100% of their container, a flow
+   guard. On an absolute item that percentage resolves against the indicator,
+   so a glyph-sized one squeezed 99+ into 20px. The item overhangs on purpose.
+   Two classes outrank either guard whatever the import order. */
+.indicator .indicator-item {
+  max-inline-size: none;
 }
 
 /* The anchor is logical; the half-size shift is a physical translate, so RTL

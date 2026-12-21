@@ -26,6 +26,16 @@ const READ = `(scope) => {
     if (Math.abs(center - (b.right - parseFloat(style.right))) < 1.5) return "right";
     return "off";
   };
+  // An overlapping badge starts at the box's inline middle and runs toward
+  // its end edge.
+  const overlap = (badge, box) => {
+    const b = box.getBoundingClientRect();
+    const r = badge.getBoundingClientRect();
+    const middle = b.left + b.width / 2;
+    if (Math.abs(r.left - middle) < 1.5) return "right";
+    if (Math.abs(r.right - middle) < 1.5) return "left";
+    return "off";
+  };
   const knob = (el) => {
     const track = el.getBoundingClientRect();
     const style = getComputedStyle(el, "::before");
@@ -38,6 +48,7 @@ const READ = `(scope) => {
     switch: knob(part("switch")),
     indicator: corner(part("indicator").querySelector(".indicator-item"), part("indicator")),
     indicatorStart: corner(part("indicator-start").querySelector(".indicator-item"), part("indicator-start")),
+    indicatorOverlap: overlap(part("indicator-overlap").querySelector(".indicator-item"), part("indicator-overlap")),
     avatar: corner(part("avatar").querySelector(".badge"), part("avatar")),
     // Serialized as an offset from the left: "12px" or "calc(100% - 12px)".
     select: getComputedStyle(part("select")).backgroundPositionX.includes("100%") ? "right" : "left",
@@ -56,6 +67,7 @@ const LTR = {
   switch: "right",
   indicator: "right",
   indicatorStart: "left",
+  indicatorOverlap: "right",
   avatar: "right",
   select: "right",
   range: "left",
@@ -67,6 +79,7 @@ const RTL = {
   switch: "left",
   indicator: "left",
   indicatorStart: "right",
+  indicatorOverlap: "left",
   avatar: "left",
   select: "left",
   range: "right",
