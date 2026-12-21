@@ -134,8 +134,7 @@ it("neo-brutalist joined faces respond without moving and disabled groups lie fl
 
 for (const touch of [false, true]) {
   it(`neo-brutalist standalone button travel follows pointer capability, touch: ${touch}`, async () => {
-    await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
-      await view.cdp("Emulation.setTouchEmulationEnabled", { enabled: touch });
+    const run = async (view) => {
       const canHover = await view.evaluate('matchMedia("(hover: hover)").matches');
       expect(canHover).toBe(!touch);
 
@@ -148,7 +147,8 @@ for (const touch of [false, true]) {
       await forceStates(view, { "#lift": ["active"] });
       await settled(view);
       expect((await read(view, "lift")).transform).toBe("matrix(1, 0, 0, 1, 3, 3)");
-    });
+    };
+    await withBrowserPage(fixtureUrl(FIXTURE), run, { touch });
   });
 }
 
