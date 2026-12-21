@@ -22,7 +22,8 @@
 
 ### Changed
 - `.app-nav` paints a tile with `aria-current="true"` as current, as `.nav-link` and `.tab` do for section navigation.
-- `.btn` labels wrap unbroken strings (URLs, translated compounds) inside the button instead of widening it past its container.
+- `.text-break` uses `overflow-wrap: anywhere`, so an unbroken string (URL, identifier) also wraps in a flex or grid item and in a `.btn`.
+- `.btn` is capped at its container's width.
 - Focus removal rules use `outline: 0` instead of `outline: none`, so a later `outline-style` cannot restore the browser's medium width.
 - `.input` and `.select` in a `.join` size as flex items that share the free space, so a `.select` fits its options instead of a share of the group.
 - `--btn-min-size` is fallback-only, so a container can set it for every `.btn` inside; unset, it still follows `--control-size`.

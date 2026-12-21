@@ -20,7 +20,8 @@ Actions and navigation with shared intents, variants, sizes, and loading, presse
 - Keep a group to two or three actions; move the rest into an
   [action list](../enhancements/flyout.md#action-list).
 - Let a long or translated label wrap to a second line rather than truncating
-  it.
+  it. Add `.text-break` when the label can be one unbroken string, such as a
+  URL or a file name.
 
 ## Class reference
 

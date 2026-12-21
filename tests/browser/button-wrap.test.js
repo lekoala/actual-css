@@ -1,6 +1,7 @@
 /*
- * Long unbroken button labels wrap inside the button instead of widening it
- * past its container, standalone and as a flex item in a cluster or join.
+ * With .text-break, an unbroken button label wraps inside the button instead
+ * of widening it past its container, standalone and as a flex item in a
+ * cluster or join. Without it, a short label is never broken.
  */
 import { expect, test } from "bun:test";
 import { browserAvailable, fixtureUrl, withBrowserPage } from "../../scripts/utils/browser.js";
@@ -11,7 +12,7 @@ const TIMEOUT = 60_000;
 const baseTest = (await browserAvailable()) ? test : test.skip;
 const it = (name, run) => baseTest(name, run, TIMEOUT);
 
-it("an unbroken button label wraps within its container", async () => {
+it(".text-break wraps an unbroken button label within its container", async () => {
   await withBrowserPage(
     fixtureUrl(FIXTURE),
     async (view) => {

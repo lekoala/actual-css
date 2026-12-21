@@ -9,6 +9,7 @@ Small layout corrections for controls, labels, and compact rails.
 | `.fit`                    | Utility | Shrinks an element to its content width.  |
 | `.text-nowrap`            | Utility | Keeps text on one line.                   |
 | `.text-wrap`              | Utility | Restores wrapping under a nowrap parent.  |
+| `.text-break`             | Utility | Breaks a string too long for its line.    |
 | `.truncate`               | Utility | Ellipsizes overflowing single-line text.  |
 | `.scroller`               | Layout  | Theme-aware scrollbar density and colour. |
 | `.scroller.stable-gutter` | Variant | Reserves inline-axis scrollbar gutter.    |
@@ -36,6 +37,9 @@ force a `.cluster` onto a single row — set `--cluster-wrap: nowrap`.
   <button class="btn sm outline" type="button">Filter</button>
 </div>
 ```
+
+Use `.text-break` for text that may hold one long unbroken string, such as a URL,
+an identifier or a file name.
 
 Use `.truncate` on the flexible item that should ellipsize inside a constrained row.
 

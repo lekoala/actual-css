@@ -114,11 +114,10 @@
   /* why: 1.25, not 1: a wrapped label's lines touched at 1. A single line
      keeps its height, since padding-block is derived from 1lh above. */
   line-height: 1.25;
-  /* why: an unbroken label (URL, translated compound) must not widen the
-     button past its container. break-word, not anywhere: anywhere lowers the
-     min-content width to one character, so beside a growing field a short
-     label shrank and broke mid-word. The cap clamps a flex or grid item's
-     automatic minimum instead, so only a word wider than the container wraps. */
+  /* why: break-word, not anywhere: anywhere lowers the min-content width to
+     one character, so beside a growing field a short label shrank and broke
+     mid-word. The price: a bare label is an anonymous flex item, floored at
+     its longest word, so a word wider than the button needs .text-break. */
   overflow-wrap: break-word;
   max-inline-size: 100%;
   text-decoration: none;

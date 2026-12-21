@@ -179,8 +179,10 @@
   white-space: normal;
 }
 
+/* anywhere, not break-word: it also lowers the min-content width, so the word
+   breaks inside a flex or grid item and a .btn instead of pushing it wider. */
 .text-break {
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .text-uppercase {
