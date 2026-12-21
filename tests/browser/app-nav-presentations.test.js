@@ -5,24 +5,16 @@
  * buttons; a direct-child header and footer exist in the side presentations
  * only. See docs/design-notes/app-navigation-presentations.md.
  */
-import { expect, test } from "bun:test";
-import {
-  browserAvailable,
-  fixtureUrl,
-  forceStates,
-  pressKey,
-  setViewport,
-  tabUntil,
-  withBrowserPage,
-} from "../../scripts/utils/browser.js";
+import { expect } from "bun:test";
+import { fixtureUrl } from "../../scripts/utils/browser.js";
+import { browserSuite } from "./browser-suite.js";
 
 const FIXTURE = "tests/browser/app-nav-presentations.html";
-const TIMEOUT = 60_000;
 const NARROW = { width: 400, height: 800 };
 const WIDE = { width: 1100, height: 900 };
 
-const baseTest = (await browserAvailable()) ? test : test.skip;
-const it = (name, run) => baseTest(name, run, TIMEOUT);
+const { it, accessibleName, hoverSelector, pressKey, setViewport, tabUntil, withBrowserPage } =
+  await browserSuite();
 
 const READ = `(() => {
   const box = (id) => {
@@ -222,18 +214,7 @@ it("the rail captions each centred icon", async () => {
       expect(g.linkLabel.y).toBeGreaterThanOrEqual(g.linkIcon.bottom);
       expect(Number.parseFloat(g.linkLabel.size)).toBeLessThan(Number.parseFloat(navSize));
       // The name the accessibility tree computes, the counter included.
-      await view.cdp("DOM.enable");
-      await view.cdp("Accessibility.enable");
-      const { root } = await view.cdp("DOM.getDocument", { depth: 0 });
-      const { nodeId } = await view.cdp("DOM.querySelector", {
-        nodeId: root.nodeId,
-        selector: "#link",
-      });
-      const { nodes } = await view.cdp("Accessibility.getPartialAXTree", {
-        nodeId,
-        fetchRelatives: false,
-      });
-      expect(nodes[0].name.value.replace(/\s+/g, " ").trim()).toBe("Tasks 4");
+      expect(await accessibleName(view, "#link")).toBe("Tasks 4");
       // The side regions stay; what they show on the rail is application CSS.
       expect(g.header.display).toBe("grid");
       expect(g.footer.display).toBe("grid");
@@ -274,7 +255,7 @@ it("the bar and rail fill the icon pill, the labelled side nav the row", async (
       async (view) => {
         await view.evaluate(SET);
         if (rail) await setRail(view);
-        await forceStates(view, { "#more": ["hover"] });
+        await hoverSelector(view, "#more");
         // "true" is section navigation, as on .nav-link and .tab: the tile
         // whose section holds the current page (a project tree hidden on the
         // rail) paints like the page itself.
@@ -536,20 +517,28 @@ it("a section tile wears the .nav-link tint beside its section", async () => {
           other.querySelector("a").removeAttribute("aria-current");
           link.closest("ul").append(other);
         })()`);
-        await forceStates(view, { "#more": ["hover"], "#project-other": ["hover"] });
+        const bg = (id) =>
+          view.evaluate(`getComputedStyle(document.getElementById("${id}")).backgroundColor`);
         const page = await view.evaluate(PAINT);
         await view.evaluate(
           'document.getElementById("current").setAttribute("aria-current", "true")',
         );
-        const section = await view.evaluate(PAINT);
         if (rail) {
+          await hoverSelector(view, "#more");
+          const section = await view.evaluate(PAINT);
           expect(section.pill).toBe(page.pill);
           return;
         }
+        // The section is visible here, so hover its link for the nav tint.
+        const section = await view.evaluate(PAINT);
+        await hoverSelector(view, "#project-other");
+        const navLinkHover = await bg("project-other");
+        await hoverSelector(view, "#more");
+        const sectionHover = await bg("more");
         expect(section.tile).not.toBe(page.tile);
         expect(section.tile).toBe(section.navLink);
         expect(section.ink).toBe(section.navLinkInk);
-        expect(section.hover).toBe(section.navLinkHover);
+        expect(sectionHover).toBe(navLinkHover);
       },
       { ...WIDE, artifactName: `app-nav-presentations-section-tint-${rail ? "rail" : "side"}` },
     );
@@ -580,16 +569,16 @@ it("current tint hooks repaint the current tile and hover never overrides it", a
         nav.style.setProperty("--app-nav-current-bg", "rgb(1, 2, 3)");
         nav.style.setProperty("--app-nav-current-fg", "rgb(4, 5, 6)");
       })()`);
-      await forceStates(view, {
-        "#current": ["hover"],
-        "#more": ["hover"],
-        "#disabled": ["hover"],
-      });
+      const bg = (id) =>
+        view.evaluate(`getComputedStyle(document.getElementById("${id}")).backgroundColor`);
+      await hoverSelector(view, "#current");
       const g = await view.evaluate(READ);
       expect(g.current.bg).toBe("rgb(1, 2, 3)");
       expect(g.current.ink).toBe("rgb(4, 5, 6)");
-      expect(g.more.bg).not.toBe("rgba(0, 0, 0, 0)");
-      expect(g.disabled.bg).toBe("rgba(0, 0, 0, 0)");
+      await hoverSelector(view, "#more");
+      expect(await bg("more")).not.toBe("rgba(0, 0, 0, 0)");
+      await hoverSelector(view, "#disabled");
+      expect(await bg("disabled")).toBe("rgba(0, 0, 0, 0)");
     },
     { ...WIDE, artifactName: "app-nav-presentations-current" },
   );

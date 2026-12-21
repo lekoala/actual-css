@@ -10,6 +10,21 @@ import {
   withBrowserPage,
 } from "../../scripts/utils/browser.js";
 
+async function accessibleName(view, selector) {
+  await view.cdp("DOM.enable");
+  await view.cdp("Accessibility.enable");
+  const { root } = await view.cdp("DOM.getDocument", { depth: 0 });
+  const { nodeId } = await view.cdp("DOM.querySelector", {
+    nodeId: root.nodeId,
+    selector,
+  });
+  const { nodes } = await view.cdp("Accessibility.getPartialAXTree", {
+    nodeId,
+    fetchRelatives: false,
+  });
+  return nodes[0].name.value.replace(/\s+/g, " ").trim();
+}
+
 // Opt in from suites that exercise the same contract in every engine.
 export async function browserSuite() {
   const engine = process.env.ACTUAL_TEST_BROWSER;
@@ -20,6 +35,7 @@ export async function browserSuite() {
     return {
       it,
       engine,
+      accessibleName,
       clickSelector,
       hoverSelector,
       pressKey,
@@ -41,6 +57,11 @@ export async function browserSuite() {
   return {
     it,
     engine,
+    accessibleName: async (page, selector) => {
+      const firstLine = (await page.locator(selector).ariaSnapshot()).split("\n")[0];
+      const match = firstLine.match(/"((?:[^"\\]|\\.)*)"/);
+      return match ? match[1].replace(/\\(["\\])/g, "$1") : "";
+    },
     clickSelector: (page, selector) => page.locator(selector).click(),
     hoverSelector: (page, selector) => page.locator(selector).hover(),
     pressKey: (page, key) => page.keyboard.press(key),

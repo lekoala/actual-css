@@ -284,6 +284,7 @@ export async function withBrowserPage(
     mediaFeatures = [],
     settleMs = 0,
     sourceCss = false,
+    touch = false,
     artifactName,
     artifactsDir = "tmp/0.4/screenshots",
   } = {},
@@ -296,18 +297,23 @@ export async function withBrowserPage(
     console: (type, ...args) => consoleLines.push([type, ...args.map(String)]),
   });
 
-  const emulate = media || mediaFeatures.length > 0;
+  const emulate = media || mediaFeatures.length > 0 || touch;
   if (emulate || sourceCss) {
     // Bun.WebView creates its CDP session on first navigation. Use a blank
     // document so the fixture itself still loads only once, already under
     // emulation and with its stylesheets swapped at document start.
     await view.navigate("about:blank");
   }
-  if (emulate) {
+  if (media || mediaFeatures.length > 0) {
     await view.cdp("Emulation.setEmulatedMedia", {
       ...(media ? { media } : {}),
       features: mediaFeatures,
     });
+  }
+  if (touch) {
+    // setEmulatedMedia ignores hover; touch emulation is what flips
+    // (hover: hover) to none, as a real touch screen does.
+    await view.cdp("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
   }
   const stopServing = sourceCss ? await serveSourceCss(view) : null;
   try {

@@ -183,6 +183,61 @@ it("side navigation keeps the current tile's content aligned with its peers", as
 
 // The cue is a border, the focus affordance an outline: making a tile current
 // must not switch off its keyboard ring, nor must focus hide the current cue.
+it("forced colors keep the icon counter and section navigation legible", async () => {
+  await withBrowserPage(
+    fixtureUrl("tests/browser/app-nav-presentations.html"),
+    async (view) => {
+      await view.evaluate(`(() => {
+        document.getElementById("current").setAttribute("aria-current", "true");
+        document.getElementById("section-link").setAttribute("aria-current", "page");
+      })()`);
+      const state = await view.evaluate(`(() => {
+        const cs = (id) => getComputedStyle(document.getElementById(id));
+        const count = cs("count");
+        const current = cs("current");
+        const tileCue = getComputedStyle(document.getElementById("current"), "::before");
+        const sectionCue = getComputedStyle(document.getElementById("section-link"), "::before");
+        return {
+          count: {
+            adjust: count.forcedColorAdjust,
+            bg: count.backgroundColor,
+            border: count.borderTopColor,
+            borderStyle: count.borderTopStyle,
+            ink: count.color,
+          },
+          current: { bg: current.backgroundColor, ink: current.color },
+          tileCue: { style: tileCue.borderTopStyle, color: tileCue.borderTopColor },
+          sectionCue: {
+            style: sectionCue.borderInlineStartStyle,
+            width: sectionCue.borderInlineStartWidth,
+            color: sectionCue.borderInlineStartColor,
+          },
+        };
+      })()`);
+      // The counter is a framed pill rather than a colour-only fill, and it
+      // does not opt out of the user palette.
+      expect(state.count.adjust).toBe("auto");
+      expect(state.count.borderStyle).toBe("solid");
+      expect(state.count.border).not.toBe("rgba(0, 0, 0, 0)");
+      expect(state.count.border).not.toBe(state.count.bg);
+      expect(state.count.ink).not.toBe(state.count.bg);
+      // The section tile keeps its frame while the tint flattens to Canvas,
+      // and the nested nav-list keeps the inline-start current trait.
+      expect(state.tileCue.style).toBe("solid");
+      expect(state.tileCue.color).not.toBe("rgba(0, 0, 0, 0)");
+      expect(state.sectionCue.style).toBe("solid");
+      expect(state.sectionCue.width).toBe("2px");
+      expect(state.sectionCue.color).not.toBe("rgba(0, 0, 0, 0)");
+    },
+    {
+      width: 1100,
+      height: 900,
+      artifactName: "app-nav-forced-tile",
+      mediaFeatures: [{ name: "forced-colors", value: "active" }],
+    },
+  );
+});
+
 it("the current cue and the keyboard focus ring stay distinct", async () => {
   await withBrowserPage(
     fixtureUrl(FIXTURE),

@@ -3,21 +3,12 @@
  * They overlay the end of the row's first line, the link reserves their room,
  * and a pointer reveals them on the row it is over.
  */
-import { expect, test } from "bun:test";
-import {
-  browserAvailable,
-  fixtureUrl,
-  forceStates,
-  pressKey,
-  tabUntil,
-  waitForBrowser,
-  withBrowserPage,
-} from "../../scripts/utils/browser.js";
+import { expect } from "bun:test";
+import { fixtureUrl, waitForBrowser } from "../../scripts/utils/browser.js";
+import { browserSuite } from "./browser-suite.js";
 
 const FIXTURE = fixtureUrl("tests/browser/nav-list-actions.html");
-const TIMEOUT = 60_000;
-const baseTest = (await browserAvailable()) ? test : test.skip;
-const it = (name, run) => baseTest(name, run, TIMEOUT);
+const { it, hoverSelector, pressKey, tabUntil, withBrowserPage } = await browserSuite();
 
 const GEOMETRY = `(() => {
   const b = (id) => document.getElementById(id).getBoundingClientRect().toJSON();
@@ -82,23 +73,23 @@ it("a pointer reveals the actions of the row it is over, not of its group", asyn
   await withBrowserPage(FIXTURE, async (view) => {
     expect(await view.evaluate(OPACITY("group-actions"))).toBe("0");
 
-    await forceStates(view, { "#summary": ["hover"] });
+    await hoverSelector(view, "#summary");
     expect(await shown(view, "group-actions", "1")).toBe(true);
     expect(await view.evaluate(OPACITY("link-actions"))).toBe("0");
 
     // A nested row of the open group is not the group's row.
-    await forceStates(view, { "#child": ["hover"] });
+    await hoverSelector(view, "#child");
     expect(await shown(view, "group-actions", "0")).toBe(true);
 
-    await forceStates(view, { "#link": ["hover"] });
+    await hoverSelector(view, "#link");
     expect(await shown(view, "link-actions", "1")).toBe(true);
 
     // On the actions the pointer leaves the link: the row keeps its hover.
-    await forceStates(view, { "#summary": ["hover"] });
+    await hoverSelector(view, "#summary");
     const hovered = await view.evaluate(
       'getComputedStyle(document.getElementById("summary")).backgroundColor',
     );
-    await forceStates(view, { "#group-actions": ["hover"] });
+    await hoverSelector(view, "#group-actions");
     expect(await shown(view, "group-actions", "1")).toBe(true);
     expect(
       await view.evaluate('getComputedStyle(document.getElementById("summary")).backgroundColor'),
@@ -106,7 +97,7 @@ it("a pointer reveals the actions of the row it is over, not of its group", asyn
     expect(hovered).not.toBe("rgba(0, 0, 0, 0)");
 
     // An open menu keeps them while the pointer is in it.
-    await forceStates(view, {});
+    await hoverSelector(view, "#plain");
     await view.evaluate('document.getElementById("more").setAttribute("aria-expanded", "true")');
     expect(await shown(view, "group-actions", "1")).toBe(true);
   });
@@ -126,11 +117,13 @@ it("keyboard focus reveals the actions, which stay in the tab order", async () =
 });
 
 it("without hover the actions are always shown", async () => {
-  await withBrowserPage(FIXTURE, async (view) => {
-    // setEmulatedMedia ignores hover; touch emulation is what flips it.
-    await view.cdp("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
-    expect(await view.evaluate('matchMedia("(hover: hover)").matches')).toBe(false);
-    expect(await view.evaluate(OPACITY("group-actions"))).toBe("1");
-    expect(await view.evaluate(OPACITY("link-actions"))).toBe("1");
-  });
+  await withBrowserPage(
+    FIXTURE,
+    async (view) => {
+      expect(await view.evaluate('matchMedia("(hover: hover)").matches')).toBe(false);
+      expect(await view.evaluate(OPACITY("group-actions"))).toBe("1");
+      expect(await view.evaluate(OPACITY("link-actions"))).toBe("1");
+    },
+    { touch: true },
+  );
 });
