@@ -30,6 +30,7 @@ Whole pages, composed the way a real product would.
 - [App](../../demo/templates/app.html) - application shell with sidebar
 - [Workspaces](../../demo/templates/workspaces.html) - sectioned sidebar, master/detail list with native current state, and workspace cards
 - [Tasks](../../demo/templates/tasks.html) - inset workspace with one divided surface, a `.measure` editor, and a single-pane task flow on mobile. Edits apply immediately and reset on reload.
+- [Issue board](../../demo/templates/issue-board.html) - issue tracker under a global topbar: search combobox, project tree that folds into the rail, kanban columns, and a two-pane issue dialog whose status menu moves the card
 - [TodoMVC](../../demo/templates/todomvc.html) - a buildless task list with hash routing, local persistence, and presentation derived from HTML state. See the [implementation notes](#todomvc).
 - [Marketing](../../demo/templates/marketing.html) - landing page with typography and fluid type
 - [Blog](../../demo/templates/blog.html) - article page with prose

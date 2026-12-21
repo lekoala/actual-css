@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="en" data-theme="corporate">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Issue board - Actual CSS</title>
+  <meta name="description" content="An issue tracker board: global search, collapsible project navigation, kanban columns and a two-pane issue dialog.">
+  <link rel="stylesheet" href="../../dist/actual.full.css">
+  <link rel="stylesheet" href="../assets/actual-themes.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.46.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/combobox@0.8.2/dist/combobox.css">
+  <script src="../scripts/theme-picker.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@lekoala/combobox@0.8.2/dist/combobox.js"></script>
+  <style>
+    /* ------------------------------------------------------------ shell */
+
+    /* The brand sits in the topbar and the nav has no header, so
+       .app-layout spans the topbar over the navigation as a global bar. */
+    .board-app {
+      --app-nav-side-size: 15rem;
+    }
+
+    /* Three tracks so the search centres on the viewport, not on whatever
+       the start and end groups leave over. */
+    .board-topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 40rem) minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-30);
+      padding-inline: var(--space-30);
+    }
+
+    .board-topbar-search {
+      display: flex;
+      gap: var(--space-20);
+    }
+
+    .board-topbar-search > .actual-combobox {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+    }
+
+    .board-topbar-end {
+      justify-self: end;
+    }
+
+    .board-nav {
+      --app-nav-icon-size: 1.25rem;
+    }
+
+    /* The nested rail centres under the project glyphs, sized like the tile
+       icons so labels line up with the tiles'. */
+    .board-tree {
+      --nav-list-icon-size: var(--app-nav-icon-size);
+    }
+
+    .board-tree i {
+      font-size: var(--app-nav-icon-size);
+    }
+
+    .board-tree .overline {
+      margin: 0;
+      padding: var(--space-30) var(--space-20) var(--space-10);
+    }
+
+    /* ------------------------------------------------------------ combobox
+       The bridge from docs/pages/forms/combobox.md, trimmed to what a search
+       field uses. */
+    .actual-combobox {
+      --cb-bg: var(--control-default-bg, var(--surface));
+      --cb-color: var(--text);
+      --cb-border-color: var(--control-default-border, var(--border-control));
+      --cb-border-radius: var(--radius);
+      --cb-focus-color: var(--focus);
+      --cb-focus-width: var(--focus-ring-width);
+      --cb-muted-color: var(--text-muted);
+      --cb-control-height: var(--control-size-sm);
+      --cb-option-min-height: var(--control-size);
+    }
+
+    .actual-combobox .cb-text-control:focus-visible {
+      outline: var(--focus-ring-width) solid var(--focus);
+      outline-offset: calc(var(--focus-ring-width) * -1);
+    }
+
+    :where(.actual-combobox) combo-box {
+      border-radius: var(--cb-border-radius);
+    }
+
+    .actual-combobox .cb-text-control {
+      border-width: var(--border-width);
+      border-radius: inherit;
+      box-shadow: var(--control-shadow, none);
+    }
+
+    .actual-combobox .cb-text-control:hover {
+      border-color: var(--control-hover-border, var(--text-subtle));
+    }
+
+    .cb-popover {
+      border-color: var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-raised);
+      box-shadow: var(--shadow-popout);
+    }
+
+    .cb-option {
+      border-radius: var(--radius-sm);
+    }
+
+    .cb-option:is(:hover, [data-active]) {
+      background: var(--hover-overlay);
+      color: var(--text);
+    }
+
+    /* ------------------------------------------------------------ page head */
+
+    .board-main {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-30);
+      padding: var(--space-30) var(--space-50) 0;
+    }
+
+    .board-main > * {
+      flex: none;
+    }
+
+    .board-title-row {
+      --cluster-justify: space-between;
+    }
+
+    .board-title-row h1 {
+      margin: 0;
+      font-size: var(--font-size-lg);
+    }
+
+    .board-toolbar {
+      --cluster-justify: space-between;
+    }
+
+    .board-toolbar .input-icon {
+      inline-size: 12rem;
+    }
+
+    /* ------------------------------------------------------------ board */
+
+    /* The board fills what the page head leaves and scrolls sideways; each
+       column scrolls on its own, so the head never leaves the screen. */
+    .board {
+      --scroll-snap-item-size: 17rem;
+      --scroll-snap-gap: var(--space-30);
+      flex: 1 1 auto;
+      align-items: flex-start;
+      min-block-size: 16rem;
+      padding-block-end: var(--space-40);
+    }
+
+    .board-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-20);
+      max-block-size: 100%;
+      padding: var(--space-20);
+      border-radius: var(--radius-lg);
+      background: var(--surface-subtle);
+    }
+
+    .board-column h2 {
+      display: flex;
+      align-items: center;
+      gap: var(--space-20);
+      margin: 0;
+      padding: var(--space-10) var(--space-20);
+      color: var(--text-muted);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-medium);
+    }
+
+    /* The list is a scroll container: keep the card focus ring inside it.
+       Its scrollbar (.scroller, thin) lives in the column's end padding: the
+       stable gutter replaces that padding, so a scrolling column's cards keep
+       the width of the others and never touch the bar. */
+    .board-cards {
+      --focus-outline-offset: calc(-1 * var(--focus-ring-width));
+      display: grid;
+      gap: var(--space-20);
+      min-block-size: 0;
+      margin: 0 calc(-1 * var(--space-20)) 0 0;
+      padding: 0;
+      overflow-y: auto;
+      list-style: none;
+    }
+
+    .board-add {
+      flex: none;
+    }
+
+    /* A whole-card button: the card keeps its own column layout. */
+    .board-card {
+      --card-pad: var(--space-30);
+      --card-gap: var(--space-20);
+      inline-size: 100%;
+    }
+
+    .board-card-title {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+    }
+
+    .board-card-meta {
+      gap: var(--space-20);
+      color: var(--text-muted);
+      font-size: var(--font-size-sm);
+    }
+
+    .board-card-meta > .avatar {
+      margin-inline-start: auto;
+    }
+
+    /* The epic is a reference, not a status: its colour is the epic's own. */
+    .board-epic {
+      max-inline-size: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .board:not([data-show~="epics"]) .board-epic,
+    .board:not([data-show~="age"]) .board-age {
+      display: none;
+    }
+
+    /* Issue type and priority glyphs: the colour is the meaning. */
+    .type-story { color: var(--success); }
+    .type-task { color: var(--primary); }
+    .type-bug { color: var(--danger); }
+    .type-subtask { color: var(--secondary); }
+    .priority-high { color: var(--danger); }
+    .priority-medium { color: var(--warning); }
+    .priority-low { color: var(--primary); }
+
+    /* ------------------------------------------------------------ issue dialog */
+
+    .issue-dialog {
+      --modal-size: 72rem;
+      inline-size: var(--modal-size);
+      block-size: 100%;
+    }
+
+    .issue-dialog > header {
+      padding-block: var(--space-30);
+    }
+
+    .issue-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+      min-block-size: 0;
+    }
+
+    .issue-main,
+    .issue-side {
+      min-block-size: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+
+    .issue-main {
+      gap: var(--space-50);
+      padding: var(--space-20) var(--space-50) 0;
+    }
+
+    .issue-side {
+      gap: var(--space-40);
+      padding: var(--space-20) var(--space-50) var(--space-50) var(--space-20);
+    }
+
+    .issue-main h2 {
+      margin: 0;
+      font-size: var(--font-size-lg);
+    }
+
+    .issue-section-head {
+      --cluster-justify: space-between;
+    }
+
+    .issue-section-head h3 {
+      margin: 0;
+      font-size: var(--font-size-md);
+    }
+
+    /* The dashed rule runs from the heading to the filter. */
+    .issue-section-head > hr {
+      --hr-space: 0;
+      flex: 1 1 4rem;
+    }
+
+    /* A comment thread, not a messenger: the avatar sits beside the name. */
+    #issue-activity {
+      --chat-avatar-align: start;
+    }
+
+    .issue-comment .chat-header {
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .issue-comment .chat-header time {
+      color: var(--text-muted);
+      font-weight: var(--font-weight-normal);
+    }
+
+    /* The composer stays in reach at the bottom of the activity. */
+    .issue-composer {
+      position: sticky;
+      inset-block-end: 0;
+      gap: var(--space-20);
+      padding-block: var(--space-30) var(--space-40);
+      background: var(--surface-raised);
+    }
+
+    .issue-status-row {
+      --cluster-justify: space-between;
+      padding: var(--space-30);
+      border-radius: var(--radius-lg);
+      background: var(--surface-subtle);
+    }
+
+    .issue-person {
+      gap: var(--space-20);
+    }
+
+    /* ------------------------------------------------------------ breakpoints */
+
+    /* .app-layout's bottom-bar range: the rail toggle has nothing to fold. */
+    @media (width < 48rem) {
+      .board-rail-toggle,
+      .board-brand-name,
+      .board-topbar-extra,
+      .board-tabs-extra {
+        display: none;
+      }
+
+      .board-topbar {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+      }
+
+      .board-main {
+        padding-inline: var(--space-30);
+      }
+
+      .board-toolbar .input-icon {
+        inline-size: 100%;
+      }
+
+      .issue-body {
+        grid-template-columns: minmax(0, 1fr);
+        overflow: auto;
+      }
+
+      /* One scroller for both: each pane takes its content height again, or
+         the auto rows shrank to fit the dialog and the panes overlapped. */
+      .issue-main,
+      .issue-side {
+        min-block-size: auto;
+        overflow: visible;
+        padding-inline: var(--space-40);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-layout board-app">
+    <header class="topbar board-topbar">
+      <div class="cluster tight">
+        <button class="btn ghost sm icon-only board-rail-toggle" type="button" aria-label="Collapse navigation"
+          data-tooltip="Collapse navigation" data-tooltip-no-tap data-tooltip-placement="bottom">
+          <i class="ti ti-layout-sidebar-left-collapse" aria-hidden="true"></i>
+        </button>
+        <a class="navbar-brand" href="#board">
+          <span class="avatar primary sm" aria-hidden="true"><i class="ti ti-layout-kanban"></i></span>
+          <span class="board-brand-name">Tracklane</span>
+        </a>
+      </div>
+
+      <div class="board-topbar-search">
+        <div class="actual-combobox" role="search">
+          <combo-box search="includes" placeholder="Search issues">
+            <input id="issue-search" aria-label="Search issues" autocomplete="off" list="issue-index">
+            <datalist id="issue-index"></datalist>
+          </combo-box>
+        </div>
+        <button class="btn primary sm" type="button" commandfor="create-dialog" command="show-modal"
+          aria-haspopup="dialog" aria-controls="create-dialog" data-create>
+          <i class="ti ti-plus" aria-hidden="true"></i>
+          Create
+        </button>
+      </div>
+
+      <div class="cluster tight board-topbar-end">
+        <div class="flyout-trigger">
+          <button class="btn ghost sm icon-only" type="button" id="notify-trigger" data-enhance="flyout"
+            aria-expanded="false" aria-controls="notify-menu" aria-label="Notifications, 12 unread">
+            <span class="indicator">
+              <i class="ti ti-bell" aria-hidden="true"></i>
+              <span class="indicator-item overlap badge danger solid count" id="notify-count" aria-hidden="true">9+</span>
+            </span>
+          </button>
+          <div class="flyout" id="notify-menu" data-flyout-placement="bottom-end" hidden>
+            <menu class="menu" aria-label="Notifications">
+              <li class="menu-label">Unread</li>
+              <li>
+                <button class="menu-item" type="button" data-open="WEB-1212">
+                  <span class="avatar sm danger" aria-hidden="true">SR</span>
+                  <span class="menu-item-text">Sam Reyes mentioned you<span class="menu-item-desc">WEB-1212 · Integrate the new calendar design</span></span>
+                </button>
+              </li>
+              <li>
+                <button class="menu-item" type="button" data-open="WEB-1706">
+                  <span class="avatar sm success" aria-hidden="true">RM</span>
+                  <span class="menu-item-text">Rin Moreau moved an issue to In review<span class="menu-item-desc">WEB-1706 · Availability breaks at midnight</span></span>
+                </button>
+              </li>
+              <li class="menu-separator" aria-hidden="true"></li>
+              <li><button class="menu-item" type="button" id="notify-clear">Mark all as read</button></li>
+            </menu>
+          </div>
+        </div>
+        <div class="flyout-trigger board-topbar-extra">
+          <button class="btn ghost sm icon-only" type="button" id="help-trigger" data-enhance="flyout"
+            aria-expanded="false" aria-controls="help-menu" aria-label="Help">
+            <i class="ti ti-help-circle" aria-hidden="true"></i>
+          </button>
+          <menu class="flyout menu" id="help-menu" data-flyout-placement="bottom-end" hidden>
+            <li><a class="menu-item" href="#shortcuts">
+                <span class="menu-item-text">Keyboard shortcuts</span>
+                <span class="menu-item-end"><kbd class="key">?</kbd></span>
+              </a></li>
+            <li><a class="menu-item" href="#docs">Documentation</a></li>
+          </menu>
+        </div>
+        <div class="flyout-trigger">
+          <button class="btn ghost sm icon-only" type="button" id="account-trigger" data-enhance="flyout"
+            aria-expanded="false" aria-controls="account-menu" aria-label="Account">
+            <span class="avatar sm danger" aria-hidden="true">SR</span>
+          </button>
+          <div class="flyout" id="account-menu" data-flyout-placement="bottom-end" hidden>
+            <menu class="menu" aria-label="Account">
+              <li class="menu-label">Sam Reyes</li>
+              <li><a class="menu-item" href="#profile">Profile</a></li>
+              <li class="menu-separator" aria-hidden="true"></li>
+              <li>
+                <label class="field" style="padding: var(--space-20) var(--space-30);">
+                  <span class="field-label">Theme</span>
+                  <theme-picker><select class="select sm"></select></theme-picker>
+                </label>
+              </li>
+              <li class="menu-separator" aria-hidden="true"></li>
+              <li><button class="menu-item" type="button">Sign out</button></li>
+            </menu>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main board-main" id="board" aria-labelledby="board-title">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#web-platform">Web Platform</a></li>
+        </ol>
+      </nav>
+
+      <div class="cluster board-title-row">
+        <div class="cluster tight">
+          <h1 id="board-title">WEB board</h1>
+          <div class="flyout-trigger">
+            <button class="btn ghost sm icon-only" type="button" id="board-more-trigger" data-enhance="flyout"
+              aria-expanded="false" aria-controls="board-more" aria-label="Board actions">
+              <i class="ti ti-dots" aria-hidden="true"></i>
+            </button>
+            <menu class="flyout menu" id="board-more" hidden>
+              <li><button class="menu-item" type="button"><i class="ti ti-star menu-item-icon" aria-hidden="true"></i>Star board</button></li>
+              <li><button class="menu-item" type="button"><i class="ti ti-settings menu-item-icon" aria-hidden="true"></i>Board settings</button></li>
+            </menu>
+          </div>
+        </div>
+        <div class="cluster tight">
+          <button class="btn outline sm icon-only" type="button" aria-label="Share" data-tooltip="Share" data-tooltip-no-tap>
+            <i class="ti ti-share" aria-hidden="true"></i>
+          </button>
+          <button class="btn outline sm icon-only" type="button" aria-label="Automation" data-tooltip="Automation" data-tooltip-no-tap>
+            <i class="ti ti-bolt" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <nav aria-label="Project views">
+        <ul class="tabs">
+          <li><a class="tab" href="#summary"><i class="ti ti-world" aria-hidden="true"></i> Summary</a></li>
+          <li><a class="tab" href="#timeline"><i class="ti ti-timeline" aria-hidden="true"></i> Timeline</a></li>
+          <li><a class="tab" href="#backlog"><i class="ti ti-list" aria-hidden="true"></i> Backlog</a></li>
+          <li><a class="tab primary" href="#board" aria-current="page"><i class="ti ti-layout-kanban" aria-hidden="true"></i> Board</a></li>
+          <li><a class="tab" href="#calendar"><i class="ti ti-calendar" aria-hidden="true"></i> Calendar</a></li>
+          <li><a class="tab" href="#reports"><i class="ti ti-chart-line" aria-hidden="true"></i> Reports</a></li>
+          <li><a class="tab" href="#list"><i class="ti ti-table" aria-hidden="true"></i> List</a></li>
+          <li><a class="tab" href="#forms"><i class="ti ti-forms" aria-hidden="true"></i> Forms</a></li>
+          <li><a class="tab" href="#goals"><i class="ti ti-target" aria-hidden="true"></i> Goals</a></li>
+          <li><a class="tab" href="#code"><i class="ti ti-code" aria-hidden="true"></i> Code</a></li>
+          <li><a class="tab" href="#releases"><i class="ti ti-package" aria-hidden="true"></i> Releases</a></li>
+          <li class="flyout-trigger">
+            <button class="tab" type="button" data-enhance="flyout" aria-expanded="false" aria-controls="views-more">
+              More <i class="ti ti-chevron-down" aria-hidden="true"></i>
+            </button>
+            <ul class="flyout menu" id="views-more" hidden>
+              <li><a class="menu-item" href="#archived"><i class="ti ti-archive menu-item-icon" aria-hidden="true"></i>Archived issues</a></li>
+              <li><a class="menu-item" href="#pages"><i class="ti ti-file-text menu-item-icon" aria-hidden="true"></i>Pages</a></li>
+              <li><a class="menu-item" href="#attachments"><i class="ti ti-paperclip menu-item-icon" aria-hidden="true"></i>Attachments</a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="cluster board-toolbar">
+        <div class="cluster tight">
+          <label class="input-icon sm">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input class="input sm" type="search" id="board-filter" placeholder="Filter this board" aria-label="Filter this board" autocomplete="off">
+          </label>
+          <div class="avatar-stack sm board-people" role="group" aria-label="Filter by assignee" id="board-people"></div>
+          <div class="flyout-trigger">
+            <button class="btn outline sm" type="button" id="view-trigger" data-enhance="flyout"
+              aria-expanded="false" aria-controls="view-menu">
+              <i class="ti ti-adjustments-horizontal" aria-hidden="true"></i>
+              View
+            </button>
+            <menu class="flyout menu" role="menu" id="view-menu" aria-labelledby="view-trigger" hidden>
+              <li class="menu-label" role="none">Show on cards</li>
+              <li role="none"><button class="menu-item" type="button" role="menuitemcheckbox" aria-checked="true" data-show="epics">Epics</button></li>
+              <li role="none"><button class="menu-item" type="button" role="menuitemcheckbox" aria-checked="true" data-show="age">Days in column</button></li>
+            </menu>
+          </div>
+        </div>
+        <span class="muted" id="board-summary" aria-live="polite"></span>
+      </div>
+
+      <div class="scroll-snap scroller board" id="board-columns" data-show="epics age" role="region" aria-label="Board columns" tabindex="0"></div>
+    </main>
+
+    <!-- .compact: side rows at the .nav-link height of the project tree. -->
+    <nav class="app-nav board-nav compact" aria-label="Product">
+      <a href="#for-you"><i class="ti ti-user-circle" aria-hidden="true"></i><span>For you</span><span class="badge primary solid count">3<span class="sr-only"> assigned to you</span></span></a>
+      <a href="#recent"><i class="ti ti-clock" aria-hidden="true"></i><span>Recent</span></a>
+      <!-- The board is a page inside Projects: "true" keeps the tile current
+           on the rail and in the bottom bar, which hide the tree. -->
+      <a href="#projects" aria-current="true"><i class="ti ti-folders" aria-hidden="true"></i><span>Projects</span></a>
+      <section class="board-tree" aria-labelledby="tree-title">
+        <h2 class="overline" id="tree-title">Recent projects</h2>
+        <ul class="nav-list">
+          <li>
+            <details open>
+              <summary class="nav-link"><i class="ti ti-square-rounded-letter-w" style="color: var(--primary);" aria-hidden="true"></i> Web Platform</summary>
+              <ul class="nav-list">
+                <li><a class="nav-link" href="#board" aria-current="page">WEB board</a></li>
+                <li><a class="nav-link" href="#backlog">Backlog</a></li>
+              </ul>
+            </details>
+            <!-- Siblings of the summary, never inside it: a button in a
+                 summary or a link is a nested interactive control. -->
+            <div class="nav-list-actions">
+              <button class="btn ghost sm icon-only" type="button" commandfor="create-dialog" command="show-modal"
+                aria-haspopup="dialog" aria-controls="create-dialog" data-create aria-label="Create issue in Web Platform"
+                data-tooltip="Create issue" data-tooltip-no-tap>
+                <i class="ti ti-plus" aria-hidden="true"></i>
+              </button>
+              <div class="flyout-trigger">
+                <button class="btn ghost sm icon-only" type="button" id="project-more-trigger" data-enhance="flyout"
+                  aria-expanded="false" aria-controls="project-more" aria-label="Web Platform actions">
+                  <i class="ti ti-dots" aria-hidden="true"></i>
+                </button>
+                <menu class="flyout menu" id="project-more" data-flyout-placement="bottom-start" hidden>
+                  <li><button class="menu-item" type="button"><i class="ti ti-star menu-item-icon" aria-hidden="true"></i>Star project</button></li>
+                  <li><button class="menu-item" type="button"><i class="ti ti-settings menu-item-icon" aria-hidden="true"></i>Project settings</button></li>
+                  <li class="menu-separator" aria-hidden="true"></li>
+                  <li><button class="menu-item danger" type="button"><i class="ti ti-archive menu-item-icon" aria-hidden="true"></i>Archive</button></li>
+                </menu>
+              </div>
+            </div>
+          </li>
+          <li><a class="nav-link" href="#ideas"><i class="ti ti-square-rounded-letter-p" style="color: var(--success);" aria-hidden="true"></i> Platform Ideas</a></li>
+        </ul>
+      </section>
+      <a href="#filters"><i class="ti ti-filter" aria-hidden="true"></i><span>Filters</span></a>
+      <a href="#dashboards"><i class="ti ti-layout-dashboard" aria-hidden="true"></i><span>Insights</span></a>
+    </nav>
+  </div>
+
+  <!-- ------------------------------------------------------------ issue dialog -->
+  <dialog class="modal issue-dialog" id="issue-dialog" closedby="any" data-dialog-dismissible aria-labelledby="issue-title">
+    <header class="background-raised">
+      <nav aria-label="Issue path">
+        <ol class="breadcrumb">
+          <li id="issue-epic"></li>
+          <li aria-current="page"><i id="issue-type-icon" aria-hidden="true"></i> <span id="issue-key"></span></li>
+        </ol>
+      </nav>
+      <div class="cluster tight">
+        <button class="btn ghost sm" type="button" id="issue-watch" aria-pressed="false">
+          <i class="ti ti-eye" aria-hidden="true"></i>
+          <span class="sr-only">Watchers</span>
+          <span class="badge count sm" id="issue-watchers">4</span>
+        </button>
+        <button class="close" type="button" commandfor="issue-dialog" command="request-close"
+          aria-controls="issue-dialog" aria-label="Close issue"></button>
+      </div>
+    </header>
+
+    <div class="issue-body">
+      <div class="stack scroller issue-main">
+        <!-- Without autofocus the dialog's focusing steps land on the first
+             link of the header breadcrumb. -->
+        <h2 id="issue-title" tabindex="-1" autofocus></h2>
+        <p class="muted" id="issue-description"></p>
+        <div class="cluster tight">
+          <button class="btn outline sm" type="button"><i class="ti ti-subtask" aria-hidden="true"></i> Add subtask</button>
+          <button class="btn outline sm" type="button"><i class="ti ti-link" aria-hidden="true"></i> Link issue</button>
+        </div>
+
+        <section class="stack" aria-labelledby="attachments-title">
+          <div class="cluster issue-section-head">
+            <h3 id="attachments-title">Attachments <span class="badge count sm">24</span></h3>
+            <button class="btn ghost sm icon-only" type="button" aria-label="Add attachment"><i class="ti ti-plus" aria-hidden="true"></i></button>
+          </div>
+          <div class="table-wrap" role="region" aria-labelledby="attachments-title" tabindex="0">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Added</th>
+                  <th scope="col"><span class="sr-only">Added by</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><i class="ti ti-photo" aria-hidden="true"></i> slot-picker-mobile.png</td>
+                  <td class="text-nowrap"><time datetime="2026-08-21">Aug 21, 2026</time></td>
+                  <td><span class="avatar sm danger" role="img" aria-label="Sam Reyes"><span aria-hidden="true">SR</span></span></td>
+                </tr>
+                <tr>
+                  <td><i class="ti ti-photo" aria-hidden="true"></i> slot-picker-desktop.png</td>
+                  <td class="text-nowrap"><time datetime="2026-08-21">Aug 21, 2026</time></td>
+                  <td><span class="avatar sm danger" role="img" aria-label="Sam Reyes"><span aria-hidden="true">SR</span></span></td>
+                </tr>
+                <tr>
+                  <td><i class="ti ti-file-type-pdf" aria-hidden="true"></i> calendar-spec-v2.pdf</td>
+                  <td class="text-nowrap"><time datetime="2026-07-15">Jul 15, 2026</time></td>
+                  <td><span class="avatar sm warning" role="img" aria-label="Tomás Vidal"><span aria-hidden="true">TV</span></span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <button class="btn outline dashed sm" type="button">Show all attachments · 3 of 24</button>
+        </section>
+
+        <section class="stack" aria-labelledby="activity-title">
+          <div class="cluster issue-section-head">
+            <h3 id="activity-title">Activity</h3>
+            <hr class="dashed">
+            <fieldset class="segmented sm">
+              <legend class="sr-only">Show</legend>
+              <label class="segment"><input type="radio" name="activity" value="all" checked>All</label>
+              <label class="segment"><input type="radio" name="activity" value="comments">Comments</label>
+              <label class="segment"><input type="radio" name="activity" value="history">History</label>
+            </fieldset>
+          </div>
+          <div class="stack" role="log" aria-labelledby="activity-title" id="issue-activity"></div>
+          <form class="stack issue-composer" id="issue-composer">
+            <label class="sr-only" for="issue-comment">Add a comment</label>
+            <textarea class="textarea" id="issue-comment" name="comment" rows="2" placeholder="Add a comment…" required></textarea>
+            <div class="cluster" style="--cluster-justify: space-between;">
+              <span class="muted">Press <kbd class="key">M</kbd> to comment</span>
+              <button class="btn primary sm" type="submit">Save</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <aside class="stack scroller issue-side" aria-label="Issue details">
+        <div class="cluster issue-status-row">
+          <div class="flyout-trigger">
+            <button class="btn primary soft sm" type="button" id="status-trigger" data-enhance="flyout"
+              aria-expanded="false" aria-controls="status-menu">
+              <span id="issue-status"></span>
+              <i class="ti ti-chevron-down" aria-hidden="true"></i>
+            </button>
+            <menu class="flyout menu" role="menu" id="status-menu" aria-labelledby="status-trigger" hidden></menu>
+          </div>
+          <span class="badge sm" id="issue-age"></span>
+        </div>
+
+        <article class="card stack">
+          <h3 style="margin: 0; font-size: var(--font-size-md);">Details</h3>
+          <dl class="data-list stacked">
+            <dt>Assignee</dt>
+            <dd class="cluster issue-person" id="issue-assignee"></dd>
+            <dt>Reporter</dt>
+            <dd class="cluster issue-person" id="issue-reporter"></dd>
+            <dt>Priority</dt>
+            <dd id="issue-priority"></dd>
+            <dt>Labels</dt>
+            <dd class="cluster tight"><span class="badge sm">frontend</span><span class="badge sm">calendar</span></dd>
+          </dl>
+        </article>
+
+        <article class="card stack">
+          <h3 style="margin: 0; font-size: var(--font-size-md);">Development</h3>
+          <ul class="list">
+            <li>
+              <a class="list-item" href="#pr-183">
+                <i class="ti ti-git-pull-request type-story" aria-hidden="true"></i>
+                <span class="list-item-content">
+                  <span class="list-item-title">#183 Time slots</span>
+                  <span class="list-item-text">1 check failing</span>
+                </span>
+                <span class="list-item-trailing badge danger soft sm">Failing</span>
+              </a>
+            </li>
+          </ul>
+        </article>
+
+        <div class="accordion">
+          <details>
+            <summary>Automation</summary>
+            <p class="muted">No rule ran on this issue in the last 30 days.</p>
+          </details>
+        </div>
+
+        <p class="muted" style="font-size: var(--font-size-sm);">
+          Created <span id="issue-created"></span><br>
+          Updated 3 months ago
+        </p>
+      </aside>
+    </div>
+  </dialog>
+
+  <!-- ------------------------------------------------------------ create dialog -->
+  <dialog class="modal" id="create-dialog" closedby="any" data-dialog-dismissible aria-labelledby="create-title">
+    <button class="close" type="button" commandfor="create-dialog" command="request-close"
+      aria-controls="create-dialog" aria-label="Close"></button>
+    <form method="dialog" class="stack" id="create-form">
+      <header>
+        <h2 id="create-title">Create issue</h2>
+      </header>
+      <label class="field">
+        <span class="field-label">Summary</span>
+        <input class="input" name="title" required autofocus autocomplete="off">
+      </label>
+      <div class="grid" style="--grid-min: 12rem;">
+        <label class="field">
+          <span class="field-label">Type</span>
+          <select class="select" name="type">
+            <option value="task">Task</option>
+            <option value="story">Story</option>
+            <option value="bug">Bug</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">Column</span>
+          <select class="select" name="column" id="create-column"></select>
+        </label>
+      </div>
+      <footer class="cluster justify-content-end">
+        <button class="btn outline" type="button" commandfor="create-dialog" command="request-close" aria-controls="create-dialog">Cancel</button>
+        <button class="btn primary" value="create">Create</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="status-bar" data-status role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <template id="card-template">
+    <li>
+      <button class="card board-card" type="button" aria-haspopup="dialog" aria-controls="issue-dialog">
+        <span class="board-card-title"></span>
+        <span class="badge sm board-epic" hidden><span class="dot" aria-hidden="true"></span><span></span></span>
+        <span class="cluster board-card-meta">
+          <i class="board-card-type" aria-hidden="true"></i>
+          <span class="board-card-key"></span>
+          <span class="badge sm board-age"><i class="ti ti-clock" aria-hidden="true"></i><span></span></span>
+          <i class="board-card-priority" aria-hidden="true"></i>
+          <span class="avatar sm" aria-hidden="true"></span>
+        </span>
+      </button>
+    </li>
+  </template>
+
+  <script src="../../dist/actual.full.js"></script>
+  <script type="module">
+    const columns = [
+      { id: "ready", name: "Ready" },
+      { id: "selected", name: "Selected" },
+      { id: "progress", name: "In progress" },
+      { id: "review", name: "In review" },
+      { id: "test", name: "To test" },
+      { id: "deploy", name: "To deploy" },
+      { id: "done", name: "Done" },
+    ];
+
+    const people = {
+      AM: { name: "Ada Morgan", intent: "primary" },
+      RM: { name: "Rin Moreau", intent: "success" },
+      TV: { name: "Tomás Vidal", intent: "warning" },
+      ID: { name: "Ines Duarte", intent: "secondary" },
+      SR: { name: "Sam Reyes", intent: "danger" },
+    };
+
+    const epics = {
+      "WEB-1256": { name: "Data imports", intent: "primary" },
+      "WEB-1550": { name: "Shared workspaces", intent: "success" },
+      "WEB-1580": { name: "Team settings", intent: "secondary" },
+      "WEB-1707": { name: "Search indexing", intent: "warning" },
+    };
+
+    const types = {
+      story: { label: "Story", icon: "ti-bookmark" },
+      task: { label: "Task", icon: "ti-square-check" },
+      bug: { label: "Bug", icon: "ti-bug" },
+      subtask: { label: "Subtask", icon: "ti-subtask" },
+    };
+
+    const priorities = {
+      high: { label: "High", icon: "ti-chevron-up" },
+      medium: { label: "Medium", icon: "ti-equal" },
+      low: { label: "Low", icon: "ti-chevron-down" },
+    };
+
+    // [key, column, type, title, days in column, priority, assignee, epic]
+    const issues = [
+      ["WEB-1426", "ready", "story", "Let users recommend an article to a colleague", 40, "medium", "AM"],
+      ["WEB-1332", "ready", "task", "Actions center for search results", 77, "medium", "AM"],
+      ["WEB-1378", "ready", "task", "Document the import and conversion process", 210, "medium", null, "WEB-1256"],
+      ["WEB-859", "ready", "task", "Generate the import as a separate SQL script", 300, "medium", null, "WEB-1256"],
+      ["WEB-1539", "ready", "task", "Let admins enable sharing between workspaces", 97, "medium", "AM", "WEB-1550"],
+      ["WEB-555", "ready", "story", "As a user, I want to book two back-to-back meetings for myself and a colleague", 660, "high", null],
+      ["WEB-1712", "selected", "bug", "Checkout fails for guest users", 5, "high", null],
+      ["WEB-1687", "selected", "story", "Open partner workspace calendars to other teams", 5, "medium", "RM"],
+      ["WEB-1673", "selected", "story", "Let users mute reminders per event type", 7, "medium", "SR"],
+      ["WEB-1527", "selected", "task", "Follow-up URL after booking", 120, "medium", "RM"],
+      ["WEB-1626", "selected", "bug", "Verified account not detected during import", 94, "medium", "RM"],
+      ["WEB-1554", "selected", "task", "Link office addresses to their team", 120, "medium", "RM", "WEB-1550"],
+      ["WEB-1614", "selected", "task", "Catch slow queries before they reach production", 90, "medium", "RM"],
+      ["WEB-1695", "selected", "task", "Export and import an account's configuration", 19, "medium", "TV"],
+      ["WEB-958", "progress", "story", "Sort tasks by category so they are handled faster", 4, "medium", "SR"],
+      ["WEB-1651", "progress", "task", "Queue text messages that are not one-time codes", 41, "medium", "TV"],
+      ["WEB-1212", "progress", "task", "Integrate the new calendar design on public pages", 270, "medium", "SR"],
+      ["WEB-1580", "progress", "task", "Use team settings in place of member settings", 13, "medium", "SR"],
+      ["WEB-1675", "review", "subtask", "Move first availability off the member record", 6, "medium", "SR", "WEB-1580"],
+      ["WEB-1705", "review", "story", "Let a user save their tax number before verification", 6, "medium", "SR"],
+      ["WEB-1684", "review", "story", "Create absences spanning several days from the calendar", 4, "low", "SR"],
+      ["WEB-1706", "review", "bug", "Availability breaks when the calendar ends at midnight", 7, "medium", "RM"],
+      ["WEB-1710", "review", "task", "Build the mobile app landing page", 5, "medium", "TV"],
+      ["WEB-1713", "review", "bug", "External calendar sync drops recurring events", 3, "medium", "RM"],
+      ["WEB-1701", "test", "subtask", "Drop unused member columns", 2, "medium", "SR", "WEB-1580"],
+      ["WEB-1708", "test", "subtask", "Add noindex to the regional pages and drop them from sitemaps", 2, "medium", "SR", "WEB-1707"],
+      ["WEB-1374", "test", "task", "Define the standard import format", 13, "medium", "SR", "WEB-1256"],
+      ["WEB-1375", "test", "task", "Convert source files to the standard format", 25, "medium", "SR", "WEB-1256"],
+      ["WEB-1255", "test", "story", "Move billing to the new invoicing system", 90, "medium", "RM"],
+      ["WEB-1686", "deploy", "task", "Add a reviewer role to partner workspaces", 5, "medium", "RM"],
+      ["WEB-1703", "deploy", "bug", "Slot times and the booking button share one line", 10, "medium", "ID"],
+      ["WEB-1704", "deploy", "task", "Unify scrolling in the team calendar", 7, "medium", "ID"],
+    ].map(([key, column, type, title, age, priority, assignee, epic]) => ({ key, column, type, title, age, priority, assignee, epic }));
+
+    // Only one issue carries a conversation; the others show their history.
+    const conversations = {
+      "WEB-1212": [
+        { event: "Sam Reyes moved this issue from Selected to In progress", when: "3 months ago" },
+        { by: "SR", when: "3 months ago", mentions: ["Ada Morgan", "Rin Moreau"], text: "let me know what you think", link: "Slot picker demo" },
+        { by: "SR", when: "3 months ago", mentions: ["Rin Moreau"], text: "I have an idea that should keep the templates cleaner and avoid day-one debt in the prototype. I'll get back to you." },
+        { event: "Tomás Vidal attached calendar-spec-v2.pdf", when: "2 months ago" },
+        { by: "TV", when: "2 months ago", text: "Fixed. The template layer passes every value as a string, which is what broke the slot times." },
+      ],
+    };
+
+    const board = document.getElementById("board-columns");
+    const cardTemplate = document.getElementById("card-template");
+    const dialog = document.getElementById("issue-dialog");
+    const filterInput = document.getElementById("board-filter");
+    const peopleGroup = document.getElementById("board-people");
+    const assignees = new Set();
+    let query = "";
+    let current = null;
+    let nextKey = 1714;
+
+    const byKey = (key) => issues.find((issue) => issue.key === key);
+    const ageLabel = (days) => days < 30 ? `${days}d` : `${Math.round(days / 30)}mo`;
+    const ageIntent = (days) => days > 60 ? "danger" : days > 14 ? "warning" : "";
+
+    function avatar(initials, size = "sm") {
+      const el = document.createElement("span");
+      el.className = `avatar ${size}`;
+      if (initials) {
+        el.classList.add(people[initials].intent);
+        el.textContent = initials;
+      } else {
+        el.classList.add("surface");
+        el.innerHTML = '<i class="ti ti-user" aria-hidden="true"></i>';
+      }
+      return el;
+    }
+
+    function visible(issue) {
+      if (assignees.size && !assignees.has(issue.assignee ?? "none")) return false;
+      return !query || `${issue.key} ${issue.title}`.toLowerCase().includes(query);
+    }
+
+    function renderCard(issue) {
+      const row = cardTemplate.content.firstElementChild.cloneNode(true);
+      const card = row.querySelector(".board-card");
+      card.dataset.key = issue.key;
+      card.querySelector(".board-card-title").textContent = issue.title;
+      card.querySelector(".board-card-type").className = `ti ${types[issue.type].icon} type-${issue.type}`;
+      card.querySelector(".board-card-key").textContent = issue.key;
+      card.querySelector(".board-card-priority").className = `ti ${priorities[issue.priority].icon} priority-${issue.priority}`;
+
+      const age = card.querySelector(".board-age");
+      const intent = ageIntent(issue.age);
+      if (intent) age.classList.add(intent);
+      age.lastElementChild.textContent = ageLabel(issue.age);
+      age.setAttribute("aria-label", `${issue.age} days in this column`);
+
+      const epic = card.querySelector(".board-epic");
+      if (issue.epic) {
+        epic.hidden = false;
+        epic.classList.add(epics[issue.epic].intent);
+        epic.lastElementChild.textContent = epics[issue.epic].name;
+      }
+
+      card.querySelector(".avatar").replaceWith(avatar(issue.assignee));
+      const who = issue.assignee ? people[issue.assignee].name : "Unassigned";
+      card.setAttribute("aria-label", `${issue.key} ${issue.title}, ${types[issue.type].label}, ${priorities[issue.priority].label} priority, ${who}`);
+      return row;
+    }
+
+    function renderBoard() {
+      const shown = issues.filter(visible);
+      board.replaceChildren(...columns.map((column) => {
+        const items = shown.filter((issue) => issue.column === column.id);
+        const section = document.createElement("section");
+        section.className = "board-column";
+        section.setAttribute("aria-labelledby", `col-${column.id}`);
+        section.innerHTML = `
+          <h2 id="col-${column.id}">${column.name} <span class="badge count sm">${items.length}</span></h2>
+          <ol class="board-cards scroller stable-gutter"></ol>
+          <button class="btn outline dashed sm board-add" type="button" data-create="${column.id}"
+            commandfor="create-dialog" command="show-modal" aria-haspopup="dialog" aria-controls="create-dialog">
+            <i class="ti ti-plus" aria-hidden="true"></i> Create
+          </button>`;
+        section.querySelector(".board-cards").replaceChildren(...items.map(renderCard));
+        return section;
+      }));
+      document.getElementById("board-summary").textContent =
+        shown.length === issues.length ? `${issues.length} issues` : `${shown.length} of ${issues.length} issues`;
+    }
+
+    function renderPeople() {
+      const keys = [...Object.keys(people), "none"];
+      peopleGroup.replaceChildren(...keys.map((initials) => {
+        const button = document.createElement("button");
+        const name = initials === "none" ? "Unassigned" : people[initials].name;
+        button.type = "button";
+        button.className = avatar(initials === "none" ? null : initials, "").className;
+        button.innerHTML = initials === "none" ? '<i class="ti ti-user" aria-hidden="true"></i>' : `<span aria-hidden="true">${initials}</span>`;
+        button.setAttribute("aria-label", name);
+        button.setAttribute("aria-pressed", "false");
+        button.dataset.tooltip = name;
+        button.dataset.tooltipNoTap = "";
+        button.addEventListener("click", () => {
+          const on = !assignees.has(initials);
+          if (on) assignees.add(initials);
+          else assignees.delete(initials);
+          button.setAttribute("aria-pressed", String(on));
+          renderBoard();
+        });
+        return button;
+      }));
+    }
+
+    function renderSearchIndex() {
+      document.getElementById("issue-index").replaceChildren(...issues.map((issue) => {
+        const option = document.createElement("option");
+        option.value = issue.key;
+        option.label = `${issue.key} · ${issue.title}`;
+        return option;
+      }));
+    }
+
+    function person(initials) {
+      const fragment = document.createDocumentFragment();
+      fragment.append(avatar(initials), initials ? people[initials].name : "Unassigned");
+      return fragment;
+    }
+
+    function renderActivity(issue) {
+      const items = conversations[issue.key] ?? [
+        { event: `Sam Reyes created this issue`, when: `${ageLabel(issue.age + 30)} ago` },
+        { event: `Moved to ${columns.find((c) => c.id === issue.column).name}`, when: `${ageLabel(issue.age)} ago` },
+      ];
+      const filter = dialog.querySelector('[name="activity"]:checked').value;
+      document.getElementById("issue-activity").replaceChildren(...items
+        .filter((item) => filter === "all" || (filter === "history") === Boolean(item.event))
+        .map((item) => {
+          if (item.event) {
+            const line = document.createElement("p");
+            line.className = "chat-event";
+            line.textContent = `${item.event} · ${item.when}`;
+            return line;
+          }
+          const row = document.createElement("div");
+          row.className = "chat chat-start issue-comment";
+          const head = document.createElement("div");
+          head.className = "chat-header";
+          head.innerHTML = `${people[item.by].name} <time>${item.when}</time>`;
+          const body = document.createElement("p");
+          for (const name of item.mentions ?? []) {
+            const mention = document.createElement("a");
+            mention.className = "badge sm";
+            mention.href = "#people";
+            mention.textContent = `@${name}`;
+            body.append(mention, " ");
+          }
+          body.append(item.text);
+          if (item.link) {
+            const link = document.createElement("a");
+            link.className = "badge primary sm";
+            link.href = "#demo";
+            link.innerHTML = `<i class="ti ti-link" aria-hidden="true"></i>${item.link}`;
+            body.append(" ", link);
+          }
+          const actions = document.createElement("div");
+          actions.className = "chat-footer cluster tight";
+          actions.innerHTML = ["Reply:ti-arrow-back-up", "React:ti-mood-smile", "Edit:ti-pencil", "Delete:ti-trash"]
+            .map((pair) => pair.split(":"))
+            .map(([label, icon]) => `<button class="btn ghost sm icon-only" type="button" aria-label="${label}"><i class="ti ${icon}" aria-hidden="true"></i></button>`)
+            .join("");
+          const avatarEl = avatar(item.by);
+          avatarEl.classList.add("chat-avatar");
+          avatarEl.setAttribute("aria-hidden", "true");
+          row.append(avatarEl, head, body, actions);
+          return row;
+        }));
+    }
+
+    function renderStatusMenu(issue) {
+      const menu = document.getElementById("status-menu");
+      menu.replaceChildren(...columns.map((column) => {
+        const li = document.createElement("li");
+        li.setAttribute("role", "none");
+        const item = document.createElement("button");
+        item.className = "menu-item";
+        item.type = "button";
+        item.setAttribute("role", "menuitemradio");
+        item.setAttribute("aria-checked", String(column.id === issue.column));
+        item.textContent = column.name;
+        item.addEventListener("click", () => moveIssue(issue, column));
+        li.append(item);
+        return li;
+      }));
+    }
+
+    function openIssue(key) {
+      const issue = byKey(key);
+      if (!issue) return;
+      current = issue;
+      const epic = document.getElementById("issue-epic");
+      epic.replaceChildren();
+      if (issue.epic) {
+        const link = document.createElement("a");
+        link.href = `#${issue.epic}`;
+        link.textContent = `${issue.epic} ${epics[issue.epic].name}`;
+        epic.append(link);
+      } else {
+        epic.innerHTML = '<a href="#web-platform">Web Platform</a>';
+      }
+      document.getElementById("issue-type-icon").className = `ti ${types[issue.type].icon} type-${issue.type}`;
+      document.getElementById("issue-key").textContent = issue.key;
+      document.getElementById("issue-title").textContent = issue.title;
+      document.getElementById("issue-description").textContent = conversations[issue.key]
+        ? "Bring the slot picker from the design review to the public pages, on mobile first."
+        : "No description yet.";
+      document.getElementById("issue-status").textContent = columns.find((c) => c.id === issue.column).name;
+      const age = document.getElementById("issue-age");
+      age.className = `badge sm ${ageIntent(issue.age)}`;
+      age.textContent = `${issue.age} days in column`;
+      document.getElementById("issue-assignee").replaceChildren(person(issue.assignee));
+      document.getElementById("issue-reporter").replaceChildren(person("AM"));
+      const priority = priorities[issue.priority];
+      document.getElementById("issue-priority").innerHTML =
+        `<i class="ti ${priority.icon} priority-${issue.priority}" aria-hidden="true"></i> ${priority.label}`;
+      document.getElementById("issue-created").textContent = `${ageLabel(issue.age + 30)} ago`;
+      renderStatusMenu(issue);
+      renderActivity(issue);
+      if (!dialog.open) dialog.showModal();
+      dialog.querySelector(".issue-main").scrollTop = 0;
+    }
+
+    function moveIssue(issue, column) {
+      if (issue.column === column.id) return;
+      issue.column = column.id;
+      issue.age = 0;
+      renderBoard();
+      if (current === issue) openIssue(issue.key);
+      document.dispatchEvent(new CustomEvent("actual:status", {
+        detail: { message: `${issue.key} moved to ${column.name}.`, intent: "success" },
+      }));
+    }
+
+    // Cards open the issue dialog; the board is rebuilt on every change, so
+    // one delegated listener serves every card.
+    board.addEventListener("click", (event) => {
+      const card = event.target.closest(".board-card");
+      if (card) openIssue(card.dataset.key);
+    });
+
+    // The dialog leaves focus on the card that opened it, not on a rebuilt one.
+    dialog.addEventListener("close", () => {
+      board.querySelector(`[data-key="${current?.key}"]`)?.focus();
+    });
+
+    dialog.addEventListener("change", (event) => {
+      if (event.target.name === "activity") renderActivity(current);
+    });
+
+    document.getElementById("issue-composer").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const text = event.currentTarget.elements.comment.value.trim();
+      if (!text) return;
+      (conversations[current.key] ??= []).push({ by: "SR", when: "just now", text });
+      event.currentTarget.reset();
+      renderActivity(current);
+    });
+
+    // M focuses the composer, unless the user is already typing.
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key.toLowerCase() !== "m" || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.target.closest("input, textarea, select, [contenteditable]")) return;
+      event.preventDefault();
+      document.getElementById("issue-comment").focus();
+    });
+
+    const watch = document.getElementById("issue-watch");
+    watch.addEventListener("click", () => {
+      const on = watch.getAttribute("aria-pressed") !== "true";
+      watch.setAttribute("aria-pressed", String(on));
+      const count = document.getElementById("issue-watchers");
+      count.textContent = Number(count.textContent) + (on ? 1 : -1);
+    });
+
+    // Notifications open their issue; clearing removes the counter.
+    document.getElementById("notify-menu").addEventListener("click", (event) => {
+      const item = event.target.closest("[data-open]");
+      if (item) openIssue(item.dataset.open);
+    });
+    document.getElementById("notify-clear").addEventListener("click", () => {
+      document.getElementById("notify-count").remove();
+      document.getElementById("notify-trigger").setAttribute("aria-label", "Notifications");
+    });
+
+    // Search: picking a suggestion opens the issue and clears the field.
+    const search = document.getElementById("issue-search");
+    search.addEventListener("change", () => {
+      if (!byKey(search.value)) return;
+      openIssue(search.value);
+      search.value = "";
+    });
+
+    filterInput.addEventListener("input", () => {
+      query = filterInput.value.trim().toLowerCase();
+      renderBoard();
+    });
+
+    document.getElementById("view-menu").addEventListener("click", (event) => {
+      const item = event.target.closest("[data-show]");
+      if (!item) return;
+      const on = item.getAttribute("aria-checked") !== "true";
+      item.setAttribute("aria-checked", String(on));
+      const shown = new Set(board.dataset.show.split(" ").filter(Boolean));
+      if (on) shown.add(item.dataset.show);
+      else shown.delete(item.dataset.show);
+      board.dataset.show = [...shown].join(" ");
+    });
+
+    // Create: the column button preselects its column.
+    const createColumn = document.getElementById("create-column");
+    createColumn.replaceChildren(...columns.map((column) => new Option(column.name, column.id)));
+    document.addEventListener("click", (event) => {
+      const trigger = event.target.closest("[data-create]");
+      if (trigger) createColumn.value = trigger.dataset.create || "ready";
+    });
+    const createDialog = document.getElementById("create-dialog");
+    createDialog.addEventListener("close", () => {
+      const form = document.getElementById("create-form");
+      if (createDialog.returnValue === "create") {
+        const data = new FormData(form);
+        const key = `WEB-${nextKey++}`;
+        issues.push({ key, column: data.get("column"), type: data.get("type"), title: data.get("title"), age: 0, priority: "medium", assignee: "SR" });
+        renderBoard();
+        renderSearchIndex();
+        document.dispatchEvent(new CustomEvent("actual:status", { detail: { message: `${key} created.`, intent: "success" } }));
+      }
+      form.reset();
+      createDialog.returnValue = "";
+    });
+
+    // The rail is the application's preference: .app-layout only draws it.
+    const app = document.querySelector(".board-app");
+    const railToggle = document.querySelector(".board-rail-toggle");
+    function setRail(rail) {
+      if (rail) app.setAttribute("data-nav", "rail");
+      else app.removeAttribute("data-nav");
+      const label = rail ? "Expand navigation" : "Collapse navigation";
+      railToggle.setAttribute("aria-label", label);
+      railToggle.dataset.tooltip = label;
+      railToggle.firstElementChild.className = `ti ${rail ? "ti-layout-sidebar-left-expand" : "ti-layout-sidebar-left-collapse"}`;
+      try { localStorage.setItem("issue-board-rail", rail ? "1" : ""); } catch {}
+    }
+    railToggle.addEventListener("click", () => setRail(!app.hasAttribute("data-nav")));
+    try { setRail(localStorage.getItem("issue-board-rail") === "1"); } catch {}
+
+    renderPeople();
+    renderBoard();
+    renderSearchIndex();
+  </script>
+</body>
+
+</html>
