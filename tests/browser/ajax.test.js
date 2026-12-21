@@ -463,6 +463,34 @@ it("closes a dialog after a redirected page extraction succeeds", async () => {
   });
 }, 60_000);
 
+it("reports the connected target when a same-answer zone replaces its parent", async () => {
+  await withAjax(async (view) => {
+    const wrappedPage = pageAnswer(
+      `<div id="out-wrap"><div id="out"><p>wrapped target</p></div></div>`,
+    );
+    await view.evaluate(`(() => {
+      const out = document.getElementById("out");
+      const wrap = document.createElement("div");
+      wrap.id = "out-wrap";
+      out.before(wrap);
+      wrap.append(out);
+      document.getElementById("post").dataset.ajaxRefresh = "#out-wrap";
+      window.targetReports = [];
+      document.addEventListener("actual:ajax-response", ({ detail }) => targetReports.push({
+        connected: detail.target?.isConnected ?? false,
+        id: detail.target?.id ?? null,
+        text: detail.target?.textContent ?? null,
+      }));
+      press("post-save");
+    })()`);
+    await view.evaluate(`reply(${JSON.stringify(wrappedPage)})`);
+    await waitForBrowser(view, `targetReports.length === 1`);
+    expect(await view.evaluate("targetReports")).toEqual([
+      { connected: true, id: "out", text: "wrapped target" },
+    ]);
+  });
+}, 60_000);
+
 it("refreshes zones from the same answer before falling back to their URLs", async () => {
   await withAjax(async (view) => {
     const zonesPage = pageAnswer(`<section id="appointments"><p>answer appointments</p></section>`);

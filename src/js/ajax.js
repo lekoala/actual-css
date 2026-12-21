@@ -290,10 +290,14 @@ function connectForm(form) {
       }
       if (response.ok) refreshZones(form, root, answer);
       dialog?.close();
+      const eventTarget =
+        displayedTarget && root.contains(displayedTarget)
+          ? displayedTarget
+          : configuredTarget(form, root);
       emit(EVENTS.ajaxResponse, {
         submitter,
         response,
-        target: displayedTarget ?? configuredTarget(form, root),
+        target: eventTarget,
       });
     } catch (error) {
       // An abort means the form left the page: nobody is listening.
