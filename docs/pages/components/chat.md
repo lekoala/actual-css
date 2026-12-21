@@ -122,6 +122,8 @@ Formatting needs a hosted editor instead — see the
 
 ## CSS hooks
 
+Each hook inherits: set it on one row, or on the thread for every row inside.
+
 - `--chat-gap` — gap between the avatar and message content.
 - `--chat-max-size` — maximum inline size of a bubble.
 - `--chat-avatar-align` — the avatar's block alignment: `end` (default) beside

@@ -4,9 +4,9 @@
  * Docs: docs/pages/components/chat.md
  *
  * Public hooks:
- * --chat-gap
- * --chat-max-size
- * --chat-avatar-align
+ * --chat-gap (fallback-only: a thread sets it for every row inside)
+ * --chat-max-size (fallback-only)
+ * --chat-avatar-align (fallback-only)
  *
  * Internal:
  * --chat-bubble-bg
@@ -17,15 +17,9 @@
  * --chat-event-border
  */
 .chat {
-  --chat-gap: var(--space-30);
-  --chat-max-size: min(85%, 40rem);
-  /* end: the avatar sits beside the last line, as in messaging. start sets it
-     beside the header, for long answers or comment threads with a footer. */
-  --chat-avatar-align: end;
-
   display: grid;
   grid-auto-rows: min-content;
-  column-gap: var(--chat-gap);
+  column-gap: var(--chat-gap, var(--space-30));
 }
 
 .chat-start {
@@ -40,7 +34,9 @@
 
 .chat-avatar {
   grid-row: 1 / span 3;
-  align-self: var(--chat-avatar-align);
+  /* end: the avatar sits beside the last line, as in messaging. start sets it
+     beside the header, for long answers or comment threads with a footer. */
+  align-self: var(--chat-avatar-align, end);
 }
 
 .chat-start > .chat-avatar {
@@ -92,7 +88,7 @@
   --chat-bubble-border: var(--ui-border, transparent);
 
   inline-size: fit-content;
-  max-inline-size: var(--chat-max-size);
+  max-inline-size: var(--chat-max-size, min(85%, 40rem));
   padding: var(--space-20) var(--space-30);
   border: var(--border-width) var(--ui-border-style, solid) var(--chat-bubble-border);
   border-radius: var(--radius-lg);

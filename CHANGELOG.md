@@ -26,6 +26,7 @@
 - Focus removal rules use `outline: 0` instead of `outline: none`, so a later `outline-style` cannot restore the browser's medium width.
 - `.input` and `.select` in a `.join` size as flex items that share the free space, so a `.select` fits its options instead of a share of the group.
 - `--btn-min-size` is fallback-only, so a container can set it for every `.btn` inside; unset, it still follows `--control-size`.
+- `--chat-gap`, `--chat-max-size` and `--chat-avatar-align` are fallback-only, so a thread can set them for every `.chat` inside.
 - `.badge.count` on an `.indicator-item` is compact (1rem, 11px digits) unless a size class says otherwise.
 - `.badge.count` is a block with `text-box` trim, so its digits are centred rather than the font's em box; it holds text only.
 - `.app-nav` labelled side rows follow the density through `--control-size` (38px by default, 32px in `.compact`, 44px in `.spacious`) instead of the bar's touch height.

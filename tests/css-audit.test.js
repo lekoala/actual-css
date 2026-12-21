@@ -723,6 +723,16 @@ test("--btn-min-size is fallback-only so a container can size its buttons", () =
   expect(css).toContain("min-block-size: var(--btn-min-size, var(--control-size));");
 });
 
+test("chat hooks are fallback-only so a thread can set them for its rows", () => {
+  const css = readCss("src/css/components/chat.css");
+
+  // A declaration on .chat reset the value a thread set for its messages.
+  expect(css).not.toMatch(/^\s*--chat-(?:gap|max-size|avatar-align):/m);
+  for (const hook of ["gap", "max-size", "avatar-align"]) {
+    expect(css).toContain(`var(--chat-${hook}, `);
+  }
+});
+
 test("joined icon-only buttons release their fixed block size", () => {
   const css = readCss("src/css/components/join.css");
 
