@@ -412,9 +412,9 @@ it("keeps focus inside a refreshed zone", async () => {
   await withAjax(async (view) => {
     await view.evaluate(`(() => {
       document.getElementById("appointments").innerHTML = '<button id="zone-action">Open</button>';
-      document.getElementById("zone-action").focus();
       press("refreshing-save");
     })()`);
+    await clickSelector(view, "#zone-action");
     await view.evaluate(`reply("")`);
     await waitForBrowser(view, `calls.length === 3`);
     await view.evaluate(`replyAt(1, "<p>fresh appointments</p>")`);
@@ -423,6 +423,28 @@ it("keeps focus inside a refreshed zone", async () => {
       await view.evaluate(`document.getElementById("appointments").getAttribute("tabindex")`),
     ).toBe("-1");
     await view.evaluate(`replyAt(2, "<p>fresh summary</p>")`);
+  });
+}, 60_000);
+
+it("keeps a refreshed focused submitter in the tab order", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      const button = document.getElementById("post-save");
+      document.getElementById("post").dataset.ajaxRefresh = "#post-save";
+      button.dataset.ajaxRefreshSrc = "zones/button";
+    })()`);
+    await clickSelector(view, "#post-save");
+    await view.evaluate(`reply("")`);
+    await waitForBrowser(view, `calls.length === 2`);
+    await view.evaluate(`replyAt(1, "<span>fresh button</span>")`);
+    await waitForBrowser(
+      view,
+      `document.getElementById("post-save").innerHTML === "<span>fresh button</span>"`,
+    );
+    expect(await view.evaluate(`document.activeElement?.id`)).toBe("post-save");
+    expect(
+      await view.evaluate(`document.getElementById("post-save").getAttribute("tabindex")`),
+    ).toBe(null);
   });
 }, 60_000);
 

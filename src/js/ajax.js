@@ -176,9 +176,10 @@ function refreshZone(zone) {
       const html = await response.text();
       // A slower stale answer must not overwrite a newer refresh.
       if (state.controller !== controller) return;
-      const focused = zone.contains(zone.getRootNode().activeElement);
+      const rootNode = zone.getRootNode();
+      const focused = zone.contains(rootNode.activeElement);
       zone.innerHTML = html;
-      if (focused) refocus(zone, true);
+      if (focused && !zone.contains(rootNode.activeElement)) refocus(zone, true);
     })
     .catch(() => {
       // A refresh failure leaves the current content in place.
