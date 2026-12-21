@@ -66,10 +66,11 @@ For post/redirect/get, answer the ajax request with `204` and an
 there with `location.assign()`, so `fetch` never downloads the destination
 first. Since the request carries `X-Requested-With`, one server middleware or
 helper can turn its redirect responses into `Actual-Location` answers and
-leave controllers unchanged. The header may be relative or absolute, including
-another origin. A plain redirect still works: `fetch` follows it, then the
-module navigates to the final URL, at the cost of loading the destination
-twice.
+leave controllers unchanged. Copying `Location` preserves its meaning: a
+relative header resolves against the submission URL, and an absolute URL may
+point to another origin. A plain redirect still works: `fetch` follows it,
+then the module navigates to the final URL, at the cost of loading the
+destination twice.
 
 When the update removes the focused element, such as the submit button of a
 re-rendered form, focus moves to the answer's first `aria-invalid="true"`

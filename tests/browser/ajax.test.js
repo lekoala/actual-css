@@ -38,10 +38,8 @@ const harness = `
       status,
       headers: { "Content-Type": type, ...headers },
     });
-    if (redirectedTo) {
-      Object.defineProperty(response, "redirected", { value: true });
-      Object.defineProperty(response, "url", { value: redirectedTo });
-    }
+    Object.defineProperty(response, "url", { value: redirectedTo ?? calls[index].url });
+    if (redirectedTo) Object.defineProperty(response, "redirected", { value: true });
     calls[index].resolve(response);
   };
   window.reply = (body, options) => replyAt(calls.length - 1, body, options);
@@ -320,11 +318,17 @@ it("follows a redirect like a native submission", async () => {
 
 it("follows Actual-Location without displaying the answer or fetching the destination", async () => {
   await withAjax(async (view) => {
-    await view.evaluate(`press("post-save")`);
+    await view.evaluate(`(() => {
+      document.getElementById("post").action = "nested/save";
+      press("post-save");
+    })()`);
     await view.evaluate(
-      `reply("<p>Ignored</p>", { headers: { "Actual-Location": "#server-next" } })`,
+      `reply("<p>Ignored</p>", { headers: { "Actual-Location": "../ajax.html#server-next" } })`,
     );
     await waitForBrowser(view, `location.hash === "#server-next"`);
+    expect(await view.evaluate("location.pathname.endsWith('/tests/browser/ajax.html')")).toBe(
+      true,
+    );
     expect(await view.evaluate("calls.length")).toBe(1);
     expect(await view.evaluate(`document.getElementById("out").textContent`)).toBe("initial");
     expect(await view.evaluate("events")).toEqual(["start:", "response:200"]);

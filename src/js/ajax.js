@@ -207,7 +207,7 @@ function connectForm(form) {
           response,
           target: configuredTarget(form, root),
         });
-        location.assign(destination);
+        location.assign(new URL(destination, response.url || url.href).href);
         return;
       }
       if (response.redirected) {
