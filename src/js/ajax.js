@@ -30,6 +30,29 @@ const BUSY = "aria-busy";
 const REDIRECT_HEADER = "Actual-Location";
 const ENCODINGS = new Set(["application/x-www-form-urlencoded", "multipart/form-data"]);
 const refreshStates = new WeakMap();
+const busyStates = new WeakMap();
+
+// A form submission and a zone refresh can overlap on the same element. The
+// first owner remembers the authored state; the last owner restores it.
+function holdBusy(el) {
+  let state = busyStates.get(el);
+  if (!state) {
+    state = { rest: el.getAttribute(BUSY), count: 0 };
+    busyStates.set(el, state);
+  }
+  state.count += 1;
+  el.setAttribute(BUSY, "true");
+}
+
+function releaseBusy(el) {
+  const state = busyStates.get(el);
+  if (!state) return;
+  state.count -= 1;
+  if (state.count > 0) return;
+  if (state.rest === null) el.removeAttribute(BUSY);
+  else el.setAttribute(BUSY, state.rest);
+  busyStates.delete(el);
+}
 
 function isFormElement(el) {
   return typeof HTMLFormElement !== "undefined" && el instanceof HTMLFormElement;
@@ -94,13 +117,17 @@ function configuredTarget(form, root) {
 // keyboard user starts over from the top. The answer says where to land: the
 // first invalid field, or an element the server marked with autofocus, which
 // the browser ignores in inserted HTML. A target with a tabindex catches the
-// rest; otherwise focus stays where the browser left it.
-function refocus(target) {
+// rest. Without a fallback, focus otherwise stays where the browser left it.
+function refocus(target, fallback = false) {
   // Two queries, not one list: an invalid field wins over an autofocus that
   // comes before it in the answer.
   const next = target.querySelector('[aria-invalid="true"]') ?? target.querySelector("[autofocus]");
   if (next) next.focus();
   else if (target.hasAttribute("tabindex")) target.focus();
+  else if (fallback) {
+    target.setAttribute("tabindex", "-1");
+    target.focus();
+  }
 }
 
 function display(form, root, response) {
@@ -131,13 +158,13 @@ function refreshZone(zone) {
 
   let state = refreshStates.get(zone);
   if (!state) {
-    state = { rest: zone.getAttribute(BUSY), controller: null };
+    state = { controller: null };
     refreshStates.set(zone, state);
   }
   state.controller?.abort();
   const controller = new AbortController();
   state.controller = controller;
-  zone.setAttribute(BUSY, "true");
+  holdBusy(zone);
 
   fetch(url, {
     headers: { Accept: "text/html", "X-Requested-With": "XMLHttpRequest" },
@@ -148,17 +175,17 @@ function refreshZone(zone) {
       if (!response.ok || !type.includes("text/html")) return;
       const html = await response.text();
       // A slower stale answer must not overwrite a newer refresh.
-      if (state.controller === controller) zone.innerHTML = html;
+      if (state.controller !== controller) return;
+      const focused = zone.contains(zone.getRootNode().activeElement);
+      zone.innerHTML = html;
+      if (focused) refocus(zone, true);
     })
     .catch(() => {
       // A refresh failure leaves the current content in place.
     })
     .finally(() => {
-      // Only the newest refresh owns the busy state it superseded.
-      if (state.controller !== controller) return;
-      if (state.rest === null) zone.removeAttribute(BUSY);
-      else zone.setAttribute(BUSY, state.rest);
-      refreshStates.delete(zone);
+      releaseBusy(zone);
+      if (state.controller === controller) refreshStates.delete(zone);
     });
 }
 
@@ -191,8 +218,8 @@ function connectForm(form) {
     pending = true;
     // Restored afterwards, not removed: an authored aria-busy="false" is what
     // keeps a last-child .spinner hidden at rest (busy.css).
-    const busy = [form, submitter].filter(Boolean).map((el) => [el, el.getAttribute(BUSY)]);
-    for (const [el] of busy) el.setAttribute(BUSY, "true");
+    const busy = [form, submitter].filter(Boolean);
+    for (const el of busy) holdBusy(el);
     const drafts = draftsOf(form);
     emit(EVENTS.ajaxStart, { submitter, target: configuredTarget(form, root) });
     try {
@@ -202,12 +229,18 @@ function connectForm(form) {
       if (response.ok) discardDrafts(drafts);
       const destination = response.headers.get(REDIRECT_HEADER);
       if (destination) {
+        const base = response.url || url.href;
+        const next = new URL(destination, base);
+        const local = next.protocol === "file:" && new URL(base).protocol === "file:";
+        if (next.protocol !== "http:" && next.protocol !== "https:" && !local) {
+          throw new TypeError(`Unsupported Actual-Location scheme: ${next.protocol}`);
+        }
         emit(EVENTS.ajaxResponse, {
           submitter,
           response,
           target: configuredTarget(form, root),
         });
-        location.assign(new URL(destination, response.url || url.href).href);
+        location.assign(next.href);
         return;
       }
       if (response.redirected) {
@@ -236,10 +269,7 @@ function connectForm(form) {
       }
     } finally {
       pending = false;
-      for (const [el, rest] of busy) {
-        if (rest === null) el.removeAttribute(BUSY);
-        else el.setAttribute(BUSY, rest);
-      }
+      for (const el of busy) releaseBusy(el);
     }
   };
 

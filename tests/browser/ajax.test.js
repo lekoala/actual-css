@@ -335,6 +335,19 @@ it("follows Actual-Location without displaying the answer or fetching the destin
   });
 }, 60_000);
 
+it("rejects a non-web Actual-Location scheme as an ajax error", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`press("post-save")`);
+    await view.evaluate(
+      `reply("", { headers: { "Actual-Location": "javascript:document.body.dataset.actualLocation='executed'" } })`,
+    );
+    await idle(view, "post");
+    expect(await view.evaluate("events")).toEqual(["start:", "error:"]);
+    expect(await view.evaluate(`document.body.dataset.actualLocation ?? null`)).toBe(null);
+    expect(await view.evaluate("location.hash")).toBe("");
+  });
+}, 60_000);
+
 it("closes the closest open dialog only on a successful answer", async () => {
   await withAjax(async (view) => {
     const open = `document.getElementById("save-dialog").open`;
@@ -392,6 +405,89 @@ it("refreshes selected zones from their own URLs after a success", async () => {
         document.getElementById("summary").getAttribute("aria-busy"),
       ]`),
     ).toEqual([null, "false"]);
+  });
+}, 60_000);
+
+it("keeps focus inside a refreshed zone", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      document.getElementById("appointments").innerHTML = '<button id="zone-action">Open</button>';
+      document.getElementById("zone-action").focus();
+      press("refreshing-save");
+    })()`);
+    await view.evaluate(`reply("")`);
+    await waitForBrowser(view, `calls.length === 3`);
+    await view.evaluate(`replyAt(1, "<p>fresh appointments</p>")`);
+    await waitForBrowser(view, `document.activeElement?.id === "appointments"`);
+    expect(
+      await view.evaluate(`document.getElementById("appointments").getAttribute("tabindex")`),
+    ).toBe("-1");
+    await view.evaluate(`replyAt(2, "<p>fresh summary</p>")`);
+  });
+}, 60_000);
+
+it("does not keep a refreshed form or submitter busy", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      const form = document.getElementById("refreshing");
+      form.dataset.ajaxRefresh = "#refreshing";
+      form.dataset.ajaxRefreshSrc = "zones/form";
+      form.setAttribute("aria-busy", "false");
+      press("refreshing-save");
+    })()`);
+    await view.evaluate(`reply("")`);
+    await waitForBrowser(view, `calls.length === 2`);
+    await view.evaluate(`replyAt(1, "<p>fresh form</p>")`);
+    await waitForBrowser(
+      view,
+      `document.getElementById("refreshing").innerHTML === "<p>fresh form</p>" &&` +
+        `document.getElementById("refreshing").getAttribute("aria-busy") === "false"`,
+    );
+  });
+
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      const button = document.getElementById("post-save");
+      document.getElementById("post").dataset.ajaxRefresh = "#post-save";
+      button.dataset.ajaxRefreshSrc = "zones/button";
+      button.setAttribute("aria-busy", "false");
+      press("post-save");
+    })()`);
+    await view.evaluate(`reply("")`);
+    await waitForBrowser(view, `calls.length === 2`);
+    await view.evaluate(`replyAt(1, "<span>fresh button</span>")`);
+    await waitForBrowser(
+      view,
+      `document.getElementById("post-save").innerHTML === "<span>fresh button</span>" &&` +
+        `document.getElementById("post-save").getAttribute("aria-busy") === "false"`,
+    );
+  });
+}, 60_000);
+
+it("coordinates a submission with a refresh already running on its submitter", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      const button = document.getElementById("post-save");
+      document.getElementById("post").dataset.ajaxRefresh = "#post-save";
+      button.dataset.ajaxRefreshSrc = "zones/button";
+      button.setAttribute("aria-busy", "false");
+      press("post-save");
+    })()`);
+    await view.evaluate(`replyAt(0, "")`);
+    await waitForBrowser(view, `calls.length === 2`);
+
+    await view.evaluate(`press("post-save")`);
+    await waitForBrowser(view, `calls.length === 3`);
+    await view.evaluate(`replyAt(1, "<span>fresh button</span>")`);
+    await waitForBrowser(
+      view,
+      `document.getElementById("post-save").innerHTML === "<span>fresh button</span>"`,
+    );
+    await view.evaluate(`replyAt(2, "", { status: 422 })`);
+    await waitForBrowser(
+      view,
+      `document.getElementById("post-save").getAttribute("aria-busy") === "false"`,
+    );
   });
 }, 60_000);
 

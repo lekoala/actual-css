@@ -66,18 +66,21 @@ For post/redirect/get, answer the ajax request with `204` and an
 there with `location.assign()`, so `fetch` never downloads the destination
 first. Since the request carries `X-Requested-With`, one server middleware or
 helper can turn its redirect responses into `Actual-Location` answers and
-leave controllers unchanged. Copying `Location` preserves its meaning: a
-relative header resolves against the submission URL, and an absolute URL may
-point to another origin. A plain redirect still works: `fetch` follows it,
-then the module navigates to the final URL, at the cost of loading the
-destination twice.
+leave controllers unchanged. Convert only redirects that confirm the save:
+turning another redirect into `204` reports success and discards drafts before
+navigation. Copying `Location` preserves its meaning: a relative header
+resolves against the response URL, which normally is the submission URL. An
+absolute `http` or `https` URL may point to another origin; in a web page,
+other schemes are rejected as ajax errors. A plain redirect still works:
+`fetch` follows it, then the module navigates to the final URL, at the cost of
+loading the destination twice.
 
 When the update removes the focused element, such as the submit button of a
 re-rendered form, focus moves to the answer's first `aria-invalid="true"`
 field, or else to an element marked `autofocus`, or else to the target if it
 has a `tabindex`. Focus outside the target is left alone.
 
-Every response reaches `actual:ajax-response` with
+A response reaches `actual:ajax-response` with
 `{ form, submitter, response, target }`, after the target update or before a
 redirect navigates; check `response.ok`. `target` is the element selected by
 `data-ajax-target`, or `null` without one. It remains the updated element even
@@ -146,7 +149,9 @@ anything else leaves the current content in place. The region carries
 restored, and a newer refresh aborts the previous one. The form does not wait
 for the regions: its busy state ends with the submission, and
 `actual:ajax-response` fires without waiting for the region requests. Inserted
-enhancement markup connects as usual.
+enhancement markup connects as usual. When focus disappears with the replaced
+content, an invalid or autofocused element in the answer receives it; otherwise
+the region itself receives focus with `tabindex="-1"`.
 
 ## Confirm, show errors, recover
 
