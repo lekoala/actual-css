@@ -293,8 +293,7 @@
     @media (width < 48rem) {
       .board-rail-toggle,
       .board-brand-name,
-      .board-topbar-extra,
-      .board-tabs-extra {
+      .board-topbar-extra {
         display: none;
       }
 
@@ -398,9 +397,9 @@
           </menu>
         </div>
         <div class="flyout-trigger">
-          <button class="btn ghost sm icon-only" type="button" id="account-trigger" data-enhance="flyout"
+          <button class="avatar sm danger" type="button" id="account-trigger" data-enhance="flyout"
             aria-expanded="false" aria-controls="account-menu" aria-label="Account">
-            <span class="avatar sm danger" aria-hidden="true">SR</span>
+            <span aria-hidden="true">SR</span>
           </button>
           <div class="flyout" id="account-menu" data-flyout-placement="bottom-end" hidden>
             <menu class="menu" aria-label="Account">
@@ -559,7 +558,7 @@
       <nav aria-label="Issue path">
         <ol class="breadcrumb">
           <li id="issue-epic"></li>
-          <li aria-current="page"><i id="issue-type-icon" aria-hidden="true"></i> <span id="issue-key"></span></li>
+          <li aria-current="page"><span><i id="issue-type-icon" aria-hidden="true"></i> <span id="issue-key"></span></span></li>
         </ol>
       </nav>
       <div class="cluster tight">
@@ -826,10 +825,15 @@
       ["WEB-1686", "deploy", "task", "Add a reviewer role to partner workspaces", 5, "medium", "RM"],
       ["WEB-1703", "deploy", "bug", "Slot times and the booking button share one line", 10, "medium", "ID"],
       ["WEB-1704", "deploy", "task", "Unify scrolling in the team calendar", 7, "medium", "ID"],
-    ].map(([key, column, type, title, age, priority, assignee, epic]) => ({ key, column, type, title, age, priority, assignee, epic }));
+    ].map(([key, column, type, title, age, priority, assignee, epic]) => ({ key, column, type, title, age, created: age + 30, priority, assignee, epic }));
 
-    // Only one issue carries a conversation; the others show their history.
-    const conversations = {
+    const descriptions = {
+      "WEB-1212": "Bring the slot picker from the design review to the public pages, on mobile first.",
+    };
+
+    // One issue starts with a conversation; activityOf() gives the others
+    // their history on first read, so a comment or a move adds to it.
+    const activity = {
       "WEB-1212": [
         { event: "Sam Reyes moved this issue from Selected to In progress", when: "3 months ago" },
         { by: "SR", when: "3 months ago", mentions: ["Ada Morgan", "Rin Moreau"], text: "let me know what you think", link: "Slot picker demo" },
@@ -850,6 +854,7 @@
     let nextKey = 1714;
 
     const byKey = (key) => issues.find((issue) => issue.key === key);
+    const columnName = (id) => columns.find((column) => column.id === id).name;
     const ageLabel = (days) => days < 30 ? `${days}d` : `${Math.round(days / 30)}mo`;
     const ageIntent = (days) => days > 60 ? "danger" : days > 14 ? "warning" : "";
 
@@ -958,13 +963,16 @@
       return fragment;
     }
 
+    function activityOf(issue) {
+      return (activity[issue.key] ??= [
+        { event: "Sam Reyes created this issue", when: `${ageLabel(issue.created)} ago` },
+        { event: `Moved to ${columnName(issue.column)}`, when: `${ageLabel(issue.age)} ago` },
+      ]);
+    }
+
     function renderActivity(issue) {
-      const items = conversations[issue.key] ?? [
-        { event: `Sam Reyes created this issue`, when: `${ageLabel(issue.age + 30)} ago` },
-        { event: `Moved to ${columns.find((c) => c.id === issue.column).name}`, when: `${ageLabel(issue.age)} ago` },
-      ];
       const filter = dialog.querySelector('[name="activity"]:checked').value;
-      document.getElementById("issue-activity").replaceChildren(...items
+      document.getElementById("issue-activity").replaceChildren(...activityOf(issue)
         .filter((item) => filter === "all" || (filter === "history") === Boolean(item.event))
         .map((item) => {
           if (item.event) {
@@ -1008,21 +1016,33 @@
         }));
     }
 
-    function renderStatusMenu(issue) {
-      const menu = document.getElementById("status-menu");
-      menu.replaceChildren(...columns.map((column) => {
+    const statusMenu = document.getElementById("status-menu");
+
+    // Built once: replacing the items on a move would drop the focused one.
+    function renderStatusMenu() {
+      statusMenu.replaceChildren(...columns.map((column) => {
         const li = document.createElement("li");
         li.setAttribute("role", "none");
         const item = document.createElement("button");
         item.className = "menu-item";
         item.type = "button";
         item.setAttribute("role", "menuitemradio");
-        item.setAttribute("aria-checked", String(column.id === issue.column));
+        item.dataset.column = column.id;
         item.textContent = column.name;
-        item.addEventListener("click", () => moveIssue(issue, column));
+        item.addEventListener("click", () => moveIssue(current, column));
         li.append(item);
         return li;
       }));
+    }
+
+    function renderStatus(issue) {
+      document.getElementById("issue-status").textContent = columnName(issue.column);
+      const age = document.getElementById("issue-age");
+      age.className = `badge sm ${ageIntent(issue.age)}`;
+      age.textContent = `${issue.age} days in column`;
+      for (const item of statusMenu.querySelectorAll("[data-column]")) {
+        item.setAttribute("aria-checked", String(item.dataset.column === issue.column));
+      }
     }
 
     function openIssue(key) {
@@ -1042,20 +1062,14 @@
       document.getElementById("issue-type-icon").className = `ti ${types[issue.type].icon} type-${issue.type}`;
       document.getElementById("issue-key").textContent = issue.key;
       document.getElementById("issue-title").textContent = issue.title;
-      document.getElementById("issue-description").textContent = conversations[issue.key]
-        ? "Bring the slot picker from the design review to the public pages, on mobile first."
-        : "No description yet.";
-      document.getElementById("issue-status").textContent = columns.find((c) => c.id === issue.column).name;
-      const age = document.getElementById("issue-age");
-      age.className = `badge sm ${ageIntent(issue.age)}`;
-      age.textContent = `${issue.age} days in column`;
+      document.getElementById("issue-description").textContent = descriptions[issue.key] ?? "No description yet.";
       document.getElementById("issue-assignee").replaceChildren(person(issue.assignee));
       document.getElementById("issue-reporter").replaceChildren(person("AM"));
       const priority = priorities[issue.priority];
       document.getElementById("issue-priority").innerHTML =
         `<i class="ti ${priority.icon} priority-${issue.priority}" aria-hidden="true"></i> ${priority.label}`;
-      document.getElementById("issue-created").textContent = `${ageLabel(issue.age + 30)} ago`;
-      renderStatusMenu(issue);
+      document.getElementById("issue-created").textContent = `${ageLabel(issue.created)} ago`;
+      renderStatus(issue);
       renderActivity(issue);
       if (!dialog.open) dialog.showModal();
       dialog.querySelector(".issue-main").scrollTop = 0;
@@ -1063,10 +1077,15 @@
 
     function moveIssue(issue, column) {
       if (issue.column === column.id) return;
+      activityOf(issue).push({
+        event: `Sam Reyes moved this issue from ${columnName(issue.column)} to ${column.name}`,
+        when: "just now",
+      });
       issue.column = column.id;
       issue.age = 0;
       renderBoard();
-      if (current === issue) openIssue(issue.key);
+      renderStatus(issue);
+      renderActivity(issue);
       document.dispatchEvent(new CustomEvent("actual:status", {
         detail: { message: `${issue.key} moved to ${column.name}.`, intent: "success" },
       }));
@@ -1092,7 +1111,7 @@
       event.preventDefault();
       const text = event.currentTarget.elements.comment.value.trim();
       if (!text) return;
-      (conversations[current.key] ??= []).push({ by: "SR", when: "just now", text });
+      activityOf(current).push({ by: "SR", when: "just now", text });
       event.currentTarget.reset();
       renderActivity(current);
     });
@@ -1160,7 +1179,7 @@
       if (createDialog.returnValue === "create") {
         const data = new FormData(form);
         const key = `WEB-${nextKey++}`;
-        issues.push({ key, column: data.get("column"), type: data.get("type"), title: data.get("title"), age: 0, priority: "medium", assignee: "SR" });
+        issues.push({ key, column: data.get("column"), type: data.get("type"), title: data.get("title"), age: 0, created: 0, priority: "medium", assignee: "SR" });
         renderBoard();
         renderSearchIndex();
         document.dispatchEvent(new CustomEvent("actual:status", { detail: { message: `${key} created.`, intent: "success" } }));
@@ -1185,6 +1204,7 @@
     try { setRail(localStorage.getItem("issue-board-rail") === "1"); } catch {}
 
     renderPeople();
+    renderStatusMenu();
     renderBoard();
     renderSearchIndex();
   </script>
