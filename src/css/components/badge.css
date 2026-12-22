@@ -113,15 +113,22 @@
 .badge.count {
   --badge-pad-x: calc(var(--badge-size) / 6);
   font-variant-numeric: tabular-nums;
-  /* Line-height 1 centres the font's em box, whose ascent outweighs its
-     descent: digits sat about 1px low. Trimming the line to cap height and
-     baseline centres the digits themselves. text-box does not apply to a flex
-     container, and a count holds text only, so it is a block that centres
-     its line. Without text-box support it renders as the flex badge did. */
-  display: inline-block;
-  align-content: center;
-  text-align: center;
-  text-box: trim-both cap alphabetic;
+}
+
+/* Line-height 1 centres the font's em box, whose ascent outweighs its descent:
+   digits sat about 1px low. Trimming the line to cap height and baseline
+   centres the digits themselves. text-box does not apply to a flex container,
+   and a count holds text only, so it is a block that centres its line.
+   why @supports: Chromium 120-122 and Safari 17.0-17.3 ignore align-content on
+   a block, so an unguarded inline-block put the digits at the top of the disc.
+   Without text-box the count stays the flex badge. */
+@supports (text-box: trim-both cap alphabetic) {
+  .badge.count {
+    display: inline-block;
+    align-content: center;
+    text-align: center;
+    text-box: trim-both cap alphabetic;
+  }
 }
 
 /* A counter overlaid on something is compact: it marks the thing rather than
