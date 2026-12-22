@@ -88,9 +88,12 @@
   margin-block: 0;
 }
 
-/* Two neighbours stay flush: the text beside the icon, and an admonition's
-   body under its title bar. A .close sets its own margins below. */
-.alert > :not(.alert-icon, .alert-title) + * {
+/* Three neighbours stay flush: the text beside the icon, the text beside a
+   leading .close, and an admonition's body under its title bar. A .close sets
+   its own margins below.
+   why :where(): the rule stays at one class, so an author class on a child can
+   still set its margin. */
+.alert > :not(:where(.alert-icon, .alert-title, .close:first-child)) + * {
   margin-block-start: var(--space-10);
 }
 

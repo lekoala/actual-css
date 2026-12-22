@@ -46,6 +46,9 @@ it("spaces content blocks and keeps the icon and title bar neighbours flush", as
         title: start("#plain > strong"),
         body: start("#plain > p"),
         admonitionBody: start("#admonition > .alert-body"),
+        leadingClose: start("#leading-close > p"),
+        middleClose: start("#middle-close > p"),
+        author: start("#author-margin > p"),
       };
     })()`);
 
@@ -53,6 +56,10 @@ it("spaces content blocks and keeps the icon and title bar neighbours flush", as
     expect(margins.body).toBe(margins.step);
     expect(margins.title).toBe("0px");
     expect(margins.admonitionBody).toBe("0px");
+    expect(margins.leadingClose).toBe("0px");
+    expect(margins.middleClose).toBe(margins.step);
+    // Trap: a second class in the spacing rule outranked an author's own margin.
+    expect(margins.author).toBe("33px");
   });
 });
 

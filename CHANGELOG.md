@@ -30,6 +30,7 @@
 - `--chat-gap`, `--chat-max-size` and `--chat-avatar-align` are fallback-only, so a thread can set them for every `.chat` inside.
 - `.badge.count` on an `.indicator-item` is compact (1rem, 11px digits) unless a size class says otherwise.
 - `.badge.count` is a block with `text-box` trim, so its digits are centred rather than the font's em box; it holds text only.
+- `.alert` drops the block margins of every direct child, so an `.alert-title` on a heading or paragraph no longer adds the browser's.
 - `.app-nav` labelled side rows follow the density through `--control-size` (38px by default, 32px in `.compact`, 44px in `.spacious`) instead of the bar's touch height.
 - `.app-nav` labelled side rows take the `.nav-link` gap and inline padding, so a `.nav-list` in a nav section lines up with them.
 - `.app-nav` `aria-current="true"` takes the `.nav-link` tint in labelled side navigation; the rail and the bottom bar keep the selected fill.

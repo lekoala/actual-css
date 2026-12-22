@@ -10,6 +10,7 @@
   <style>
     body { padding: 1rem; }
     /* Taller than one line, shorter than title + body: the contract. */
+    .author-margin { margin-block-start: 33px; }
     .tall { --alert-icon-size: 2.5rem; }
     .stretched { block-size: 12rem; }
     /* Alignment cases: the derived offset must follow each hook. */
@@ -70,6 +71,19 @@
       <i class="alert-icon" aria-hidden="true"></i>
       <div>Message</div>
       <button type="button" class="close" aria-label="Dismiss"></button>
+    </div>
+    <div class="alert" id="leading-close">
+      <button class="close" type="button" aria-label="Dismiss"></button>
+      <p>Body</p>
+    </div>
+    <div class="alert" id="middle-close">
+      <strong>Title</strong>
+      <button class="close" type="button" aria-label="Dismiss"></button>
+      <p>Body</p>
+    </div>
+    <div class="alert" id="author-margin">
+      <strong>Title</strong>
+      <p class="author-margin">Body</p>
     </div>
     <div class="alert admonition" id="admonition">
       <div class="alert-title">
