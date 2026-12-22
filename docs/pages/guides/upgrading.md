@@ -7,6 +7,61 @@ sections in order when skipping a release.
 
 **Related terms:** migration, breaking changes, update, version.
 
+## 0.24 to 0.25
+
+### Ajax redirects that stay in place
+
+A `data-enhance="ajax"` form with `data-ajax-target` no longer navigates after
+a redirect when the final page contains an element with the target's `id`: that
+element's content replaces the target's, and the URL does not change. To keep
+the navigation, answer with a 2xx and an `Actual-Location` header instead of a
+redirect, or select a target that has no `id`. See [Ajax submission](../forms/ajax.md).
+
+### Button and chat hooks have no default value
+
+`--btn-min-size`, `--chat-gap`, `--chat-max-size` and `--chat-avatar-align`
+are no longer declared on their component. Search application CSS for them read
+without a fallback and give it the component's default:
+
+```css
+.toolbar .btn.square {
+  inline-size: var(--btn-min-size, var(--control-size));
+}
+```
+
+The chat defaults are `--space-30` for the gap, `min(85%, 40rem)` for the
+bubble size and `end` for the avatar alignment.
+
+### App navigation tiles and sections
+
+- Give every `.app-nav` tile an icon: without one, the bottom bar and the rail
+  no longer fill the current tile.
+- A `section` that is a direct child of `.app-nav` shows only in labelled side
+  navigation. Use another element for content the bottom bar or the rail must
+  keep.
+
+### Count badges hold text only
+
+`.badge.count` is no longer a flex container where the browser supports
+`text-box`. Remove `.count` from a badge that also holds an icon.
+
+### Rendering changes without an edit
+
+- The button and chat hooks above, set on a container, now reach every
+  component inside it; they used to be ignored there.
+- A `.btn` is never wider than its container.
+- `.alert` drops the block margins of its direct children, including an
+  `.alert-title` on a heading or paragraph.
+- A `.badge.count` on an `.indicator-item` is compact. Add `.sm` or `.lg` for a
+  larger one.
+- Labelled `.app-nav` side rows follow the density through `--control-size`, so
+  they are shorter by default. `.spacious` on the nav restores the touch height.
+- An `.app-nav` link with `aria-current="true"` is painted as current.
+- `.input` and `.select` in a `.join` share the free space, and a `.select`
+  fits its options.
+- A whole page answered to an ajax target is reduced to the content of the
+  element with the target's `id`, or of its `<body>` without a match.
+
 ## 0.23 to 0.24
 
 ### Switch knob transition

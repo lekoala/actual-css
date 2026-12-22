@@ -21,6 +21,7 @@
 - Dev: `shot:states --states touch` and `withBrowserPage(…, { touch: true })` emulate a touch screen, flipping `(hover: hover)` to none.
 
 ### Changed
+- A redirected `data-enhance="ajax"` form stays in place when the final page contains its target's `id`, instead of navigating.
 - `.app-nav` paints a tile with `aria-current="true"` as current, as `.nav-link` and `.tab` do for section navigation.
 - `.text-break` uses `overflow-wrap: anywhere`, so an unbroken string (URL, identifier) also wraps in a flex or grid item and in a `.btn`.
 - `.btn` is capped at its container's width.
