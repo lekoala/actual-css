@@ -117,6 +117,7 @@
    trailing cluster keeps it in flow, not the absolute corner overlay. */
 :where(dialog).modal > header {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-30);
@@ -158,14 +159,16 @@
   flex: none;
 }
 
-/* The header stays fixed while the body wrapper owns overflow. Without :has()
-   these drop individually and compact dialogs keep ordinary block flow. */
+/* Size from the content before applying the viewport cap. A flexible grid
+   row can stretch short forms to the cap in older WebKit. Only the body
+   may shrink, so the header stays visible while the body scrolls. */
 :where(dialog).modal[open]:has(> header) {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
 }
 
 :where(dialog).modal:has(> header) > :is(form, .stack) {
+  flex: auto;
   min-block-size: 0;
   max-block-size: none;
 }

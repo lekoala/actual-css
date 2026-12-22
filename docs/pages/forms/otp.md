@@ -36,6 +36,10 @@ Add exactly one visual `span` per expected character. Their count must match
 a numeric keyboard but does not enforce numeric input; validate the submitted
 value as usual.
 
+On iOS, use `required` with an exact-length `pattern` and matching `maxlength`
+to hide the caret beyond the last cell. The caret stays hidden while the code
+is valid and reappears when you delete a digit.
+
 The component follows shared `.sm` and `.lg` size through `--control-size` and
 `--control-font-size`.
 Use `aria-invalid="true"` for explicit invalid state, or place it in the

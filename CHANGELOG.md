@@ -4,6 +4,10 @@
 ### Added
 - `data-draft-keep` on a submit button: a 2xx answer to it, such as a preview, keeps the form's `data-draft` drafts.
 
+### Fixed
+- On iOS, `.otp` hides the trailing caret when a required code matches its full-length pattern.
+- `.modal` with a direct header sizes to short forms and keeps long forms scrollable in WebKit.
+
 ## [0.25.0] - 2026-12-22
 ### Added
 - `data-draft="key"`: a field of a `data-enhance="ajax"` form keeps its unsent value in `sessionStorage` until a 2xx answer, and restores it on return.

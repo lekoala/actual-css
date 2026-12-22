@@ -84,6 +84,15 @@
   -webkit-appearance: none;
 }
 
+/* iOS can paint the native caret outside the clip. With a required,
+   exact-length pattern, validity signals that the last cell is filled.
+   Keep the native editing caret on platforms that respect the clip. */
+@supports (-webkit-touch-callout: none) {
+  .otp > input[pattern][maxlength]:required:valid {
+    caret-color: transparent;
+  }
+}
+
 /* Deliberately no group ring: a box around all the cells reads as a second
    component. The caret already carries focus while the code is being typed,
    but it sits in the clipped input extension once every cell is filled, so

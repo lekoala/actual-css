@@ -24,6 +24,28 @@ const TIMEOUT = 60_000;
 const baseTest = (await browserAvailable()) ? test : test.skip;
 const it = (name, run) => baseTest(name, run, TIMEOUT);
 
+it("the iOS caret rule hides a complete code's caret until deletion", async () => {
+  // Desktop engines lack touch-callout. Exercise the actual rule with its
+  // platform gate open, including the empty and partially filled states.
+  const css = await Bun.file("src/css/forms/otp.css").text();
+  const enabled = css.replace("(-webkit-touch-callout: none)", "(display: grid)");
+  await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
+    const hidden = await view.evaluate(`(() => {
+      const style = document.createElement("style");
+      style.textContent = ${JSON.stringify(enabled)};
+      document.head.append(style);
+      const input = document.getElementById("otp-enabled-input");
+      input.required = true;
+      input.pattern = "[0-9]{4}";
+      return ["", "123", "1234", "123"].map(value => {
+        input.value = value;
+        return getComputedStyle(input).caretColor === "rgba(0, 0, 0, 0)";
+      });
+    })()`);
+    expect(hidden).toEqual([false, false, true, false]);
+  });
+});
+
 it("disabled OTP cells are visibly distinct from enabled", async () => {
   await withBrowserPage(
     fixtureUrl(FIXTURE),

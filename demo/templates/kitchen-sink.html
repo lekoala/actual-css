@@ -426,7 +426,7 @@
       <div class="field">
         <label class="field-label" for="otp">OTP code</label>
         <div class="otp">
-          <input id="otp" type="text" inputmode="numeric" maxlength="4">
+          <input id="otp" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required>
           <span></span><span></span><span></span><span></span>
         </div>
       </div>
@@ -617,7 +617,7 @@
       <button class="btn outline" commandfor="demoDrawer" command="show-modal"
         aria-haspopup="dialog" aria-controls="demoDrawer">Open drawer</button>
     </p>
-    <dialog class="modal" id="demoModal" style="max-inline-size:28rem" closedby="any"
+    <dialog class="modal" id="demoModal" style="--modal-size:28rem" closedby="any"
       aria-labelledby="demoModalTitle">
       <header>
         <h3 id="demoModalTitle">Rename project</h3>

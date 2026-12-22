@@ -13,6 +13,7 @@ const files = [
   "./tests/browser/control-geometry.test.js",
   "./tests/browser/cyberdeck.test.js",
   "./tests/browser/dialog-initial-focus.test.js",
+  "./tests/browser/dialog-size.test.js",
   "./tests/browser/dirty.test.js",
   "./tests/browser/field-treatments.test.js",
   "./tests/browser/grid.test.js",
