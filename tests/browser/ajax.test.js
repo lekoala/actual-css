@@ -888,6 +888,51 @@ it("a 422 echo keeps later edits against the original server value", async () =>
   });
 }, 60_000);
 
+// A preview echoes the sent text as the field's new default, and saves nothing:
+// a later visit renders the original value again and must find the draft.
+it("a 2xx to a data-draft-keep submitter keeps the draft until a real save", async () => {
+  await withAjax(async (view) => {
+    const body = `document.getElementById("edit-body").value`;
+    const answer = (text) =>
+      `reply('<form id="edit" action="save" method="post" data-enhance="ajax" data-ajax-target="#message">' +
+        '<textarea id="edit-body" name="body" data-draft="message:7">${text}</textarea>' +
+        '<button id="edit-preview" type="submit" data-draft-keep>Preview</button>' +
+        '<button id="edit-save" type="submit">Save</button></form>')`;
+    await view.evaluate(`(() => {
+      document.getElementById("edit").dataset.ajaxTarget = "#message";
+      document.getElementById("edit-save").dataset.draftKeep = "";
+      write("edit-body", "Previewed");
+      press("edit-save");
+    })()`);
+    await view.evaluate(answer("Previewed"));
+    await waitForBrowser(view, `events.length === 2`);
+    expect(await view.evaluate(`[${body}, draft("message:7")]`)).toEqual([
+      "Previewed",
+      "Previewed",
+    ]);
+
+    // A second preview, edited while it runs, still knows the original value.
+    await view.evaluate(`(() => {
+      write("edit-body", "Second");
+      press("edit-preview");
+      write("edit-body", "Third");
+    })()`);
+    await view.evaluate(answer("Second"));
+    await waitForBrowser(view, `events.length === 4 && ${body} === "Third"`);
+    await view.evaluate(rerenderEdit("Original"));
+    await waitForBrowser(view, `${body} === "Third"`);
+
+    // The other submitter saves: nothing comes back.
+    await view.evaluate(`(() => {
+      document.getElementById("edit").dataset.ajaxTarget = "#message";
+      press("edit-save");
+    })()`);
+    await view.evaluate(answer("Original"));
+    await waitForBrowser(view, `events.length === 6`);
+    expect(await view.evaluate(`[${body}, draft("message:7")]`)).toEqual(["Original", null]);
+  });
+}, 60_000);
+
 it("a 2xx answer discards what was sent, not what was typed during the request", async () => {
   await withAjax(async (view) => {
     await view.evaluate(`(() => { write("body", "First"); press("comment-send"); })()`);

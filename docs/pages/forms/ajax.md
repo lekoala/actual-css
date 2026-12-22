@@ -257,12 +257,21 @@ conversation, not the page: field ids repeat from one thread to the next.
   made during the request stays. Any other answer or a network failure keeps
   them. Disabled and unnamed fields keep their drafts, as do fields whose
   name and value were removed or replaced by a `formdata` listener.
+- `data-draft-keep` on a submit button keeps the drafts after its 2xx answer
+  too, for a preview or a recalculation that saves nothing. The answer may
+  re-render the form with the submitted text:
+
+  ```html
+  <button class="btn" type="submit" name="action" value="preview" data-draft-keep>Preview</button>
+  <button class="btn primary" type="submit" name="action" value="send">Send</button>
+  ```
+
 - A `422` answer can return the submitted text or an initially empty field.
   The latest draft appears beside the server error, including edits made
   during the request. Without JavaScript the server must refill the field.
 - A submission left to the browser discards the drafts, since the server
-  answers it as it would without JavaScript. A `method="dialog"` submission
-  keeps them.
+  answers it as it would without JavaScript, `data-draft-keep` included. A
+  `method="dialog"` submission keeps them.
 - A draft returns to a field rendered with the value it started from or the
   last value a 2xx answer saved. Any other value, such as a message edited
   elsewhere, drops it. Typing one of those values back, or resetting the

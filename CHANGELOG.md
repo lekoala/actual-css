@@ -1,6 +1,8 @@
 # Actual CSS Changelog
 
 ## [Unreleased]
+### Added
+- `data-draft-keep` on a submit button: a 2xx answer to it, such as a preview, keeps the form's `data-draft` drafts.
 
 ## [0.25.0] - 2026-12-22
 ### Added

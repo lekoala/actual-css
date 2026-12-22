@@ -9,7 +9,8 @@
  * A 2xx answer means saved: ajax discards the drafts it sent before showing
  * the answer. A submission ajax leaves to the browser discards them too, since
  * the native contract applies there: the server refills its form. A dialog
- * submission sends nothing and keeps them.
+ * submission sends nothing and keeps them, and so does a submitter with
+ * data-draft-keep: its answer, such as a preview, saves nothing.
  *
  * The key names the conversation, not the page ("comment:thread-42"): an id
  * repeats from one thread to the next, and the draft would follow it. One key
@@ -26,9 +27,10 @@ const TEXT_TYPES = new Set(["text", "search", "email", "url", "tel"]);
 
 // The last value a 2xx answer accepted, per field still on the page.
 const savedValues = new WeakMap();
-// A 422 can echo rejected text as the new default. Keep the original base
-// for later edits and reloads, scoped to the fields inserted by that answer.
-const rejectedBases = new WeakMap();
+// An answer that saved nothing (a 422, a preview) can echo the sent text as the
+// new default. Keep the original base for later edits and reloads, scoped to
+// the fields inserted by that answer.
+const keptBases = new WeakMap();
 
 // Checked on every use, not only at connection: a type or key can change
 // after the fact, and a password must never reach storage.
@@ -70,7 +72,7 @@ function save(field) {
   const key = draftKey(field);
   if (!key) return;
   const { value } = field;
-  const base = rejectedBases.get(field) ?? field.defaultValue;
+  const base = keptBases.get(field) ?? field.defaultValue;
   const saved = savedValues.get(field);
   store(key, value === base || value === saved ? null : { base, saved, value });
 }
@@ -79,7 +81,7 @@ function restore(field) {
   const key = draftKey(field);
   const draft = key && read(key);
   if (!draft) return;
-  const base = rejectedBases.get(field) ?? field.defaultValue;
+  const base = keptBases.get(field) ?? field.defaultValue;
   if (base !== draft.base && base !== draft.saved) {
     store(key, null);
     return;
@@ -146,14 +148,15 @@ export function sentDrafts(drafts, data) {
   return drafts.filter(({ name, value }) => data.getAll(name).includes(value));
 }
 
-export function keepRejectedDrafts(target, sent) {
+/** After display: the fields an unsaved answer re-rendered keep their drafts. */
+export function keepDrafts(target, sent) {
   if (!sent.length) return;
   for (const field of target.querySelectorAll("[data-draft]")) {
     const key = draftKey(field);
     if (!sent.some((item) => item.key === key && item.value === field.defaultValue)) continue;
     const draft = read(key);
     if (draft) {
-      rejectedBases.set(field, draft.base);
+      keptBases.set(field, draft.base);
       savedValues.set(field, draft.saved);
     }
   }

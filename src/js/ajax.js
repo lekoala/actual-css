@@ -19,10 +19,11 @@
  * navigates without fetching the destination first. Everything else only
  * reaches the events.
  * Meaning stays opt-in: data-ajax-close treats a 2xx answer as success for its
- * dialog, and data-draft fields (draft.js) take it as saved.
+ * dialog, and data-draft fields (draft.js) take it as saved, unless the
+ * submitter has data-draft-keep.
  */
 
-import { discardDrafts, draftsOf, keepRejectedDrafts, sentDrafts } from "./draft.js";
+import { discardDrafts, draftsOf, keepDrafts, sentDrafts } from "./draft.js";
 import { registerEnhancement } from "./enhance.js";
 import { EVENTS } from "./events.js";
 import { submissionSetting, submissionTarget } from "./form-submission.js";
@@ -244,7 +245,8 @@ function connectForm(form) {
       const response = await fetch(url, { ...init, signal: lifetime.signal });
       // Before display: a form re-rendered by the answer must not restore
       // what was just saved.
-      if (response.ok) discardDrafts(drafts);
+      const saved = response.ok && !submitter?.hasAttribute("data-draft-keep");
+      if (saved) discardDrafts(drafts);
       const destination = response.headers.get(REDIRECT_HEADER);
       if (destination && response.ok) {
         const base = response.url || url.href;
@@ -287,7 +289,7 @@ function connectForm(form) {
       if (target && answer) {
         cancelRefresh(target);
         replaceHTML(target, extractAnswer(answer, target.id).html);
-        if (response.status === 422) keepRejectedDrafts(target, drafts);
+        if (!saved) keepDrafts(target, drafts);
         displayedTarget = target;
       }
       if (response.ok) refreshZones(form, root, answer);
