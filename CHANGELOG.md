@@ -1,6 +1,8 @@
 # Actual CSS Changelog
 
 ## [Unreleased]
+
+## [0.25.0] - 2026-12-22
 ### Added
 - `data-draft="key"`: a field of a `data-enhance="ajax"` form keeps its unsent value in `sessionStorage` until a 2xx answer, and restores it on return.
 - `actual:draft-restore` event, dispatched by a `data-draft` field whose stored value was put back.
