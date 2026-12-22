@@ -14,6 +14,8 @@ import { expect, test } from "bun:test";
 import {
   browserAvailable,
   fixtureUrl,
+  pressKey,
+  tapSelector,
   waitForBrowser,
   withBrowserPage,
 } from "../../scripts/utils/browser.js";
@@ -24,25 +26,37 @@ const TIMEOUT = 60_000;
 const baseTest = (await browserAvailable()) ? test : test.skip;
 const it = (name, run) => baseTest(name, run, TIMEOUT);
 
-it("the iOS caret rule hides a complete code's caret until deletion", async () => {
-  // Desktop engines lack touch-callout. Exercise the actual rule with its
-  // platform gate open, including the empty and partially filled states.
+it("the iOS caret stays hidden through refocus, deletion and re-entry", async () => {
+  // Desktop engines lack touch-callout. Exercise the rule with its gate open.
   const css = await Bun.file("src/css/forms/otp.css").text();
   const enabled = css.replace("(-webkit-touch-callout: none)", "(display: grid)");
   await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
-    const hidden = await view.evaluate(`(() => {
+    await view.evaluate(`(() => {
       const style = document.createElement("style");
       style.textContent = ${JSON.stringify(enabled)};
       document.head.append(style);
-      const input = document.getElementById("otp-enabled-input");
-      input.required = true;
-      input.pattern = "[0-9]{4}";
-      return ["", "123", "1234", "123"].map(value => {
-        input.value = value;
-        return getComputedStyle(input).caretColor === "rgba(0, 0, 0, 0)";
-      });
     })()`);
-    expect(hidden).toEqual([false, false, true, false]);
+    const active = 'document.activeElement?.id === "otp-enabled-input"';
+    const check = async (value) => {
+      await waitForBrowser(view, `${active} && document.activeElement.value === "${value}"`);
+      expect(await view.evaluate("getComputedStyle(document.activeElement).caretColor")).toBe(
+        "rgba(0, 0, 0, 0)",
+      );
+    };
+    await tapSelector(view, "#otp-enabled > span");
+    await check("");
+    await view.cdp("Input.insertText", { text: "1234" });
+    await check("1234");
+    await pressKey(view, "Tab");
+    await waitForBrowser(view, `!(${active})`);
+    await tapSelector(view, "#otp-enabled > span:last-child");
+    await check("1234");
+    // A tap on the last glyph can land on either side of it.
+    await pressKey(view, "End", { windowsVirtualKeyCode: 35 });
+    await pressKey(view, "Backspace", { windowsVirtualKeyCode: 8 });
+    await check("123");
+    await view.cdp("Input.insertText", { text: "5" });
+    await check("1235");
   });
 });
 

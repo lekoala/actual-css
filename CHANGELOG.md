@@ -5,7 +5,7 @@
 - `data-draft-keep` on a submit button: a 2xx answer to it, such as a preview, keeps the form's `data-draft` drafts.
 
 ### Fixed
-- On iOS, `.otp` hides the trailing caret when a required code matches its full-length pattern.
+- On iOS, `.otp` keeps the caret hidden throughout editing so it cannot appear beyond the last cell.
 - `.modal` with a direct header sizes to short forms and keeps long forms scrollable in WebKit.
 
 ## [0.25.0] - 2026-12-22

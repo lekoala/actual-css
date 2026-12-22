@@ -84,21 +84,17 @@
   -webkit-appearance: none;
 }
 
-/* iOS can paint the native caret outside the clip. With a required,
-   exact-length pattern, validity signals that the last cell is filled.
-   Keep the native editing caret on platforms that respect the clip. */
+/* iOS paints the native caret outside the clip and can leave it visible
+   after deletion and re-entry if its color changes with validity. */
 @supports (-webkit-touch-callout: none) {
-  .otp > input[pattern][maxlength]:required:valid {
+  .otp > input {
     caret-color: transparent;
   }
 }
 
-/* Deliberately no group ring: a box around all the cells reads as a second
-   component. The caret already carries focus while the code is being typed,
-   but it sits in the clipped input extension once every cell is filled, so
-   the focused edge must be unambiguous on its own — hence the doubled width,
-   not only the color swap. Width is safe to change: box-sizing is border-box
-   and the cells have a fixed inline/block size, so nothing reflows.
+/* The cell edges must signal focus even without a visible caret. Doubling
+   the border width keeps that cue independent of color and avoids a second
+   ring around the group. Fixed border-box cells prevent reflow.
 
    The <input> must be the first direct child, with one cell <span> per
    character after it: the state rules select the cells as following siblings
