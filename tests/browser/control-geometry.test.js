@@ -85,6 +85,38 @@ it("a narrow join shrinks the field and keeps the button inside on one line", as
   });
 });
 
+// Trap: inline-size: auto on the field gave the group the input's intrinsic
+// width as its minimum, so it overflowed a narrow card or page.
+it("a join never pushes a narrow parent wider, and a button group keeps its width", async () => {
+  await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
+    const overflow = await view.evaluate(`(() => {
+      const right = (el) => el.getBoundingClientRect().right;
+      const past = (id) => {
+        const parent = document.getElementById(id);
+        return right(parent.querySelector(".input")) - right(parent);
+      };
+      return {
+        field: past("narrow-field"),
+        grid: past("narrow-grid"),
+        buttons: right(document.getElementById("crowded-last")) -
+          right(document.getElementById("crowded-join")),
+      };
+    })()`);
+    for (const [name, px] of Object.entries(overflow)) {
+      expect(px, name).toBeLessThanOrEqual(0.5);
+    }
+  });
+});
+
+it("an application class sizes a field in a join", async () => {
+  await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
+    const width = await view.evaluate(
+      `document.getElementById("app-quantity").getBoundingClientRect().width`,
+    );
+    expect(width).toBeCloseTo(90, 0);
+  });
+});
+
 it("a button matches the input height on its own, borders included", async () => {
   await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
     const m = await measure(view, [

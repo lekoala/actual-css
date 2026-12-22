@@ -37,6 +37,41 @@
     <button id="g-btn-narrow" class="btn" type="button">Go</button>
   </div>
 
+  <!-- The parents a group must not push wider: a .field grid and a nested
+       implicit grid track. The input asks for far more than it gets. -->
+  <div id="narrow-field" class="field" style="inline-size: 12rem">
+    <div class="join">
+      <span class="join-addon">w/</span>
+      <input class="input" size="60" aria-label="Input in a field">
+    </div>
+  </div>
+  <div id="narrow-grid" style="display: grid; inline-size: 12rem">
+    <div class="stack">
+      <div class="join">
+        <span class="join-addon">w/</span>
+        <input class="input" size="60" aria-label="Input in a grid">
+      </div>
+    </div>
+  </div>
+
+  <!-- An application class sizes a field in a join. -->
+  <style>.app-quantity { flex: none; inline-size: 90px; }</style>
+  <div class="field" style="inline-size: 30rem">
+    <div class="join">
+      <input id="app-quantity" class="input app-quantity" aria-label="Quantity" value="1">
+      <button class="btn" type="button">Add</button>
+    </div>
+  </div>
+
+  <!-- A crowded row: a group of buttons keeps them inside its own box. -->
+  <div style="display: flex; inline-size: min-content">
+    <div id="crowded-join" class="join">
+      <button class="btn" type="button">Previous</button>
+      <button id="crowded-last" class="btn" type="button">Following</button>
+    </div>
+    <button class="btn" type="button">Other</button>
+  </div>
+
   <div id="selects">
     <select id="d-plain" class="select" aria-label="Plain"><option>One</option></select>
     <select id="d-size-1" class="select" size="1" aria-label="Size 1"><option>One</option></select>
