@@ -98,11 +98,14 @@ it("cancels a waiting target submission when its form leaves for another reason"
     await view.evaluate(`(() => { press("tick-a-save"); press("tick-b-save"); })()`);
     expect(await view.evaluate("calls.length")).toBe(1);
 
-    await view.evaluate(`document.getElementById("tick-b").remove()`);
-    await view.evaluate(`new Promise(requestAnimationFrame)`);
+    await view.evaluate(`(() => {
+      window.originalA = document.getElementById("tick-a");
+      window.removedB = document.getElementById("tick-b");
+      removedB.remove();
+    })()`);
+    await waitForBrowser(view, `!removedB.hasAttribute("aria-busy")`);
     await view.evaluate(`replyAt(0, ${JSON.stringify(sheetAnswer("a done", "b open"))})`);
-    await waitForBrowser(view, `events.filter((name) => name.startsWith("response")).length === 1`);
-    await view.evaluate(`new Promise(requestAnimationFrame)`);
+    await waitForBrowser(view, `!originalA.hasAttribute("aria-busy")`);
     expect(await view.evaluate("calls.length")).toBe(1);
   });
 });
