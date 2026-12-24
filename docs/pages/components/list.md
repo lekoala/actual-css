@@ -240,7 +240,7 @@ The link keeps the row's hover, current, focus and forced-colors states.
     position: relative;
   }
 
-  .record-row > .list-item {
+  .list > .record-row > .list-item {
     padding-inline-end: calc(
       var(--list-item-pad-inline) +
       var(--record-row-action-inline-size) +
