@@ -10,7 +10,12 @@
  * property under test here, measured rather than asserted from the source.
  */
 import { expect, test } from "bun:test";
-import { browserAvailable, fixtureUrl, forceStates, withBrowserPage } from "../../scripts/utils/browser.js";
+import {
+  browserAvailable,
+  fixtureUrl,
+  forceStates,
+  withBrowserPage,
+} from "../../scripts/utils/browser.js";
 
 const FIXTURE = "tests/browser/list-item.html";
 const DENSITY_FIXTURE = "tests/browser/list-density.html";
@@ -227,7 +232,9 @@ it("keeps rhythm classes outside the row while density still retunes it", async 
 it("keeps the row hover when a sibling control is hovered", async () => {
   await withBrowserPage(fixtureUrl(DENSITY_FIXTURE), async (view) => {
     const background = () =>
-      view.evaluate(`getComputedStyle(document.querySelector("#hover-row .list-item")).backgroundColor`);
+      view.evaluate(
+        `getComputedStyle(document.querySelector("#hover-row .list-item")).backgroundColor`,
+      );
     const resting = await background();
 
     expect(await forceStates(view, { "#hover-row": ["hover"] })).toBe(1);

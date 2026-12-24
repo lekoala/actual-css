@@ -215,7 +215,9 @@ test("density contexts set rhythm and geometry, never typography", () => {
   for (const name of ["compact", "spacious"]) {
     const body = css.match(new RegExp(`\\.${name} \\{([^}]*)\\}`))[1];
     expect(body, name).not.toMatch(/font|--control-font-size/);
-    expect(body, name).toContain(`--density-gap: var(--space-${name === "compact" ? "20" : "50"});`);
+    expect(body, name).toContain(
+      `--density-gap: var(--space-${name === "compact" ? "20" : "50"});`,
+    );
   }
 });
 
