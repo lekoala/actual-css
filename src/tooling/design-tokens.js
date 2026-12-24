@@ -153,6 +153,7 @@ export const NOT_EXPORTED = {
   "fallback-only state hook, read at the point of use": ["state-selected-text"],
   "internal or plumbing": [
     "density-space",
+    "density-gap",
     "disabled-opacity",
     "indicator-offset",
     "choice-control-size",

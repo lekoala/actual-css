@@ -9,7 +9,7 @@
  * --list-item-min-size
  * --list-item-pad-block
  * --list-item-pad-inline
- * --list-item-gap
+ * --list-item-gap (fallback-only)
  * --list-current-inset-block
  * --list-divider
  * --list-radius
@@ -23,7 +23,6 @@
   /* why: a length, not a bare 0 — the dashed row does math with it, and a
      unitless 0 inside min()/calc() voids the declaration. */
   --list-item-pad-inline: 0px;
-  --list-item-gap: var(--gap);
   --list-divider: var(--border-width) solid var(--border);
 
   display: grid;
@@ -76,7 +75,10 @@
      --items-align so .items-start on the row or the list wins without
      outranking this selector — the opt-out for long supporting text. */
   align-items: var(--items-align, center);
-  gap: var(--list-item-gap);
+  /* Local anatomy, like the padding. Never var(--gap): that token is
+     inherited, so the --gap of a parent stack became the rhythm inside every
+     row. Density reaches the row through --density-gap instead. */
+  gap: var(--list-item-gap, var(--density-gap));
   min-block-size: var(--list-item-min-size);
   padding-block: var(--list-item-pad-block);
   padding-inline: var(--list-item-pad-inline);
@@ -144,7 +146,10 @@ a.list-item {
   text-decoration: none;
 }
 
-a.list-item:hover {
+/* Row-level hover as well as link hover: an independent control overlaid as
+   the link's sibling leaves the link without losing the row state. */
+a.list-item:hover,
+.list > li:hover > a.list-item {
   background: var(--surface-subtle);
 }
 

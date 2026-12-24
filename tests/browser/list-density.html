@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>List row density fixture</title>
+  <link rel="stylesheet" href="../../src/css/actual.full.css">
+</head>
+<body>
+  <ul class="list" id="default-list">
+    <li class="list-item"><span>Avatar</span><span class="list-item-content">Row</span><span>Trailing</span></li>
+  </ul>
+
+  <div class="stack loose">
+    <ul class="list" id="loose-list">
+      <li class="list-item"><span>Avatar</span><span class="list-item-content">Row</span><span>Trailing</span></li>
+    </ul>
+  </div>
+
+  <div class="compact">
+    <ul class="list" id="compact-list">
+      <li class="list-item"><span>Avatar</span><span class="list-item-content">Row</span><span>Trailing</span></li>
+    </ul>
+  </div>
+
+  <div class="spacious">
+    <ul class="list" id="spacious-list">
+      <li class="list-item"><span>Avatar</span><span class="list-item-content">Row</span><span>Trailing</span></li>
+    </ul>
+  </div>
+
+  <div style="--list-item-gap: 20px">
+    <ul class="list" id="override-list">
+      <li class="list-item"><span>Avatar</span><span class="list-item-content">Row</span><span>Trailing</span></li>
+    </ul>
+  </div>
+
+  <ul class="list">
+    <li id="hover-row">
+      <a class="list-item" href="#hover-row"><span class="list-item-content">Row</span></a>
+      <button class="btn sm" type="button">Mark as read</button>
+    </li>
+  </ul>
+</body>
+</html>

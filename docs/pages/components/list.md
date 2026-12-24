@@ -221,6 +221,84 @@ non-zero `--list-item-pad-inline`: without that gutter, the current indicator
 touches the leading region and the trailing touches the row edge. `.grouped`
 sets that gutter already.
 
+### Trailing action beside a navigable row
+
+**Related terms:** clickable row with button, stretched link, row opens record,
+mark as read, remove row.
+
+A row can open its record and still carry an independent trailing action. Do
+not put the button inside the link, and do not stretch a pseudo-element from a
+smaller title link over the row. Keep `.list-item` on the row link and make the
+`li` a two-track grid: the action sizes the second track, while the link spans
+both tracks and lays its content out on them with subgrid. The link keeps the
+row's hover, current, focus and forced-colors states.
+
+```html demo
+<style>
+  .list > .record-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .record-row-main {
+    display: flex;
+    align-items: center;
+    gap: var(--list-item-gap, var(--density-gap));
+    min-inline-size: 0;
+  }
+
+  .record-row-action {
+    grid-area: 1 / 2;
+    z-index: 1;
+    align-self: center;
+    margin-inline: var(--list-item-gap, var(--density-gap)) var(--list-item-pad-inline);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .record-row-action .btn {
+    pointer-events: auto;
+  }
+
+  /* The link runs under the action and reserves its real width. */
+  @supports (grid-template-columns: subgrid) {
+    .list > .record-row > .list-item {
+      display: grid;
+      grid-area: 1 / 1 / 2 / -1;
+      grid-template-columns: subgrid;
+      column-gap: 0;
+    }
+  }
+</style>
+
+<ul class="list grouped" style="max-inline-size: 34rem">
+  <li class="record-row">
+    <a class="list-item" href="#message-nadia">
+      <span class="record-row-main">
+        <span class="avatar sm"><abbr>NL</abbr></span>
+        <span class="list-item-content">
+          <strong class="list-item-title">Nadia Laurent</strong>
+          <span class="list-item-text">New message</span>
+        </span>
+      </span>
+    </a>
+    <span class="record-row-action">
+      <button class="btn sm outline" type="button">Mark as read</button>
+    </span>
+  </li>
+</ul>
+```
+
+The second track sizes itself to the action, so a translated text label needs
+no fixed width. Keep the leading regions inside `.record-row-main`: direct
+children of the link would become separate subgrid items. `pointer-events`
+keeps the gutter around the button on the row link instead of making the
+invisible overlay swallow those clicks. Without subgrid support the link stays
+in the first track — its fill stops before the action, but nothing overlaps.
+On a narrow row, a long text label can take much of the inline space; prefer an
+icon-only button with an accessible name there. Rows of navigation links can
+use the fixed-size [`.nav-list-actions`](navbar.md#row-actions) primitive instead.
+
 ### Completion beside a navigable row
 
 A task row both opens its record and completes it: two controls that must not
@@ -241,6 +319,8 @@ done task, todo item, check off).
   row's indicator. It follows `--list-item-pad-block` by default. Set it to
   `0` for a full-height indicator that follows the corners of a grouped row.
 - `--list-item-gap` controls spacing between the regions a row actually has.
+  Unset, it follows `--density-gap`: `.compact` and `.spacious` retune it,
+  while `.tight` and `.loose` stay outside the row's own anatomy.
 - `--list-divider` controls the inter-row dividers, and the leading divider on
   a bare list. `.grouped` replaces that leading divider with its shell border.
   The final row deliberately has no trailing divider.

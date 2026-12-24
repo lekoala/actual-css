@@ -55,6 +55,20 @@ describe("docs customizer CSS", () => {
     expect(css).not.toContain("--finish");
   });
 
+  test("density carries the inner component rhythm", () => {
+    const expected = {
+      compact: "var(--space-20)",
+      comfortable: "var(--space-30)",
+      spacious: "var(--space-50)",
+    };
+    for (const [density, gap] of Object.entries(expected)) {
+      expect(AXES.density.options[density].css["--density-gap"]).toBe(gap);
+    }
+    expect(cssText({ ...DEFAULTS, density: "spacious" })).toContain(
+      "--density-gap: var(--space-50);",
+    );
+  });
+
   // Density re-bound on every [data-theme] would stop an inherited density at
   // a palette-only island (tokens.css, Controls).
   test("density and font stay on :root, the other axes reach theme islands", () => {

@@ -49,6 +49,7 @@
      applications, and no future framework step can collide with them. */
   --gap: 0.75rem;
   --density-space: var(--space-40);
+  --density-gap: var(--space-30);
   --space-10: 0.25rem;
   --space-20: 0.5rem;
   --space-30: 0.75rem;

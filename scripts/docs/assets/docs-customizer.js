@@ -104,6 +104,7 @@
           css: {
             "--gap": "var(--space-20)",
             "--density-space": "var(--space-20)",
+            "--density-gap": "var(--space-20)",
             "--control-size": "var(--control-size-sm)",
             "--control-pad-x": "var(--control-pad-x-sm)",
             "--control-step-sm": "1",
@@ -116,6 +117,7 @@
           css: {
             "--gap": "var(--space-30)",
             "--density-space": "var(--space-40)",
+            "--density-gap": "var(--space-30)",
             "--control-size": "var(--control-size-md)",
             "--control-pad-x": "var(--control-pad-x-md)",
             "--control-step-sm": "0",
@@ -128,6 +130,7 @@
           css: {
             "--gap": "var(--space-50)",
             "--density-space": "var(--space-50)",
+            "--density-gap": "var(--space-50)",
             "--control-size": "var(--control-size-lg)",
             "--control-pad-x": "var(--control-pad-x-lg)",
             "--control-step-sm": "0",

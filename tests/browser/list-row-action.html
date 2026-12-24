@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>List row action fixture</title>
+  <link rel="stylesheet" href="../../src/css/actual.full.css">
+  <style>
+    body {
+      max-inline-size: 34rem;
+      margin: var(--space-40);
+    }
+
+    .list > .record-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .record-row-main {
+      display: flex;
+      align-items: center;
+      gap: var(--list-item-gap, var(--density-gap));
+      min-inline-size: 0;
+    }
+
+    .record-row-action {
+      grid-area: 1 / 2;
+      z-index: 1;
+      align-self: center;
+      margin-inline: var(--list-item-gap, var(--density-gap)) var(--list-item-pad-inline);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .record-row-action .btn {
+      pointer-events: auto;
+    }
+
+    @supports (grid-template-columns: subgrid) {
+      .list > .record-row > .list-item {
+        display: grid;
+        grid-area: 1 / 1 / 2 / -1;
+        grid-template-columns: subgrid;
+        column-gap: 0;
+      }
+    }
+
+    /* Same computed shape as an engine without subgrid. */
+    .list > .record-row.no-subgrid > .list-item {
+      display: flex;
+      grid-area: auto;
+      grid-template-columns: none;
+    }
+  </style>
+</head>
+<body>
+  <ul class="list grouped">
+    <li class="record-row" id="short-row">
+      <a class="list-item" href="#short-row">
+        <span class="record-row-main">
+          <span class="avatar sm"><abbr>NL</abbr></span>
+          <span class="list-item-content">
+            <strong class="list-item-title">Nadia Laurent</strong>
+            <span class="list-item-text">New message</span>
+          </span>
+        </span>
+      </a>
+      <span class="record-row-action">
+        <button class="btn sm outline" type="button">Mark as read</button>
+      </span>
+    </li>
+    <li class="record-row" id="long-row">
+      <a class="list-item" href="#long-row">
+        <span class="record-row-main">
+          <span class="avatar sm"><abbr>NL</abbr></span>
+          <span class="list-item-content">
+            <strong class="list-item-title">Nadia Laurent</strong>
+            <span class="list-item-text">New message with a longer supporting line that wraps</span>
+          </span>
+        </span>
+      </a>
+      <span class="record-row-action">
+        <button class="btn sm outline" type="button">Marquer comme lu maintenant</button>
+      </span>
+    </li>
+    <li class="record-row" id="icon-row">
+      <a class="list-item" href="#icon-row">
+        <span class="record-row-main">
+          <span class="avatar sm"><abbr>NL</abbr></span>
+          <span class="list-item-content">
+            <strong class="list-item-title">Nadia Laurent</strong>
+            <span class="list-item-text">New message</span>
+          </span>
+        </span>
+      </a>
+      <span class="record-row-action">
+        <button class="btn ghost sm icon-only" type="button" aria-label="Mark as read"><i aria-hidden="true">✓</i></button>
+      </span>
+    </li>
+    <li class="record-row no-subgrid" id="fallback-row">
+      <a class="list-item" href="#fallback-row">
+        <span class="record-row-main">
+          <span class="avatar sm"><abbr>NL</abbr></span>
+          <span class="list-item-content">
+            <strong class="list-item-title">Nadia Laurent</strong>
+            <span class="list-item-text">New message</span>
+          </span>
+        </span>
+      </a>
+      <span class="record-row-action">
+        <button class="btn sm outline" type="button">Mark as read</button>
+      </span>
+    </li>
+  </ul>
+</body>
+</html>
