@@ -215,6 +215,7 @@ test("density contexts set rhythm and geometry, never typography", () => {
   for (const name of ["compact", "spacious"]) {
     const body = css.match(new RegExp(`\\.${name} \\{([^}]*)\\}`))[1];
     expect(body, name).not.toMatch(/font|--control-font-size/);
+    expect(body, name).toContain(`--density-gap: var(--space-${name === "compact" ? "20" : "50"});`);
   }
 });
 
@@ -1607,6 +1608,10 @@ test("application lists provide optional regions without owning their controls",
   expect(rules).not.toContain("justify-self");
   // Read through --items-align: a literal value would outrank .items-start.
   expect(css).toContain("align-items: var(--items-align, center);");
+  // Row anatomy is fixed unless density or --list-item-gap retunes it; an
+  // inherited rhythm class must not become the gap inside every row.
+  expect(css).toContain("gap: var(--list-item-gap, var(--density-gap));");
+  expect(css).not.toContain("--list-item-gap: var(--gap);");
   expect(css).toContain("min-block-size: var(--list-item-min-size);");
   expect(css).toContain("border-block-start: var(--list-divider);");
   expect(css).not.toContain("border-block: var(--list-divider);");
@@ -1628,6 +1633,9 @@ test("application lists provide optional regions without owning their controls",
   expect(css).toMatch(/\.list-item-content \{[^}]*max-inline-size: 100%;/);
   expect(css).not.toMatch(/\.list-item-content \{[^}]*min-inline-size/);
   expect(css).toContain("a.list-item");
+  // Hover belongs to the row too: an independent overlaid sibling control must
+  // not make the link lose its state.
+  expect(css).toContain(".list > li:hover > a.list-item");
   // The divider is a real border, so it stays visible in forced colors without
   // a repaint block (CONTRIBUTING.md "Forced colors invariant").
   expect(css).not.toContain("@media (forced-colors: active)");

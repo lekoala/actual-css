@@ -377,6 +377,35 @@ tokens.
 
 → Foundations · Tokens (theme contract) · Guides · Tailwind (Map the palette to theme roles)
 
+### Make hover visible on a very dark solid fill / near-black primary
+
+Solid fills hover through `--hover-overlay-solid`, a dark wash by default. On a
+primary that is already near black, that wash can leave the hover almost
+unchanged. When dark solid fills are the rule in the theme, choose a light wash
+for every solid fill:
+
+```css
+[data-theme="brand"] {
+  --hover-overlay-solid: rgb(255 255 255 / 0.16);
+}
+```
+
+When only one intent is near black and the others are mid-tones, scope the
+light wash to that intent instead of reversing the hover direction of every
+fill:
+
+```css
+:is(.btn, .badge.solid).primary {
+  --hover-overlay-solid: rgb(255 255 255 / 0.16);
+}
+```
+
+Check the resting and hovered fills side by side in both schemes; the useful
+signal is a visible state change, not text contrast, which the intent ink already
+carries.
+
+→ Foundations · Tokens (theme contract)
+
 ### Use a custom font / webfont / typeface with a theme
 
 Load fonts in the application stylesheet with `@font-face` or a font service.

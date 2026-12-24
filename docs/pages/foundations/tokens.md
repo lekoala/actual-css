@@ -114,6 +114,7 @@ Surface tokens describe the canvas and elevation model. Components should prefer
 
   --border: hsl(260 15% 88%);
   --hover-overlay: hsl(260 20% 10% / 0.04);
+  --hover-overlay-solid: rgb(0 0 0 / 0.14);
 }
 ```
 
@@ -150,6 +151,10 @@ Surfaces are painted material and may be translucent. Two roles must stay opaque
 A theme with translucent surfaces overrides both with opaque values.
 
 `--border` separates surfaces: cards, tables, dividers, panels.
+`--hover-overlay` tints neutral hover fills; `--hover-overlay-solid` is the
+stronger state wash over solid buttons and badges. A very dark palette can make
+the default dark solid wash invisible; [use a light wash](./theming.md#make-hover-visible-on-a-very-dark-solid-fill-near-black-primary)
+when needed.
 `--border-control` is the resting edge that tells a control apart from the
 surface — checkboxes and radios, the unchecked switch track, choice cards, the
 color and file inputs. Text fields, OTP cells and join addons rest on
@@ -435,6 +440,7 @@ Density contexts swap shared rhythm and geometry, and never typography:
 .compact {
   --gap: var(--space-20);
   --density-space: var(--space-20);
+  --density-gap: var(--space-20);
   --control-size: var(--control-size-sm);
   --control-pad-x: var(--control-pad-x-sm);
 }
@@ -442,6 +448,7 @@ Density contexts swap shared rhythm and geometry, and never typography:
 .spacious {
   --gap: var(--space-50);
   --density-space: var(--space-50);
+  --density-gap: var(--space-50);
   --control-size: var(--control-size-lg);
   --control-pad-x: var(--control-pad-x-lg);
 }
@@ -455,8 +462,11 @@ Font size, icon size and font width stay put under density. A condensed table
 or panel is a typographic choice: set `font-stretch` on it in the application.
 
 Participation is opt-in and selective: controls consume `--control-size`
-and `--control-pad-x` for geometry; spacing helpers and rhythms consume `--density-space` and `--gap`;
-components whose size is intrinsic (badge, avatar, spinner, rating, key, prose,
+and `--control-pad-x` for geometry; spacing helpers and rhythms consume
+`--density-space`, `--density-gap` and `--gap`. `--density-space` carries the
+larger inset of a dense region; `--density-gap` carries the smaller rhythm
+inside a component, such as between the regions of a `.list-item`. Components
+whose size is intrinsic (badge, avatar, spinner, rating, key, prose,
 inline choice/switch) keep their own scales. A local component size overrides
 inherited density for the dimensions they share.
 

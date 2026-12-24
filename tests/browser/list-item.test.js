@@ -10,9 +10,10 @@
  * property under test here, measured rather than asserted from the source.
  */
 import { expect, test } from "bun:test";
-import { browserAvailable, fixtureUrl, withBrowserPage } from "../../scripts/utils/browser.js";
+import { browserAvailable, fixtureUrl, forceStates, withBrowserPage } from "../../scripts/utils/browser.js";
 
 const FIXTURE = "tests/browser/list-item.html";
+const DENSITY_FIXTURE = "tests/browser/list-density.html";
 const TIMEOUT = 60_000;
 const GAP = 16;
 
@@ -198,4 +199,48 @@ it("a row with no trailing region lets its content reach the end edge", async ()
     },
     { artifactName: "list-item-no-trailing" },
   );
+});
+
+it("keeps rhythm classes outside the row while density still retunes it", async () => {
+  await withBrowserPage(fixtureUrl(DENSITY_FIXTURE), async (view) => {
+    const gaps = await view.evaluate(`(() => {
+      const gap = (id) => getComputedStyle(document.querySelector('#' + id + ' .list-item')).columnGap;
+      return {
+        byDefault: gap("default-list"),
+        loose: gap("loose-list"),
+        compact: gap("compact-list"),
+        spacious: gap("spacious-list"),
+        override: gap("override-list"),
+      };
+    })()`);
+
+    expect(gaps).toEqual({
+      byDefault: "12px",
+      loose: "12px",
+      compact: "8px",
+      spacious: "24px",
+      override: "20px",
+    });
+  });
+});
+
+it("keeps the row hover when a sibling control is hovered", async () => {
+  await withBrowserPage(fixtureUrl(DENSITY_FIXTURE), async (view) => {
+    const background = () =>
+      view.evaluate(`getComputedStyle(document.querySelector("#hover-row .list-item")).backgroundColor`);
+    const resting = await background();
+
+    expect(await forceStates(view, { "#hover-row": ["hover"] })).toBe(1);
+
+    const hovered = await background();
+    expect(hovered).not.toBe(resting);
+    expect(hovered).toBe(
+      await view.evaluate(`(() => {
+        const probe = document.createElement("div");
+        probe.style.background = "var(--surface-subtle)";
+        document.body.append(probe);
+        return getComputedStyle(probe).backgroundColor;
+      })()`),
+    );
+  });
 });

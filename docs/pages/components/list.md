@@ -221,6 +221,77 @@ non-zero `--list-item-pad-inline`: without that gutter, the current indicator
 touches the leading region and the trailing touches the row edge. `.grouped`
 sets that gutter already.
 
+### Trailing action beside a navigable row
+
+**Related terms:** clickable row with button, stretched link, row opens record,
+mark as read, remove row.
+
+A row can open its record and still carry an independent trailing action. Do
+not put the button inside the link, and do not stretch a pseudo-element from a
+smaller title link over the row. Keep `.list-item` on the row link, reserve a
+trailing gutter on it, and overlay the action as its sibling against the `li`.
+The link keeps the row's hover, current, focus and forced-colors states.
+
+```html demo
+<style>
+  .record-row {
+    --record-row-action-inline-size: var(--control-size-sm);
+
+    position: relative;
+  }
+
+  .record-row > .list-item {
+    padding-inline-end: calc(
+      var(--list-item-pad-inline) +
+      var(--record-row-action-inline-size) +
+      var(--list-item-gap, var(--density-gap))
+    );
+  }
+
+  .record-row-action {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--list-item-pad-inline);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--record-row-action-inline-size);
+    pointer-events: none;
+  }
+
+  .record-row-action .btn {
+    pointer-events: auto;
+  }
+</style>
+
+<ul class="list grouped" style="max-inline-size: 34rem">
+  <li class="record-row">
+    <a class="list-item" href="#message-nadia">
+      <span class="avatar sm"><abbr>NL</abbr></span>
+      <span class="list-item-content">
+        <strong class="list-item-title">Nadia Laurent</strong>
+        <span class="list-item-text">New message</span>
+      </span>
+    </a>
+    <span class="record-row-action">
+      <button class="btn ghost sm icon-only"
+              type="button"
+              aria-label="Mark the message from Nadia Laurent as read">
+        <i class="ti ti-check" aria-hidden="true"></i>
+      </button>
+    </span>
+  </li>
+</ul>
+```
+
+The overlay needs a known inline size. Icon-only actions reuse the control
+size, as above. For a text button, set `--record-row-action-inline-size` to a
+column wide enough for the translated label. `pointer-events` keeps the gutter
+around the button on the row link instead of making the invisible overlay
+swallow those clicks. Rows of navigation links can use the fixed-size
+[`.nav-list-actions`](navbar.md#row-actions) primitive instead.
+
 ### Completion beside a navigable row
 
 A task row both opens its record and completes it: two controls that must not
@@ -241,6 +312,8 @@ done task, todo item, check off).
   row's indicator. It follows `--list-item-pad-block` by default. Set it to
   `0` for a full-height indicator that follows the corners of a grouped row.
 - `--list-item-gap` controls spacing between the regions a row actually has.
+  Unset, it follows `--density-gap`: `.compact` and `.spacious` retune it,
+  while `.tight` and `.loose` stay outside the row's own anatomy.
 - `--list-divider` controls the inter-row dividers, and the leading divider on
   a bare list. `.grouped` replaces that leading divider with its shell border.
   The final row deliberately has no trailing divider.

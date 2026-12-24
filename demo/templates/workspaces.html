@@ -111,6 +111,35 @@
       --list-item-pad-inline: var(--space-30);
     }
 
+    /* A record action is a sibling of its row link, never nested in it. The
+       link reserves the fixed icon-button gutter and keeps every row state. */
+    .ws-record-row {
+      position: relative;
+    }
+
+    .ws-record-row > .list-item {
+      padding-inline-end: calc(
+        var(--list-item-pad-inline) + var(--control-size-sm) +
+        var(--list-item-gap, var(--density-gap))
+      );
+    }
+
+    .ws-row-action {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: var(--list-item-pad-inline);
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: var(--control-size-sm);
+      pointer-events: none;
+    }
+
+    .ws-row-action :is(.btn, .flyout) {
+      pointer-events: auto;
+    }
+
     /* Narrow viewports stack instead of duplicating the nav into a drawer:
        one nav source, no second markup tree to keep in sync. */
     @media (max-width: 60rem) {
@@ -210,28 +239,26 @@
 
         <section aria-label="Workspaces">
           <ul class="list ws-master">
-            <li>
+            <li class="ws-record-row">
               <a class="list-item" href="#product-design" aria-current="page">
                 <span class="avatar sm primary" aria-hidden="true"><abbr>PD</abbr></span>
                 <span class="list-item-content">
                   <strong class="list-item-title">Product design</strong>
                   <span class="list-item-text">12 projects · Updated today</span>
                 </span>
-                <span class="list-item-trailing">
-                  <span class="flyout-trigger">
-                    <button class="btn ghost sm" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="ws-row-menu"
-                      id="ws-row-trigger" data-enhance="flyout" data-flyout-placement="bottom-end" aria-label="Workspace actions">
-                      <i class="ti ti-dots" aria-hidden="true"></i>
-                    </button>
-                    <menu class="flyout sm menu" role="menu" id="ws-row-menu" aria-labelledby="ws-row-trigger" hidden>
-                      <li><button class="menu-item" type="button" role="menuitem">Rename</button></li>
-                      <li><button class="menu-item" type="button" role="menuitem">Share</button></li>
-                      <li class="menu-separator" role="separator"></li>
-                      <li><button class="menu-item danger" type="button" role="menuitem">Archive</button></li>
-                    </menu>
-                  </span>
-                </span>
               </a>
+              <div class="ws-row-action flyout-trigger">
+                <button class="btn ghost sm icon-only" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="ws-row-menu"
+                  id="ws-row-trigger" data-enhance="flyout" data-flyout-placement="bottom-end" aria-label="Workspace actions">
+                  <i class="ti ti-dots" aria-hidden="true"></i>
+                </button>
+                <menu class="flyout sm menu" role="menu" id="ws-row-menu" aria-labelledby="ws-row-trigger" hidden>
+                  <li><button class="menu-item" type="button" role="menuitem">Rename</button></li>
+                  <li><button class="menu-item" type="button" role="menuitem">Share</button></li>
+                  <li class="menu-separator" role="separator"></li>
+                  <li><button class="menu-item danger" type="button" role="menuitem">Archive</button></li>
+                </menu>
+              </div>
             </li>
             <li>
               <a class="list-item" href="#marketing">

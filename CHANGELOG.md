@@ -3,10 +3,15 @@
 ## [Unreleased]
 ### Added
 - `data-draft-keep` on a submit button: a 2xx answer to it, such as a preview, keeps the form's `data-draft` drafts.
+- `--density-gap`: density-owned rhythm inside components, used by `.list-item` region spacing.
+- Docs: Theming covers a light `--hover-overlay-solid` wash for very dark solid fills.
+- Docs: List shows a navigable row with an independent overlaid trailing action.
 
 ### Fixed
 - On iOS, `.otp` keeps the caret hidden throughout editing so it cannot appear beyond the last cell.
 - `.modal` with a direct header sizes to short forms and keeps long forms scrollable in WebKit.
+- `.list-item` no longer inherits the `.tight` or `.loose` rhythm of a parent layout as its internal region gap.
+- `a.list-item` keeps its row hover when an independent sibling control in the `li` is hovered.
 
 ## [0.25.0] - 2026-12-22
 ### Added
