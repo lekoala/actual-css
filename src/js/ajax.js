@@ -34,7 +34,7 @@ const REDIRECT_HEADER = "Actual-Location";
 const ENCODINGS = new Set(["application/x-www-form-urlencoded", "multipart/form-data"]);
 const refreshStates = new WeakMap();
 const busyStates = new WeakMap();
-const formConnections = new WeakMap();
+const replacedForms = new WeakSet();
 const targetQueues = new WeakMap();
 
 // A form submission and a zone refresh can overlap on the same element. The
@@ -155,13 +155,9 @@ function extractAnswer(answer, id) {
 }
 
 function replaceHTML(el, html, fallback = false) {
-  // This update is the reason the forms inside leave the page, so their
-  // submissions survive the cleanup their removal is about to run.
-  for (const form of el.querySelectorAll("form")) {
-    for (const submission of formConnections.get(form)?.submissions ?? []) {
-      submission.surviveReplacement = true;
-    }
-  }
+  // This update is the reason the forms inside leave the page. Their cleanup
+  // consumes this mark once instead of aborting the requests already made.
+  for (const form of el.querySelectorAll("form")) replacedForms.add(form);
   const rootNode = el.getRootNode();
   const focused = el.contains(rootNode.activeElement);
   el.innerHTML = html;
@@ -240,65 +236,37 @@ function emitSubmission(submission, name, detail) {
   origin.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: { form, ...detail } }));
 }
 
-function createSubmission(connection, form, root, submitter, request) {
-  const submission = {
-    connection,
-    form,
-    root,
-    submitter,
-    request,
-    controller: new AbortController(),
-    state: "queued",
-    targetState: null,
-    surviveReplacement: false,
-    // Restored afterwards, not removed: an authored aria-busy="false" is what
-    // keeps a last-child .spinner hidden at rest (busy.css).
-    busy: [form, submitter].filter(Boolean),
-  };
-  connection.submissions.add(submission);
-  for (const el of submission.busy) holdBusy(el);
+function createSubmission(signal, form, root, submitter, request) {
+  const submission = { signal, form, root, submitter, request, cancel: null };
+  // Restored afterwards, not removed: an authored aria-busy="false" is what
+  // keeps a last-child .spinner hidden at rest (busy.css).
+  for (const el of [form, submitter].filter(Boolean)) holdBusy(el);
   return submission;
 }
 
 function finishSubmission(submission) {
-  for (const el of submission.busy) releaseBusy(el);
-  submission.connection.submissions.delete(submission);
-}
-
-function cancelSubmission(submission) {
-  if (submission.state === "done" || submission.state === "cancelled") return;
-  submission.state = "cancelled";
-  if (submission.targetState) {
-    const index = submission.targetState.queue.indexOf(submission);
-    if (index !== -1) {
-      submission.targetState.queue.splice(index, 1);
-      finishSubmission(submission);
-      pumpTargetQueue(submission.targetState);
-      return;
-    }
-  }
-  submission.controller.abort();
+  for (const el of [submission.form, submission.submitter].filter(Boolean)) releaseBusy(el);
 }
 
 async function performSubmission(submission) {
   try {
     await sendSubmission(submission);
   } finally {
-    if (submission.state !== "cancelled") submission.state = "done";
     finishSubmission(submission);
   }
 }
 
 function pumpTargetQueue(state) {
   if (state.running) return;
-  const submission = state.queue.shift();
-  if (!submission) return;
-  state.running = submission;
-  submission.state = "running";
-  void performSubmission(submission).finally(() => {
-    if (state.running === submission) state.running = null;
-    pumpTargetQueue(state);
-  });
+  state.running = true;
+  void (async () => {
+    while (state.queue.length) {
+      const submission = state.queue.shift();
+      submission.signal.removeEventListener("abort", submission.cancel);
+      await performSubmission(submission);
+    }
+    state.running = false;
+  })();
 }
 
 function queueSubmission(submission, target) {
@@ -307,12 +275,19 @@ function queueSubmission(submission, target) {
     state = { queue: [], running: null };
     targetQueues.set(target, state);
   }
-  submission.targetState = state;
+  submission.cancel = () => {
+    const index = state.queue.indexOf(submission);
+    if (index === -1) return;
+    state.queue.splice(index, 1);
+    finishSubmission(submission);
+  };
+  submission.signal.addEventListener("abort", submission.cancel, { once: true });
   state.queue.push(submission);
   pumpTargetQueue(state);
 }
 
 async function sendSubmission(submission) {
+  if (submission.signal.aborted) return;
   const { form, root, submitter } = submission;
   const { url, init, drafts } = submission.request;
   emitSubmission(submission, EVENTS.ajaxStart, {
@@ -320,7 +295,7 @@ async function sendSubmission(submission) {
     target: configuredTarget(form, root),
   });
   try {
-    const response = await fetch(url, { ...init, signal: submission.controller.signal });
+    const response = await fetch(url, { ...init, signal: submission.signal });
     // Before display: a form re-rendered by the answer must not restore
     // what was just saved.
     const saved = response.ok && !submitter?.hasAttribute("data-draft-keep");
@@ -383,7 +358,7 @@ async function sendSubmission(submission) {
     });
   } catch (error) {
     // An abort means the form left the page: nobody is listening.
-    if (!submission.controller.signal.aborted) {
+    if (!submission.signal.aborted) {
       emitSubmission(submission, EVENTS.ajaxError, {
         submitter,
         error,
@@ -396,9 +371,8 @@ async function sendSubmission(submission) {
 function connectForm(form) {
   const root = form.getRootNode();
   const lifetime = new AbortController();
+  const transport = new AbortController();
   let pending = false;
-  const connection = { submissions: new Set() };
-  formConnections.set(form, connection);
 
   // Listen on the root, after the form's own listeners: validation (or the
   // application) cancels or stops an invalid submission before it gets here,
@@ -438,15 +412,17 @@ function connectForm(form) {
       event.preventDefault();
       const target = configuredTarget(form, root);
       if (target) {
-        queueSubmission(createSubmission(connection, form, root, event.submitter, request), target);
+        queueSubmission(
+          createSubmission(transport.signal, form, root, event.submitter, request),
+          target,
+        );
         return;
       }
       // Without a shared display there is no ordering to keep: hold back a
       // repeated submission of the same form, as before.
       if (pending) return;
       pending = true;
-      const submission = createSubmission(connection, form, root, event.submitter, request);
-      submission.state = "running";
+      const submission = createSubmission(transport.signal, form, root, event.submitter, request);
       void performSubmission(submission).finally(() => {
         pending = false;
       });
@@ -455,10 +431,7 @@ function connectForm(form) {
   );
 
   return () => {
-    for (const submission of Array.from(connection.submissions)) {
-      if (!submission.surviveReplacement) cancelSubmission(submission);
-    }
-    formConnections.delete(form);
+    if (!replacedForms.delete(form)) transport.abort();
     lifetime.abort();
   };
 }
