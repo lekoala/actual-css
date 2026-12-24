@@ -112,32 +112,40 @@
     }
 
     /* A record action is a sibling of its row link, never nested in it. The
-       link reserves the fixed icon-button gutter and keeps every row state. */
-    .ws-record-row {
-      position: relative;
+       action sizes the second track; subgrid lets the link run under it while
+       keeping every row state. */
+    .list > .ws-record-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
     }
 
-    .list > .ws-record-row > .list-item {
-      padding-inline-end: calc(
-        var(--list-item-pad-inline) + var(--control-size-sm) +
-        var(--list-item-gap, var(--density-gap))
-      );
+    .ws-row-main {
+      display: flex;
+      align-items: center;
+      gap: var(--list-item-gap, var(--density-gap));
+      min-inline-size: 0;
     }
 
     .ws-row-action {
-      position: absolute;
-      inset-block: 0;
-      inset-inline-end: var(--list-item-pad-inline);
+      grid-area: 1 / 2;
       z-index: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      inline-size: var(--control-size-sm);
+      align-self: center;
+      margin-inline: var(--list-item-gap, var(--density-gap)) var(--list-item-pad-inline);
+      white-space: nowrap;
       pointer-events: none;
     }
 
     .ws-row-action :is(.btn, .flyout) {
       pointer-events: auto;
+    }
+
+    @supports (grid-template-columns: subgrid) {
+      .list > .ws-record-row > .list-item {
+        display: grid;
+        grid-area: 1 / 1 / 2 / -1;
+        grid-template-columns: subgrid;
+        column-gap: 0;
+      }
     }
 
     /* Narrow viewports stack instead of duplicating the nav into a drawer:
@@ -241,10 +249,12 @@
           <ul class="list ws-master">
             <li class="ws-record-row">
               <a class="list-item" href="#product-design" aria-current="page">
-                <span class="avatar sm primary" aria-hidden="true"><abbr>PD</abbr></span>
-                <span class="list-item-content">
-                  <strong class="list-item-title">Product design</strong>
-                  <span class="list-item-text">12 projects · Updated today</span>
+                <span class="ws-row-main">
+                  <span class="avatar sm primary" aria-hidden="true"><abbr>PD</abbr></span>
+                  <span class="list-item-content">
+                    <strong class="list-item-title">Product design</strong>
+                    <span class="list-item-text">12 projects · Updated today</span>
+                  </span>
                 </span>
               </a>
               <div class="ws-row-action flyout-trigger">

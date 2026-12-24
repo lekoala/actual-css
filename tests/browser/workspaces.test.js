@@ -10,8 +10,8 @@ it("keeps the row navigable beside an independent trailing action", async () => 
     async (view) => {
       const state = await view.evaluate(`(() => {
         const row = document.querySelector(".ws-record-row");
-        const content = row.querySelector(".list-item-content");
-        const action = row.querySelector(".ws-row-action");
+        const link = row.querySelector(".list-item");
+        const main = row.querySelector(".ws-row-main");
         const button = row.querySelector(".ws-row-action .btn");
         const rect = (el) => el.getBoundingClientRect();
         const hit = (x, y) => {
@@ -22,16 +22,17 @@ it("keeps the row navigable beside an independent trailing action", async () => 
           };
         };
         const rowBox = rect(row);
-        const actionBox = rect(action);
+        const linkBox = rect(link);
+        const mainBox = rect(main);
         const buttonBox = rect(button);
         return {
-          contentToActionGap: actionBox.left - rect(content).right,
-          actionToRowEnd: rowBox.right - actionBox.right,
-          buttonInsideAction:
-            buttonBox.left >= actionBox.left && buttonBox.right <= actionBox.right,
+          linkEndDelta: rowBox.right - linkBox.right,
+          mainToButton: buttonBox.left - mainBox.right,
+          buttonToRowEnd: rowBox.right - buttonBox.right,
+          linkDisplay: getComputedStyle(link).display,
           verticallyCentered:
             Math.abs((buttonBox.top + buttonBox.bottom) / 2 - (rowBox.top + rowBox.bottom) / 2) < 1,
-          gutterHit: hit(actionBox.left + 2, rowBox.top + 2),
+          gutterHit: hit(buttonBox.left - 4, buttonBox.top + buttonBox.height / 2),
           buttonHit: hit(
             buttonBox.left + buttonBox.width / 2,
             buttonBox.top + buttonBox.height / 2,
@@ -39,14 +40,13 @@ it("keeps the row navigable beside an independent trailing action", async () => 
         };
       })()`);
 
-      expect(state).toEqual({
-        contentToActionGap: 12,
-        actionToRowEnd: 12,
-        buttonInsideAction: true,
-        verticallyCentered: true,
-        gutterHit: { inLink: true, inButton: false },
-        buttonHit: { inLink: false, inButton: true },
-      });
+      expect(state.linkEndDelta).toBeCloseTo(0, 0);
+      expect(state.mainToButton).toBeCloseTo(12, 0);
+      expect(state.buttonToRowEnd).toBeCloseTo(12, 0);
+      expect(state.linkDisplay).toBe("grid");
+      expect(state.verticallyCentered).toBe(true);
+      expect(state.gutterHit).toEqual({ inLink: true, inButton: false });
+      expect(state.buttonHit).toEqual({ inLink: false, inButton: true });
     },
     { sourceCss: true },
   );

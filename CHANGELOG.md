@@ -5,7 +5,8 @@
 - `data-draft-keep` on a submit button: a 2xx answer to it, such as a preview, keeps the form's `data-draft` drafts.
 - `--density-gap`: density-owned rhythm inside components, used by `.list-item` region spacing.
 - Docs: Theming covers a light `--hover-overlay-solid` wash for very dark solid fills.
-- Docs: List shows a navigable row with an independent overlaid trailing action.
+- Docs: List shows a navigable row whose independent trailing action sizes its own subgrid track.
+- Dev: the list row-action recipe runs in Firefox and WebKit through `browserSuite()`.
 
 ### Fixed
 - On iOS, `.otp` keeps the caret hidden throughout editing so it cannot appear beyond the last cell.
