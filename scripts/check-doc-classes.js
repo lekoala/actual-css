@@ -40,6 +40,8 @@ const DOC_DEMO_CLASSES = new Set([
   "profile-aside",
   "profile-layout",
   "profile-main",
+  "record-row",
+  "record-row-action",
   "settings-action",
   "shell-sidebar",
   "shell-sidebar-main",
