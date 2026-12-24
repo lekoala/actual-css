@@ -395,14 +395,16 @@ light wash to that intent instead of reversing the hover direction of every
 fill:
 
 ```css
-:is(.btn, .badge.solid).primary {
+[data-theme="brand"] :is(.btn, .badge.solid).primary {
   --hover-overlay-solid: rgb(255 255 255 / 0.16);
 }
 ```
 
-Check the resting and hovered fills side by side in both schemes; the useful
-signal is a visible state change, not text contrast, which the intent ink already
-carries.
+A descendant selector also reaches a nested theme island inside `brand`; narrow
+it further when themes nest. Check both schemes with the fill at rest and
+hovered: the state change must stay visible, and the text must keep its
+contrast. On a mid-tone fill, a light wash can make white ink fall below its
+contrast requirement; lower the wash or keep it scoped to the near-black intent.
 
 → Foundations · Tokens (theme contract)
 
