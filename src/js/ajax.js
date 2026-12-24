@@ -7,8 +7,9 @@
  * or a cross-origin action. Refusing beats approximating, and the native path
  * always works.
  *
- * Transport: one request at a time per form, aria-busy on the form and the
- * submitter, and the request aborted when the form leaves the page.
+ * Transport: submissions for one target run one after another, aria-busy on
+ * the form and the submitter, and a request is aborted when its form leaves
+ * the page unless an ajax answer did the replacing.
  *
  * Display, kept apart: with data-ajax-target, an HTML response (2xx or 422)
  * replaces the target's content, extracting the element with the target's id
@@ -33,6 +34,8 @@ const REDIRECT_HEADER = "Actual-Location";
 const ENCODINGS = new Set(["application/x-www-form-urlencoded", "multipart/form-data"]);
 const refreshStates = new WeakMap();
 const busyStates = new WeakMap();
+const formConnections = new WeakMap();
+const targetQueues = new WeakMap();
 
 // A form submission and a zone refresh can overlap on the same element. The
 // first owner remembers the authored state; the last owner restores it.
@@ -152,6 +155,13 @@ function extractAnswer(answer, id) {
 }
 
 function replaceHTML(el, html, fallback = false) {
+  // This update is the reason the forms inside leave the page, so their
+  // submissions survive the cleanup their removal is about to run.
+  for (const form of el.querySelectorAll("form")) {
+    for (const submission of formConnections.get(form)?.submissions ?? []) {
+      submission.surviveReplacement = true;
+    }
+  }
   const rootNode = el.getRootNode();
   const focused = el.contains(rootNode.activeElement);
   el.innerHTML = html;
@@ -222,97 +232,173 @@ function refreshZones(form, root, answer) {
   }
 }
 
-function connectForm(form) {
-  const root = form.getRootNode();
-  const lifetime = new AbortController();
-  let pending = false;
+function emitSubmission(submission, name, detail) {
+  const { form, root } = submission;
+  // A target that contains the form detaches it; the root still reaches
+  // document listeners.
+  const origin = form.isConnected ? form : root;
+  origin.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: { form, ...detail } }));
+}
 
-  // A target that contains the form (the server re-renders the whole form)
-  // detaches it; the root still reaches document listeners.
-  const emit = (name, detail) => {
-    const origin = form.isConnected ? form : root;
-    origin.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: { form, ...detail } }));
-  };
-
-  const send = async (submitter, { url, init, drafts }) => {
-    pending = true;
+function createSubmission(connection, form, root, submitter, request) {
+  const submission = {
+    connection,
+    form,
+    root,
+    submitter,
+    request,
+    controller: new AbortController(),
+    state: "queued",
+    targetState: null,
+    surviveReplacement: false,
     // Restored afterwards, not removed: an authored aria-busy="false" is what
     // keeps a last-child .spinner hidden at rest (busy.css).
-    const busy = [form, submitter].filter(Boolean);
-    for (const el of busy) holdBusy(el);
-    emit(EVENTS.ajaxStart, { submitter, target: configuredTarget(form, root) });
-    try {
-      const response = await fetch(url, { ...init, signal: lifetime.signal });
-      // Before display: a form re-rendered by the answer must not restore
-      // what was just saved.
-      const saved = response.ok && !submitter?.hasAttribute("data-draft-keep");
-      if (saved) discardDrafts(drafts);
-      const destination = response.headers.get(REDIRECT_HEADER);
-      if (destination && response.ok) {
-        const base = response.url || url.href;
-        const next = new URL(destination, base);
-        const local = next.protocol === "file:" && new URL(base).protocol === "file:";
-        if (next.protocol !== "http:" && next.protocol !== "https:" && !local) {
-          throw new TypeError(`Unsupported Actual-Location scheme: ${next.protocol}`);
-        }
-        emit(EVENTS.ajaxResponse, {
+    busy: [form, submitter].filter(Boolean),
+  };
+  connection.submissions.add(submission);
+  for (const el of submission.busy) holdBusy(el);
+  return submission;
+}
+
+function finishSubmission(submission) {
+  for (const el of submission.busy) releaseBusy(el);
+  submission.connection.submissions.delete(submission);
+}
+
+function cancelSubmission(submission) {
+  if (submission.state === "done" || submission.state === "cancelled") return;
+  submission.state = "cancelled";
+  if (submission.targetState) {
+    const index = submission.targetState.queue.indexOf(submission);
+    if (index !== -1) {
+      submission.targetState.queue.splice(index, 1);
+      finishSubmission(submission);
+      pumpTargetQueue(submission.targetState);
+      return;
+    }
+  }
+  submission.controller.abort();
+}
+
+async function performSubmission(submission) {
+  try {
+    await sendSubmission(submission);
+  } finally {
+    if (submission.state !== "cancelled") submission.state = "done";
+    finishSubmission(submission);
+  }
+}
+
+function pumpTargetQueue(state) {
+  if (state.running) return;
+  const submission = state.queue.shift();
+  if (!submission) return;
+  state.running = submission;
+  submission.state = "running";
+  void performSubmission(submission).finally(() => {
+    if (state.running === submission) state.running = null;
+    pumpTargetQueue(state);
+  });
+}
+
+function queueSubmission(submission, target) {
+  let state = targetQueues.get(target);
+  if (!state) {
+    state = { queue: [], running: null };
+    targetQueues.set(target, state);
+  }
+  submission.targetState = state;
+  state.queue.push(submission);
+  pumpTargetQueue(state);
+}
+
+async function sendSubmission(submission) {
+  const { form, root, submitter } = submission;
+  const { url, init, drafts } = submission.request;
+  emitSubmission(submission, EVENTS.ajaxStart, {
+    submitter,
+    target: configuredTarget(form, root),
+  });
+  try {
+    const response = await fetch(url, { ...init, signal: submission.controller.signal });
+    // Before display: a form re-rendered by the answer must not restore
+    // what was just saved.
+    const saved = response.ok && !submitter?.hasAttribute("data-draft-keep");
+    if (saved) discardDrafts(drafts);
+    const destination = response.headers.get(REDIRECT_HEADER);
+    if (destination && response.ok) {
+      const base = response.url || url.href;
+      const next = new URL(destination, base);
+      const local = next.protocol === "file:" && new URL(base).protocol === "file:";
+      if (next.protocol !== "http:" && next.protocol !== "https:" && !local) {
+        throw new TypeError(`Unsupported Actual-Location scheme: ${next.protocol}`);
+      }
+      emitSubmission(submission, EVENTS.ajaxResponse, {
+        submitter,
+        response,
+        target: configuredTarget(form, root),
+      });
+      location.assign(next.href);
+      return;
+    }
+
+    const usable = isHtml(response) && (response.ok || response.status === 422);
+    const target =
+      usable && form.dataset.ajaxTarget ? targetElement(root, form.dataset.ajaxTarget) : null;
+    const needsAnswer = usable && (target || (response.ok && form.dataset.ajaxRefresh));
+    const answer = needsAnswer ? await readAnswer(response) : null;
+
+    if (response.redirected) {
+      const match = target?.id && answer?.doc.getElementById(target.id);
+      if (!response.ok || !match) {
+        emitSubmission(submission, EVENTS.ajaxResponse, {
           submitter,
           response,
           target: configuredTarget(form, root),
         });
-        location.assign(next.href);
+        location.assign(response.url);
         return;
       }
-
-      const usable = isHtml(response) && (response.ok || response.status === 422);
-      const target =
-        usable && form.dataset.ajaxTarget ? targetElement(root, form.dataset.ajaxTarget) : null;
-      const needsAnswer = usable && (target || (response.ok && form.dataset.ajaxRefresh));
-      const answer = needsAnswer ? await readAnswer(response) : null;
-
-      if (response.redirected) {
-        const match = target?.id && answer?.doc.getElementById(target.id);
-        if (!response.ok || !match) {
-          emit(EVENTS.ajaxResponse, {
-            submitter,
-            response,
-            target: configuredTarget(form, root),
-          });
-          location.assign(response.url);
-          return;
-        }
-      }
-
-      const dialog =
-        response.ok && form.hasAttribute("data-ajax-close") ? form.closest("dialog[open]") : null;
-      let displayedTarget = null;
-      if (target && answer) {
-        cancelRefresh(target);
-        replaceHTML(target, extractAnswer(answer, target.id).html);
-        if (!saved) keepDrafts(target, drafts);
-        displayedTarget = target;
-      }
-      if (response.ok) refreshZones(form, root, answer);
-      dialog?.close();
-      const eventTarget =
-        displayedTarget && root.contains(displayedTarget)
-          ? displayedTarget
-          : configuredTarget(form, root);
-      emit(EVENTS.ajaxResponse, {
-        submitter,
-        response,
-        target: eventTarget,
-      });
-    } catch (error) {
-      // An abort means the form left the page: nobody is listening.
-      if (!lifetime.signal.aborted) {
-        emit(EVENTS.ajaxError, { submitter, error, target: configuredTarget(form, root) });
-      }
-    } finally {
-      pending = false;
-      for (const el of busy) releaseBusy(el);
     }
-  };
+
+    const dialog =
+      response.ok && form.hasAttribute("data-ajax-close") ? form.closest("dialog[open]") : null;
+    let displayedTarget = null;
+    if (target && answer) {
+      cancelRefresh(target);
+      replaceHTML(target, extractAnswer(answer, target.id).html);
+      if (!saved) keepDrafts(target, drafts);
+      displayedTarget = target;
+    }
+    if (response.ok) refreshZones(form, root, answer);
+    dialog?.close();
+    const eventTarget =
+      displayedTarget && root.contains(displayedTarget)
+        ? displayedTarget
+        : configuredTarget(form, root);
+    emitSubmission(submission, EVENTS.ajaxResponse, {
+      submitter,
+      response,
+      target: eventTarget,
+    });
+  } catch (error) {
+    // An abort means the form left the page: nobody is listening.
+    if (!submission.controller.signal.aborted) {
+      emitSubmission(submission, EVENTS.ajaxError, {
+        submitter,
+        error,
+        target: configuredTarget(form, root),
+      });
+    }
+  }
+}
+
+function connectForm(form) {
+  const root = form.getRootNode();
+  const lifetime = new AbortController();
+  let pending = false;
+  const connection = { submissions: new Set() };
+  formConnections.set(form, connection);
 
   // Listen on the root, after the form's own listeners: validation (or the
   // application) cancels or stops an invalid submission before it gets here,
@@ -350,12 +436,31 @@ function connectForm(form) {
         return;
       }
       event.preventDefault();
-      if (!pending) send(event.submitter, request); // one request at a time
+      const target = configuredTarget(form, root);
+      if (target) {
+        queueSubmission(createSubmission(connection, form, root, event.submitter, request), target);
+        return;
+      }
+      // Without a shared display there is no ordering to keep: hold back a
+      // repeated submission of the same form, as before.
+      if (pending) return;
+      pending = true;
+      const submission = createSubmission(connection, form, root, event.submitter, request);
+      submission.state = "running";
+      void performSubmission(submission).finally(() => {
+        pending = false;
+      });
     },
     { signal: lifetime.signal },
   );
 
-  return () => lifetime.abort();
+  return () => {
+    for (const submission of Array.from(connection.submissions)) {
+      if (!submission.surviveReplacement) cancelSubmission(submission);
+    }
+    formConnections.delete(form);
+    lifetime.abort();
+  };
 }
 
 registerEnhancement("ajax", (el) => (isFormElement(el) ? connectForm(el) : undefined));

@@ -9,6 +9,7 @@ if (engines.some((engine) => !supportedEngines.includes(engine))) {
 
 // Keep this subset independent of built assets and Chrome DevTools Protocol.
 const files = [
+  "./tests/browser/ajax-queue.test.js",
   "./tests/browser/app-nav-presentations.test.js",
   "./tests/browser/control-geometry.test.js",
   "./tests/browser/cyberdeck.test.js",

@@ -37,16 +37,26 @@ The browser keeps the submissions the module cannot reproduce:
 
 ## Request state
 
-While a request runs, the form and its submitter carry `aria-busy="true"`,
-which picks up the [busy button](../components/button.md) styles. Add a
-`.spinner` inside the button for a visible indicator, or as the form's last
-child for a [busy overlay](../components/spinner.md#busy-state) that fades in
-only when the request is slow; give the element `aria-busy="false"` so the
-spinner stays hidden at rest, the module restores it after each request.
-Further submissions are
-ignored until the answer arrives; a submission left to the browser, such as a
-dialog's cancel button, still goes through. Removing the form aborts its
-request.
+From its submission until its answer finishes, the form and its submitter carry
+`aria-busy="true"`, which picks up the [busy button](../components/button.md)
+styles. Add a `.spinner` inside the button for a visible indicator, or as the
+form's last child for a [busy overlay](../components/spinner.md#busy-state)
+that fades in only when the request is slow; give the element
+`aria-busy="false"` so the spinner stays hidden at rest, the module restores it
+after each request.
+
+Submissions that select the same `data-ajax-target` element are sent one after
+another, in submission order. Each request captures its URL and fields when it
+is submitted, so an answer that re-renders the target does not cancel it.
+Removing the form for another reason cancels a waiting submission or aborts a
+running request. Without `data-ajax-target`, repeated submissions of the same
+form are ignored until the answer arrives. A submission left to the browser,
+such as a dialog's cancel button, always goes through.
+
+A waiting request keeps the hidden fields of its submission time. When an
+earlier answer rotates a CSRF token or a version field, the server can reject
+that stale request; answer `422` with the re-rendered form so the user can send
+it again.
 
 To cancel a submission, call `preventDefault()` on its `submit` event from a
 listener on the form. The `validation` enhancer does so for an invalid form.
@@ -63,8 +73,8 @@ full page, only the body content is used and the head is ignored. The target
 may contain the form: a server that re-renders the whole form with its errors
 replaces it, and the new form is enhanced again. A CSRF token in a hidden
 field is sent like any other field; when the server issues a new token per
-submission, re-render the form with the answer, or the next submission sends a
-spent token.
+submission, re-render the form with the answer so a later submission uses it.
+A request already waiting keeps the token it captured.
 
 For post/redirect/get, `fetch` follows a plain redirect once. When the final
 answer is 2xx HTML and contains the target's `id`, the module extracts it and
@@ -194,8 +204,8 @@ so assistive technology announces it.
 <div id="contact-failure" role="alert"></div>
 ```
 
-- **Sending:** the button shows its spinner and further clicks send nothing.
-  `aria-busy="false"` keeps the spinner hidden at rest.
+- **Sending:** the button shows its spinner and further clicks wait in target
+  order. `aria-busy="false"` keeps the spinner hidden at rest.
 - **Sent:** answer `200` with the confirmation. Mark it `autofocus` with
   `tabindex="-1"`, so focus lands on it and it is read:
   `<div class="alert success" tabindex="-1" autofocus>Message sent.</div>`.

@@ -212,7 +212,7 @@ it("an empty formtarget overrides <base target> and means the page itself", asyn
   });
 }, 60_000);
 
-it("sends one request at a time,but never holds back a native submission", async () => {
+it("serializes repeated target submissions but never holds back a native submission", async () => {
   await withAjax(async (view) => {
     expect(
       await view.evaluate(
@@ -220,8 +220,10 @@ it("sends one request at a time,but never holds back a native submission", async
       ),
     ).toEqual([1, [false, false, true]]);
     await view.evaluate(`reply("")`);
+    await waitForBrowser(view, `calls.length === 2`);
+    await view.evaluate(`reply("")`);
     await idle(view, "post");
-    expect(await view.evaluate(`(() => { press("post-save"); return calls.length; })()`)).toBe(2);
+    expect(await view.evaluate(`(() => { press("post-save"); return calls.length; })()`)).toBe(3);
   });
 }, 60_000);
 

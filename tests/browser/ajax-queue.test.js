@@ -1,0 +1,108 @@
+/*
+ * Shared-target serialization depends on mutation cleanup and promise ordering;
+ * run the contract in every engine, not only Chromium.
+ */
+import { expect } from "bun:test";
+import { fixtureUrl, waitForBrowser } from "../../scripts/utils/browser.js";
+import { browserSuite } from "./browser-suite.js";
+
+const { it, withBrowserPage } = await browserSuite();
+
+// Exercise the source without depending on a rebuilt distribution bundle.
+const bundle = await Bun.build({
+  entrypoints: ["tests/browser/ajax-entry.js"],
+  format: "iife",
+  write: false,
+});
+if (!bundle.success) throw new AggregateError(bundle.logs, "Ajax queue test bundle failed");
+const source = await bundle.outputs[0].text();
+
+const harness = `
+  window.calls = [];
+  window.fetch = (url, init) => new Promise((resolve, reject) => {
+    const call = { url: String(url), init, resolve };
+    calls.push(call);
+    init.signal.addEventListener("abort", () => {
+      call.aborted = true;
+      reject(new DOMException("Aborted", "AbortError"));
+    });
+  });
+  window.replyAt = (index, body) => {
+    calls[index].resolve(new Response(body, {
+      status: 200,
+      headers: { "Content-Type": "text/html; charset=utf-8" },
+    }));
+  };
+  window.events = [];
+  for (const name of ["actual:ajax-start", "actual:ajax-response", "actual:ajax-error"]) {
+    document.addEventListener(name, (event) => events.push(name.slice(12) + ":" + (event.detail.response?.status ?? "")));
+  }
+  window.press = (id) => document.getElementById(id).click();
+  window.addEventListener("submit", (event) => event.preventDefault());
+`;
+
+const sheetAnswer = (a, b) =>
+  `<form id="tick-a" action="tick/a" method="post" data-enhance="ajax" data-ajax-target="#sheet">` +
+  `<button id="tick-a-save" type="submit">${a}</button></form>` +
+  `<form id="tick-b" action="tick/b" method="post" data-enhance="ajax" data-ajax-target="#sheet">` +
+  `<button id="tick-b-save" type="submit">${b}</button></form>`;
+
+const withAjax = (run) =>
+  withBrowserPage(fixtureUrl("tests/browser/ajax.html"), async (view) => {
+    await view.evaluate(`(() => { ${harness}; ${source} })()`);
+    await run(view);
+  });
+
+it("serializes forms that share a target when an answer replaces them", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => { press("tick-a-save"); press("tick-b-save"); })()`);
+    expect(await view.evaluate("calls.length")).toBe(1);
+
+    await view.evaluate(`replyAt(0, ${JSON.stringify(sheetAnswer("a done", "b open"))})`);
+    await waitForBrowser(view, `calls.length === 2`);
+    expect(await view.evaluate(`[!calls[0].aborted, !calls[1].aborted]`)).toEqual([true, true]);
+
+    await view.evaluate(`replyAt(1, ${JSON.stringify(sheetAnswer("a done", "b done"))})`);
+    await waitForBrowser(view, `document.getElementById("tick-b-save")?.textContent === "b done"`);
+    expect(await view.evaluate("events")).toEqual([
+      "start:",
+      "response:200",
+      "start:",
+      "response:200",
+    ]);
+  });
+});
+
+it("keeps a running request whose form an ajax answer replaces", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => { press("tick-a-save"); press("tick-c-save"); })()`);
+    expect(await view.evaluate("calls.length")).toBe(2);
+
+    await view.evaluate(`replyAt(0, ${JSON.stringify(sheetAnswer("a done", "b open"))})`);
+    await waitForBrowser(view, `document.getElementById("tick-a-save")?.textContent === "a done"`);
+    expect(await view.evaluate(`!calls[1].aborted`)).toBe(true);
+
+    await view.evaluate(`replyAt(1, "")`);
+    await waitForBrowser(view, `events.filter((name) => name.startsWith("response")).length === 2`);
+    expect(await view.evaluate("events")).toEqual([
+      "start:",
+      "start:",
+      "response:200",
+      "response:200",
+    ]);
+  });
+});
+
+it("cancels a waiting target submission when its form leaves for another reason", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => { press("tick-a-save"); press("tick-b-save"); })()`);
+    expect(await view.evaluate("calls.length")).toBe(1);
+
+    await view.evaluate(`document.getElementById("tick-b").remove()`);
+    await view.evaluate(`new Promise(requestAnimationFrame)`);
+    await view.evaluate(`replyAt(0, ${JSON.stringify(sheetAnswer("a done", "b open"))})`);
+    await waitForBrowser(view, `events.filter((name) => name.startsWith("response")).length === 1`);
+    await view.evaluate(`new Promise(requestAnimationFrame)`);
+    expect(await view.evaluate("calls.length")).toBe(1);
+  });
+});

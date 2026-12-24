@@ -24,6 +24,18 @@
     </form>
   </div>
 
+  <div id="sheet">
+    <form id="tick-a" action="tick/a" method="post" data-enhance="ajax" data-ajax-target="#sheet">
+      <button id="tick-a-save" type="submit">a open</button>
+    </form>
+    <form id="tick-b" action="tick/b" method="post" data-enhance="ajax" data-ajax-target="#sheet">
+      <button id="tick-b-save" type="submit">b open</button>
+    </form>
+    <form id="tick-c" action="tick/c" method="post" data-enhance="ajax">
+      <button id="tick-c-save" type="submit">c open</button>
+    </form>
+  </div>
+
   <form id="remote" action="https://example.test/save" method="post" data-enhance="ajax">
     <button id="remote-save" type="submit">Save</button>
   </form>
