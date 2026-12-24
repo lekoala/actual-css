@@ -233,7 +233,11 @@ function emitSubmission(submission, name, detail) {
   // A target that contains the form detaches it; the root still reaches
   // document listeners.
   const origin = form.isConnected ? form : root;
-  origin.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: { form, ...detail } }));
+  // A control can be named dispatchEvent; the intrinsic method still reaches listeners.
+  EventTarget.prototype.dispatchEvent.call(
+    origin,
+    new CustomEvent(name, { bubbles: true, detail: { form, ...detail } }),
+  );
 }
 
 function createSubmission(signal, form, root, submitter, request) {
