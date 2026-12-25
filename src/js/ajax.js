@@ -28,7 +28,7 @@
 import { discardDrafts, draftsOf, keepDrafts, sentDrafts } from "./draft.js";
 import { registerEnhancement } from "./enhance.js";
 import { EVENTS } from "./events.js";
-import { submissionSetting, submissionTarget } from "./form-submission.js";
+import { markSubmitterEntries, submissionSetting, submissionTarget } from "./form-submission.js";
 
 const BUSY = "aria-busy";
 const REDIRECT_HEADER = "Actual-Location";
@@ -91,6 +91,7 @@ function requestFor(form, submitter) {
 
   const drafts = draftsOf(form);
   const data = new FormData(form, submitter);
+  markSubmitterEntries(form, submitter, data);
   // De facto marker a server can use to recognize an ajax request.
   const init = { method, headers: { Accept: "text/html", "X-Requested-With": "XMLHttpRequest" } };
   if (method === "get") url.search = urlEncoded(data).toString();

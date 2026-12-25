@@ -18,7 +18,7 @@
 
 import { registerEnhancement } from "./enhance.js";
 import { EVENTS } from "./events.js";
-import { formElements } from "./form-submission.js";
+import { formElements, markSubmitterEntries, submitterEntriesOf } from "./form-submission.js";
 
 const ATTR = "data-dirty";
 const IGNORE_ATTR = "data-dirty-ignore";
@@ -33,23 +33,10 @@ function isFormElement(el) {
   return typeof HTMLFormElement !== "undefined" && el instanceof HTMLFormElement;
 }
 
-// Submit controls describe the action, not user data. FormData captured from
-// a real submission can carry the clicked one; a later baseline never does.
 function ignoredNames(form) {
   const names = new Set();
   for (const el of formElements(form)) {
     if (el.hasAttribute(IGNORE_ATTR) && el.name) names.add(el.name);
-    if (el.localName === "input" && el.type === "image") {
-      const prefix = el.name ? `${el.name}.` : "";
-      names.add(`${prefix}x`);
-      names.add(`${prefix}y`);
-    } else if (
-      el.name &&
-      ((el.localName === "button" && el.type === "submit") ||
-        (el.localName === "input" && el.type === "submit"))
-    ) {
-      names.add(el.name);
-    }
   }
   return names;
 }
@@ -69,14 +56,21 @@ function fileKey(file) {
  * volatile one (a nonce) keeps the form dirty unless it shares a name with a
  * data-dirty-ignore control.
  */
-function capture(form, data) {
+function capture(form, data, submitter) {
   if (!isFormElement(form)) throw new TypeError("FormDirty expects an HTMLFormElement.");
   data ??= new FormData(form);
+  // ajax marks its data when the submitter is clicked. A transport that does
+  // not can still pass it here, before the user edits the form again.
+  if (submitter && !submitterEntriesOf(data)) markSubmitterEntries(form, submitter, data);
   const ignored = ignoredNames(form);
+  const actions = submitterEntriesOf(data);
   const entries = [];
+  let index = 0;
   for (const [name, value] of data) {
-    if (ignored.has(name)) continue;
-    entries.push([name, typeof value === "string" ? value : fileKey(value)]);
+    if (!actions?.includes(index) && !ignored.has(name)) {
+      entries.push([name, typeof value === "string" ? value : fileKey(value)]);
+    }
+    index += 1;
   }
   // JSON keeps names and values unambiguous: no separator a value can forge.
   return JSON.stringify(entries);
@@ -132,8 +126,8 @@ export class FormDirty {
    * at submit time. Give it to markClean() once that submission is saved,
    * so edits made during the request stay dirty.
    */
-  static capture(form, data) {
-    return capture(form, data);
+  static capture(form, data, submitter) {
+    return capture(form, data, submitter);
   }
 
   /**

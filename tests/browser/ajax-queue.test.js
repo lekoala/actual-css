@@ -88,7 +88,7 @@ it("keeps edits dirty while a repeated targeted submission waits", async () => {
     await view.evaluate(`(() => {
       const snapshots = new WeakMap();
       document.addEventListener("actual:ajax-start", ({ detail }) => {
-        snapshots.set(detail.data, FormDirty.capture(detail.form, detail.data));
+        snapshots.set(detail.data, FormDirty.capture(detail.form, detail.data, detail.submitter));
       });
       document.addEventListener("actual:ajax-response", ({ detail }) => {
         if (detail.response.ok) FormDirty.markClean(detail.form, snapshots.get(detail.data));
@@ -108,7 +108,7 @@ it("keeps edits dirty while a repeated targeted submission waits", async () => {
     await view.evaluate(`replyAt(0, "")`);
     await waitForBrowser(view, `calls.length === 2`);
     expect(await view.evaluate(`[String(calls[0].init.body), String(calls[1].init.body)]`)).toEqual(
-      ["body=first&op=save", "body=second&op=save"],
+      ["body=first&op=save&op=save", "body=second&op=save&op=save"],
     );
 
     await view.evaluate(`replyAt(1, "")`);
@@ -120,6 +120,10 @@ it("keeps edits dirty while a repeated targeted submission waits", async () => {
     expect(await view.evaluate(`${form}.hasAttribute("data-dirty")`)).toBe(true);
     await view.evaluate(`write("queued-dirty-value", "second")`);
     expect(await view.evaluate(`${form}.hasAttribute("data-dirty")`)).toBe(false);
+
+    // The button's action did not mask the same-named field.
+    await view.evaluate(`write("queued-dirty-op", "restore")`);
+    expect(await view.evaluate(`${form}.hasAttribute("data-dirty")`)).toBe(true);
   });
 });
 

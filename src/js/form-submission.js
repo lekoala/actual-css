@@ -37,3 +37,70 @@ export function submissionTarget(form, submitter) {
   }
   return form.ownerDocument.querySelector("base[target]")?.target ?? "";
 }
+
+const submitterEntries = new WeakMap();
+
+// Entries a successful control contributes. Submit buttons only count when
+// they are the submitter, so they are never counted in the controls before it.
+function entryCount(el) {
+  if (el.matches(":disabled")) return 0;
+  if (el.localName === "select") {
+    let count = 0;
+    for (const option of el.selectedOptions) if (!option.matches(":disabled")) count += 1;
+    return count;
+  }
+  if (el.localName === "textarea") return 1;
+  if (el.localName !== "input") return 0;
+  if (["submit", "image", "button", "reset"].includes(el.type)) return 0;
+  if ((el.type === "checkbox" || el.type === "radio") && !el.checked) return 0;
+  return el.type === "file" ? el.files.length || 1 : 1;
+}
+
+function submitterName(submitter) {
+  if (!submitter) return null;
+  if (submitter.localName === "input" && submitter.type === "image") {
+    return `${submitter.name ? `${submitter.name}.` : ""}x`;
+  }
+  return submitter.name &&
+    ((submitter.localName === "button" && submitter.type === "submit") ||
+      (submitter.localName === "input" && submitter.type === "submit"))
+    ? submitter.name
+    : null;
+}
+
+// Values do not identify an entry: a user field can carry the same name and
+// value as the clicked button. Their order in the form does. Count successful
+// same-name entries before the submitter, then keep that ordinal in the data.
+function entryIndex(form, submitter, data, name) {
+  let before = 0;
+  for (const el of formElements(form)) {
+    if (el === submitter) break;
+    if (el.name === name) before += entryCount(el);
+  }
+  let seen = -1;
+  let index = 0;
+  for (const [entryName] of data) {
+    if (entryName === name) {
+      seen += 1;
+      if (seen === before) return index;
+    }
+    index += 1;
+  }
+  return null;
+}
+
+/** Remembers which entries of this FormData are the clicked submitter action. */
+export function markSubmitterEntries(form, submitter, data) {
+  const name = submitterName(submitter);
+  const index = name === null ? null : entryIndex(form, submitter, data, name);
+  if (index === null) return;
+  const indexes = [index];
+  // An image button's x and y entries are adjacent.
+  if (submitter.type === "image") indexes.push(index + 1);
+  submitterEntries.set(data, indexes);
+}
+
+/** Indexes marked by markSubmitterEntries(), for transports that snapshot data. */
+export function submitterEntriesOf(data) {
+  return submitterEntries.get(data);
+}

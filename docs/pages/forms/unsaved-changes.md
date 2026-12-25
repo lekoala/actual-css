@@ -62,8 +62,9 @@ FormDirty.markClean(form, snapshot);
 
 Passing the snapshot keeps edits made during the request dirty. Pass captured
 `FormData` as a second argument when the transport snapshotted it at submit
-time. Without a snapshot, `markClean()` accepts the current data. A failed or
-rejected save should not call it.
+time, with the submitter as a third when it is part of that data. Without a
+snapshot, `markClean()` accepts the current data. A failed or rejected save
+should not call it.
 
 Edits through events update the state on their own. After setting values or
 adding controls from code, call `FormDirty.refresh(form)`. A widget with no

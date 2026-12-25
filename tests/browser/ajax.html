@@ -85,6 +85,8 @@
   <div id="dirty-feedback"></div>
   <form id="queued-dirty" action="save" method="post" data-enhance="dirty ajax" data-ajax-target="#dirty-feedback">
     <input id="queued-dirty-value" name="body">
+    <!-- Same name and value as the button: the action must not mask this field. -->
+    <input id="queued-dirty-op" name="op" value="save">
     <button id="queued-dirty-save" type="submit" name="op" value="save">Save</button>
   </form>
 

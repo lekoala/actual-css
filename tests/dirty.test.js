@@ -129,18 +129,18 @@ test("capture(form, data) uses submitted data and ignores the submitter action",
   const input = form.querySelector("input");
 
   edit(input, "Alicia");
-  const data = new FormData(form);
-  data.append("op", "save");
+  const submitter = form.querySelector("button");
+  const data = new FormData(form, submitter);
   edit(input, "Alicia Dupont");
 
-  FormDirty.markClean(form, FormDirty.capture(form, data));
+  FormDirty.markClean(form, FormDirty.capture(form, data, submitter));
   expect(form.hasAttribute("data-dirty")).toBe(true);
 
   edit(input, "Alicia");
   expect(form.hasAttribute("data-dirty")).toBe(false);
 });
 
-test("capture(form, data) keeps a same-named field aligned with the baseline", async () => {
+test("capture(form, data) keeps a same-named field in the snapshot", async () => {
   const { FormDirty, form } = await loadDirty(`
     <form data-enhance="dirty">
       <input name="op" value="save">
@@ -148,12 +148,17 @@ test("capture(form, data) keeps a same-named field aligned with the baseline", a
       <button type="submit" name="op" value="save">Save</button>
     </form>
   `);
-  const data = new FormData();
-  data.append("op", "save");
-  data.append("other", "x");
-  data.append("op", "save");
+  const input = form.querySelector("input");
+  const submitter = form.querySelector("button");
+  const data = new FormData(form, submitter);
 
-  FormDirty.markClean(form, FormDirty.capture(form, data));
+  FormDirty.markClean(form, FormDirty.capture(form, data, submitter));
+  expect(form.hasAttribute("data-dirty")).toBe(false);
+
+  edit(input, "restore");
+  expect(form.hasAttribute("data-dirty")).toBe(true);
+
+  edit(input, "save");
   expect(form.hasAttribute("data-dirty")).toBe(false);
 });
 
@@ -164,11 +169,14 @@ test("capture(form, data) ignores image submitter coordinates", async () => {
       <input type="image" name="op" alt="Save">
     </form>
   `);
-  const data = new FormData(form);
+  const submitter = form.querySelector('input[type="image"]');
+  const data = new FormData(form, submitter);
+  data.delete("op.x");
+  data.delete("op.y");
   data.append("op.x", "17");
   data.append("op.y", "23");
 
-  FormDirty.markClean(form, FormDirty.capture(form, data));
+  FormDirty.markClean(form, FormDirty.capture(form, data, submitter));
   expect(form.hasAttribute("data-dirty")).toBe(false);
 });
 
