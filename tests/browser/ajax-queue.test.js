@@ -88,7 +88,7 @@ it("keeps edits dirty while a repeated targeted submission waits", async () => {
     await view.evaluate(`(() => {
       const snapshots = new WeakMap();
       document.addEventListener("actual:ajax-start", ({ detail }) => {
-        snapshots.set(detail.data, FormDirty.capture(detail.form, detail.data, detail.submitter));
+        snapshots.set(detail.data, FormDirty.capture(detail.form, detail.data));
       });
       document.addEventListener("actual:ajax-response", ({ detail }) => {
         if (detail.response.ok) FormDirty.markClean(detail.form, snapshots.get(detail.data));

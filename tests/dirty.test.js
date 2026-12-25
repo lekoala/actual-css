@@ -119,7 +119,7 @@ test("markClean(snapshot) keeps edits made during the request dirty", async () =
   expect(form.hasAttribute("data-dirty")).toBe(false);
 });
 
-test("capture(form, data, submitter) uses submitted data and ignores the submitter action", async () => {
+test("capture(form, data) uses submitted data and ignores the submitter action", async () => {
   const { FormDirty, form } = await loadDirty(`
     <form data-enhance="dirty">
       <input name="name" value="Alice">
@@ -133,14 +133,31 @@ test("capture(form, data, submitter) uses submitted data and ignores the submitt
   data.append("op", "save");
   edit(input, "Alicia Dupont");
 
-  FormDirty.markClean(form, FormDirty.capture(form, data, form.querySelector("button")));
+  FormDirty.markClean(form, FormDirty.capture(form, data));
   expect(form.hasAttribute("data-dirty")).toBe(true);
 
   edit(input, "Alicia");
   expect(form.hasAttribute("data-dirty")).toBe(false);
 });
 
-test("capture(form, data, submitter) ignores image submitter coordinates", async () => {
+test("capture(form, data) keeps a same-named field aligned with the baseline", async () => {
+  const { FormDirty, form } = await loadDirty(`
+    <form data-enhance="dirty">
+      <input name="op" value="save">
+      <input name="other" value="x">
+      <button type="submit" name="op" value="save">Save</button>
+    </form>
+  `);
+  const data = new FormData();
+  data.append("op", "save");
+  data.append("other", "x");
+  data.append("op", "save");
+
+  FormDirty.markClean(form, FormDirty.capture(form, data));
+  expect(form.hasAttribute("data-dirty")).toBe(false);
+});
+
+test("capture(form, data) ignores image submitter coordinates", async () => {
   const { FormDirty, form } = await loadDirty(`
     <form data-enhance="dirty">
       <input name="name" value="Alice">
@@ -148,13 +165,10 @@ test("capture(form, data, submitter) ignores image submitter coordinates", async
     </form>
   `);
   const data = new FormData(form);
-  data.append("op.x", "0");
-  data.append("op.y", "0");
+  data.append("op.x", "17");
+  data.append("op.y", "23");
 
-  FormDirty.markClean(
-    form,
-    FormDirty.capture(form, data, form.querySelector('input[type="image"]')),
-  );
+  FormDirty.markClean(form, FormDirty.capture(form, data));
   expect(form.hasAttribute("data-dirty")).toBe(false);
 });
 

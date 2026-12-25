@@ -33,10 +33,23 @@ function isFormElement(el) {
   return typeof HTMLFormElement !== "undefined" && el instanceof HTMLFormElement;
 }
 
+// Submit controls describe the action, not user data. FormData captured from
+// a real submission can carry the clicked one; a later baseline never does.
 function ignoredNames(form) {
   const names = new Set();
   for (const el of formElements(form)) {
     if (el.hasAttribute(IGNORE_ATTR) && el.name) names.add(el.name);
+    if (el.localName === "input" && el.type === "image") {
+      const prefix = el.name ? `${el.name}.` : "";
+      names.add(`${prefix}x`);
+      names.add(`${prefix}y`);
+    } else if (
+      el.name &&
+      ((el.localName === "button" && el.type === "submit") ||
+        (el.localName === "input" && el.type === "submit"))
+    ) {
+      names.add(el.name);
+    }
   }
   return names;
 }
@@ -56,21 +69,13 @@ function fileKey(file) {
  * volatile one (a nonce) keeps the form dirty unless it shares a name with a
  * data-dirty-ignore control.
  */
-function capture(form, data, submitter) {
+function capture(form, data) {
   if (!isFormElement(form)) throw new TypeError("FormDirty expects an HTMLFormElement.");
   data ??= new FormData(form);
   const ignored = ignoredNames(form);
-  // Submit controls describe the action, not user data; a later baseline
-  // never carries the clicked one.
-  const actions = new Set();
-  if (submitter?.type === "image") {
-    const prefix = submitter.name ? `${submitter.name}.` : "";
-    actions.add(JSON.stringify([`${prefix}x`, "0"]));
-    actions.add(JSON.stringify([`${prefix}y`, "0"]));
-  } else if (submitter?.name) actions.add(JSON.stringify([submitter.name, submitter.value]));
   const entries = [];
   for (const [name, value] of data) {
-    if (ignored.has(name) || actions.delete(JSON.stringify([name, value]))) continue;
+    if (ignored.has(name)) continue;
     entries.push([name, typeof value === "string" ? value : fileKey(value)]);
   }
   // JSON keeps names and values unambiguous: no separator a value can forge.
@@ -124,12 +129,11 @@ function connectForm(form) {
 export class FormDirty {
   /**
    * Opaque snapshot of what the form would submit, or of FormData captured
-   * at submit time. Pass the submitter too when it is part of that data. Give
-   * the snapshot to markClean() once that submission is saved, so edits made
-   * during the request stay dirty.
+   * at submit time. Give it to markClean() once that submission is saved,
+   * so edits made during the request stay dirty.
    */
-  static capture(form, data, submitter) {
-    return capture(form, data, submitter);
+  static capture(form, data) {
+    return capture(form, data);
   }
 
   /**

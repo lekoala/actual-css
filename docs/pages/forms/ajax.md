@@ -322,7 +322,7 @@ import { FormDirty } from "actual-css/js/dirty";
 
 const sent = new WeakMap();
 document.addEventListener("actual:ajax-start", ({ detail }) => {
-  sent.set(detail.data, FormDirty.capture(detail.form, detail.data, detail.submitter));
+  sent.set(detail.data, FormDirty.capture(detail.form, detail.data));
 });
 document.addEventListener("actual:ajax-response", ({ detail }) => {
   if (detail.response.ok) FormDirty.markClean(detail.form, sent.get(detail.data));
