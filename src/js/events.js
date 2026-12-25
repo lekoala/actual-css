@@ -16,7 +16,8 @@ export const EVENTS = {
   // Dispatched by a dirty-tracked form after data-dirty flips.
   // detail: { form, dirty }
   dirtyChange: `${ACTUAL_EVENT_PREFIX}:dirty-change`,
-  // Dispatched by an ajax form when its request starts.
+  // Dispatched by an ajax form when its submission is accepted, before a
+  // targeted submission waits for earlier requests on the same target.
   // detail: { form, submitter, target }
   ajaxStart: `${ACTUAL_EVENT_PREFIX}:ajax-start`,
   // Dispatched by an ajax form with any HTTP response: after display, or

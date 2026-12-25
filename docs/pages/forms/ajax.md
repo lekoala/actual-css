@@ -37,16 +37,30 @@ The browser keeps the submissions the module cannot reproduce:
 
 ## Request state
 
-While a request runs, the form and its submitter carry `aria-busy="true"`,
-which picks up the [busy button](../components/button.md) styles. Add a
-`.spinner` inside the button for a visible indicator, or as the form's last
-child for a [busy overlay](../components/spinner.md#busy-state) that fades in
-only when the request is slow; give the element `aria-busy="false"` so the
-spinner stays hidden at rest, the module restores it after each request.
-Further submissions are
-ignored until the answer arrives; a submission left to the browser, such as a
-dialog's cancel button, still goes through. Removing the form aborts its
-request.
+From acceptance until its answer finishes or the submission is canceled, the
+form and its submitter carry `aria-busy="true"`, which picks up the
+[busy button](../components/button.md) styles. Add a `.spinner` inside the
+button for a visible indicator, or as the
+form's last child for a [busy overlay](../components/spinner.md#busy-state)
+that fades in only when the request is slow; give the element
+`aria-busy="false"` so the spinner stays hidden at rest, the module restores it
+after each request.
+
+Submissions from different forms that select the same `data-ajax-target`
+element are sent one after another, in submission order. Each request captures
+its URL and fields when it is submitted, so an answer that re-renders the
+target does not cancel it. Removing the form for another reason cancels a
+waiting submission or aborts a running request. A repeated submission of the
+same form is ignored until its answer arrives, with or without a target. A
+submission left to the browser, such as a dialog's cancel button, always goes
+through.
+
+A waiting request keeps the hidden fields of its submission time. When an
+earlier answer rotates a CSRF token or a version field, the server can reject
+that stale request; answer `422` with the re-rendered form so the user can send
+it again. If that earlier answer re-renders the waiting form, the replacement
+does not carry its busy state and can be submitted again; the server must stay
+protected against such duplicates.
 
 To cancel a submission, call `preventDefault()` on its `submit` event from a
 listener on the form. The `validation` enhancer does so for an invalid form.
@@ -63,8 +77,8 @@ full page, only the body content is used and the head is ignored. The target
 may contain the form: a server that re-renders the whole form with its errors
 replaces it, and the new form is enhanced again. A CSRF token in a hidden
 field is sent like any other field; when the server issues a new token per
-submission, re-render the form with the answer, or the next submission sends a
-spent token.
+submission, re-render the form with the answer so a later submission uses it.
+A request already waiting keeps the token it captured.
 
 For post/redirect/get, `fetch` follows a plain redirect once. When the final
 answer is 2xx HTML and contains the target's `id`, the module extracts it and
@@ -82,7 +96,8 @@ successful answer reports success and discards drafts before navigation.
 Copying `Location` preserves its meaning: a relative header resolves against
 the response URL, which normally is the submission URL. An absolute `http` or
 `https` URL may point to another origin; in a web page, other schemes are
-rejected as ajax errors.
+rejected as ajax errors. A submission still waiting when the page navigates is
+not guaranteed to be sent.
 
 When the update removes the focused element, such as the submit button of a
 re-rendered form, focus moves to the answer's first `aria-invalid="true"`
@@ -95,8 +110,9 @@ redirect navigates; check `response.ok`. `target` is the element selected by
 `data-ajax-target`, or `null` without one. It remains the updated element even
 when the update removed the form inside it. A network failure reaches
 `actual:ajax-error` with `{ form, submitter, error, target }`, and
-`actual:ajax-start` marks the beginning of a request with
-`{ form, submitter, target }`. The events bubble from the form, or from the
+`actual:ajax-start` marks an accepted submission with
+`{ form, submitter, target }`: a targeted submission can still be waiting
+behind an earlier request. The events bubble from the form, or from the
 document when the update replaced it; listen on the document. None of them can
 be canceled.
 
@@ -112,10 +128,10 @@ document.addEventListener("actual:ajax-response", ({ detail }) => {
 form.
 
 Add `data-ajax-close` to a form inside a dialog, drawer, or bottom sheet. A
-2xx answer closes the closest open `<dialog>` after the target and same-answer
-region updates; a `422` or another non-2xx status, or a network failure,
-leaves it open. A cancel button with `formmethod="dialog"` keeps its native
-behavior.
+2xx answer closes the dialog that was open around the form at submission time,
+after the target and same-answer region updates; a `422` or another non-2xx
+status, or a network failure, leaves it open. A cancel button with
+`formmethod="dialog"` keeps its native behavior.
 
 ```html
 <dialog class="modal" id="edit-contact">
@@ -194,7 +210,8 @@ so assistive technology announces it.
 <div id="contact-failure" role="alert"></div>
 ```
 
-- **Sending:** the button shows its spinner and further clicks send nothing.
+- **Sending:** the button shows its spinner and further clicks are ignored;
+  submissions from other forms targeting the region wait in target order.
   `aria-busy="false"` keeps the spinner hidden at rest.
 - **Sent:** answer `200` with the confirmation. Mark it `autofocus` with
   `tabindex="-1"`, so focus lands on it and it is read:
@@ -303,8 +320,8 @@ document.addEventListener("actual:draft-restore", () => {
 ## With unsaved changes
 
 The module never clears unsaved-change state itself. With
-[Unsaved Changes](unsaved-changes.md), clear the dirty state from the
-application, using the data that was sent:
+[Unsaved Changes](unsaved-changes.md), capture the form when its submission is
+accepted and clear that snapshot when it answers:
 
 ```js
 import { FormDirty } from "actual-css/js/dirty";
@@ -318,7 +335,7 @@ document.addEventListener("actual:ajax-response", ({ detail }) => {
 });
 ```
 
-Edits made during the request stay dirty.
+Edits made while a request runs or waits stay dirty.
 
 ## Beyond one form
 

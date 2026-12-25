@@ -13,6 +13,8 @@
 - `.modal` with a direct header sizes to short forms and keeps long forms scrollable in WebKit.
 - `.list-item` no longer inherits the `.tight` or `.loose` rhythm of a parent layout as its internal region gap.
 - `a.list-item` keeps its row hover when an independent sibling control in the `li` is hovered.
+- Ajax forms sharing a `data-ajax-target` serialize their submissions, so an answer that re-renders the region no longer aborts another form's request.
+- Repeated ajax submissions of the same form are ignored until their answer arrives, including when the form shares a target.
 
 ## [0.25.0] - 2026-12-22
 ### Added

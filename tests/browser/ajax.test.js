@@ -212,7 +212,7 @@ it("an empty formtarget overrides <base target> and means the page itself", asyn
   });
 }, 60_000);
 
-it("sends one request at a time,but never holds back a native submission", async () => {
+it("ignores a repeated submission of one form but never holds back a native submission", async () => {
   await withAjax(async (view) => {
     expect(
       await view.evaluate(
@@ -221,6 +221,7 @@ it("sends one request at a time,but never holds back a native submission", async
     ).toEqual([1, [false, false, true]]);
     await view.evaluate(`reply("")`);
     await idle(view, "post");
+    expect(await view.evaluate("calls.length")).toBe(1);
     expect(await view.evaluate(`(() => { press("post-save"); return calls.length; })()`)).toBe(2);
   });
 }, 60_000);
@@ -460,6 +461,23 @@ it("closes the closest open dialog only on a successful answer", async () => {
     await view.evaluate(`reply("")`);
     await idle(view, "dialog-form");
     expect(await view.evaluate(open)).toBe(false);
+  });
+}, 60_000);
+
+it("closes the captured dialog for a submission surviving replacement", async () => {
+  await withAjax(async (view) => {
+    const open = `document.getElementById("queued-dialog").open`;
+    await view.evaluate(
+      `(() => { press("queued-dialog-save"); press("queued-dialog-next-save"); })()`,
+    );
+    expect(await view.evaluate("calls.length")).toBe(1);
+
+    await view.evaluate(`reply("<p>Fix the form</p>", { status: 422 })`);
+    await waitForBrowser(view, `calls.length === 2`);
+    expect(await view.evaluate(open)).toBe(true);
+
+    await view.evaluate(`reply("", { type: "text/plain" })`);
+    await waitForBrowser(view, `${open} === false`);
   });
 }, 60_000);
 

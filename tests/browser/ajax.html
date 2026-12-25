@@ -24,6 +24,28 @@
     </form>
   </div>
 
+  <div id="panel">
+    <form id="panel-form" action="panel/save" method="post" data-enhance="ajax" data-ajax-target="#panel">
+      <button id="panel-save" type="submit">panel</button>
+    </form>
+    <div id="sheet">
+      <form id="tick-a" action="tick/a" method="post" data-enhance="ajax" data-ajax-target="#sheet">
+        <!-- Controls named after intrinsic methods must not break the runtime. -->
+        <input type="hidden" name="dispatchEvent" value="shadowed">
+        <input type="hidden" name="getAttribute" value="shadowed">
+        <input type="hidden" name="setAttribute" value="shadowed">
+        <input type="hidden" name="removeAttribute" value="shadowed">
+        <button id="tick-a-save" type="submit">a open</button>
+      </form>
+      <form id="tick-b" action="tick/b" method="post" data-enhance="ajax" data-ajax-target="#sheet">
+        <button id="tick-b-save" type="submit">b open</button>
+      </form>
+      <form id="tick-c" action="tick/c" method="post" data-enhance="ajax">
+        <button id="tick-c-save" type="submit">c open</button>
+      </form>
+    </div>
+  </div>
+
   <form id="remote" action="https://example.test/save" method="post" data-enhance="ajax">
     <button id="remote-save" type="submit">Save</button>
   </form>
@@ -65,10 +87,31 @@
     <button id="checked-save" type="submit">Save</button>
   </form>
 
+  <div id="dirty-feedback"></div>
+  <form id="queued-dirty" action="save" method="post" data-enhance="dirty ajax" data-ajax-target="#dirty-feedback">
+    <input id="queued-dirty-value" name="body">
+    <button id="queued-dirty-save" type="submit">Save</button>
+  </form>
+  <form id="queued-dirty-next" action="save-next" method="post" data-enhance="dirty ajax" data-ajax-target="#dirty-feedback">
+    <input id="queued-dirty-next-value" name="body">
+    <button id="queued-dirty-next-save" type="submit">Save</button>
+  </form>
+
   <dialog id="save-dialog" open>
     <form id="dialog-form" action="save" method="post" data-enhance="ajax" data-ajax-close>
       <button id="dialog-save" type="submit">Save</button>
     </form>
+  </dialog>
+
+  <dialog id="queued-dialog" open>
+    <div id="dialog-sheet">
+      <form id="queued-dialog-form" action="dialog-save" method="post" data-enhance="ajax" data-ajax-close data-ajax-target="#dialog-sheet">
+        <button id="queued-dialog-save" type="submit">Save</button>
+      </form>
+      <form id="queued-dialog-next" action="dialog-save-next" method="post" data-enhance="ajax" data-ajax-close data-ajax-target="#dialog-sheet">
+        <button id="queued-dialog-next-save" type="submit">Save next</button>
+      </form>
+    </div>
   </dialog>
 
   <form id="refreshing" action="save" method="post" data-enhance="ajax" data-ajax-refresh="#appointments, #summary">
