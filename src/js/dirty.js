@@ -51,17 +51,26 @@ function fileKey(file) {
 }
 
 /**
- * Serializes the data the form would submit, in submission order.
- * new FormData(form) fires the form's formdata event, so an entry a listener
- * adds there counts too; a volatile one (a nonce) keeps the form dirty unless
- * it shares a name with a data-dirty-ignore control.
+ * Serializes submitted data in order. The default new FormData(form) fires the
+ * form's formdata event, so an entry a listener adds there counts too; a
+ * volatile one (a nonce) keeps the form dirty unless it shares a name with a
+ * data-dirty-ignore control.
  */
-function capture(form) {
+function capture(form, data, submitter) {
   if (!isFormElement(form)) throw new TypeError("FormDirty expects an HTMLFormElement.");
+  data ??= new FormData(form);
   const ignored = ignoredNames(form);
+  // Submit controls describe the action, not user data; a later baseline
+  // never carries the clicked one.
+  const actions = new Set();
+  if (submitter?.type === "image") {
+    const prefix = submitter.name ? `${submitter.name}.` : "";
+    actions.add(JSON.stringify([`${prefix}x`, "0"]));
+    actions.add(JSON.stringify([`${prefix}y`, "0"]));
+  } else if (submitter?.name) actions.add(JSON.stringify([submitter.name, submitter.value]));
   const entries = [];
-  for (const [name, value] of new FormData(form)) {
-    if (ignored.has(name)) continue;
+  for (const [name, value] of data) {
+    if (ignored.has(name) || actions.delete(JSON.stringify([name, value]))) continue;
     entries.push([name, typeof value === "string" ? value : fileKey(value)]);
   }
   // JSON keeps names and values unambiguous: no separator a value can forge.
@@ -114,12 +123,13 @@ function connectForm(form) {
 // biome-ignore lint/complexity/noStaticOnlyClass: Stable public namespace, like FormValidator.
 export class FormDirty {
   /**
-   * Opaque snapshot of what the form would submit. Take it at submit time
-   * and pass it to markClean() once that submission is saved, so edits
-   * made during the request stay dirty.
+   * Opaque snapshot of what the form would submit, or of FormData captured
+   * at submit time. Pass the submitter too when it is part of that data. Give
+   * the snapshot to markClean() once that submission is saved, so edits made
+   * during the request stay dirty.
    */
-  static capture(form) {
-    return capture(form);
+  static capture(form, data, submitter) {
+    return capture(form, data, submitter);
   }
 
   /**

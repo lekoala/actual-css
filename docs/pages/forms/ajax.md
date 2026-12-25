@@ -100,15 +100,16 @@ field, or else to an element marked `autofocus`, or else to the target if it
 has a `tabindex`. Focus outside the target is left alone.
 
 A response reaches `actual:ajax-response` with
-`{ form, submitter, response, target }`, after the target update or before a
-redirect navigates; check `response.ok`. `target` is the element selected by
-`data-ajax-target`, or `null` without one. It remains the updated element even
-when the update removed the form inside it. A network failure reaches
-`actual:ajax-error` with `{ form, submitter, error, target }`, and
-`actual:ajax-start` marks the beginning of a request with
-`{ form, submitter, target }`. The events bubble from the form, or from the
-document when the update replaced it; listen on the document. None of them can
-be canceled.
+`{ form, submitter, response, data, target }`, after the target update or
+before a redirect navigates; check `response.ok`. `target` is the element
+selected by `data-ajax-target`, or `null` without one. It remains the updated
+element even when the update removed the form inside it. A network failure
+reaches `actual:ajax-error` with `{ form, submitter, error, data, target }`,
+and `actual:ajax-start` marks the beginning of a request with
+`{ form, submitter, data, target }`. `data` is the `FormData` captured when
+that submission was accepted; each submission has its own object. The events
+bubble from the form, or from the document when the update replaced it; listen
+on the document. None of them can be canceled.
 
 ```js
 document.addEventListener("actual:ajax-response", ({ detail }) => {
@@ -321,14 +322,15 @@ import { FormDirty } from "actual-css/js/dirty";
 
 const sent = new WeakMap();
 document.addEventListener("actual:ajax-start", ({ detail }) => {
-  sent.set(detail.form, FormDirty.capture(detail.form));
+  sent.set(detail.data, FormDirty.capture(detail.form, detail.data, detail.submitter));
 });
 document.addEventListener("actual:ajax-response", ({ detail }) => {
-  if (detail.response.ok) FormDirty.markClean(detail.form, sent.get(detail.form));
+  if (detail.response.ok) FormDirty.markClean(detail.form, sent.get(detail.data));
 });
 ```
 
-Edits made during the request stay dirty.
+Keying by `data` keeps queued submissions of one form apart. Edits made while
+a request runs or waits stay dirty.
 
 ## Beyond one form
 

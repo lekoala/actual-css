@@ -82,6 +82,12 @@
     <button id="checked-save" type="submit">Save</button>
   </form>
 
+  <div id="dirty-feedback"></div>
+  <form id="queued-dirty" action="save" method="post" data-enhance="dirty ajax" data-ajax-target="#dirty-feedback">
+    <input id="queued-dirty-value" name="body">
+    <button id="queued-dirty-save" type="submit" name="op" value="save">Save</button>
+  </form>
+
   <dialog id="save-dialog" open>
     <form id="dialog-form" action="save" method="post" data-enhance="ajax" data-ajax-close>
       <button id="dialog-save" type="submit">Save</button>

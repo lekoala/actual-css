@@ -8,8 +8,9 @@
  * always works.
  *
  * Transport: submissions for one target run one after another, aria-busy on
- * the form and the submitter, and a request is aborted when its form leaves
- * the page unless an ajax answer did the replacing.
+ * the form and the submitter, events carry the captured FormData, and a
+ * request is aborted when its form leaves the page unless an ajax answer did
+ * the replacing.
  *
  * Display, kept apart: with data-ajax-target, an HTML response (2xx or 422)
  * replaces the target's content, extracting the element with the target's id
@@ -94,7 +95,7 @@ function requestFor(form, submitter) {
   const init = { method, headers: { Accept: "text/html", "X-Requested-With": "XMLHttpRequest" } };
   if (method === "get") url.search = urlEncoded(data).toString();
   else init.body = enctype === "multipart/form-data" ? data : urlEncoded(data);
-  return { url, init, drafts: sentDrafts(drafts, data) };
+  return { url, init, data, drafts: sentDrafts(drafts, data) };
 }
 
 function targetElement(root, selector, warn = true) {
@@ -237,7 +238,10 @@ function emitSubmission(submission, name, detail) {
   // A control can be named dispatchEvent; the intrinsic method still reaches listeners.
   EventTarget.prototype.dispatchEvent.call(
     origin,
-    new CustomEvent(name, { bubbles: true, detail: { form, ...detail } }),
+    new CustomEvent(name, {
+      bubbles: true,
+      detail: { form, data: submission.request.data, ...detail },
+    }),
   );
 }
 
@@ -303,12 +307,14 @@ async function sendSubmission(submission) {
   if (submission.signal.aborted) return;
   const { form, root, submitter } = submission;
   const { url, init, drafts } = submission.request;
-  emitSubmission(submission, EVENTS.ajaxStart, {
-    submitter,
-    target: configuredTarget(form, root),
-  });
   try {
-    const response = await fetch(url, { ...init, signal: submission.signal });
+    const pending = fetch(url, { ...init, signal: submission.signal });
+    // fetch() has captured the body when listeners receive its FormData.
+    emitSubmission(submission, EVENTS.ajaxStart, {
+      submitter,
+      target: configuredTarget(form, root),
+    });
+    const response = await pending;
     // Before display: a form re-rendered by the answer must not restore
     // what was just saved.
     const saved = response.ok && !submitter?.hasAttribute("data-draft-keep");

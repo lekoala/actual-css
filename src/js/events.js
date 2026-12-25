@@ -17,15 +17,15 @@ export const EVENTS = {
   // detail: { form, dirty }
   dirtyChange: `${ACTUAL_EVENT_PREFIX}:dirty-change`,
   // Dispatched by an ajax form when its request starts.
-  // detail: { form, submitter, target }
+  // detail: { form, submitter, data, target }
   ajaxStart: `${ACTUAL_EVENT_PREFIX}:ajax-start`,
   // Dispatched by an ajax form with any HTTP response: after display, or
   // before navigating to a redirect. From the root when display replaced the
   // form.
-  // detail: { form, submitter, response, target }
+  // detail: { form, submitter, response, data, target }
   ajaxResponse: `${ACTUAL_EVENT_PREFIX}:ajax-response`,
   // Dispatched by an ajax form when the request fails (network, CORS).
-  // detail: { form, submitter, error, target }
+  // detail: { form, submitter, error, data, target }
   ajaxError: `${ACTUAL_EVENT_PREFIX}:ajax-error`,
   // Dispatched by a data-draft field after its stored draft was put back.
   // detail: { field, key }

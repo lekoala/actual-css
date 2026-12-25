@@ -119,6 +119,45 @@ test("markClean(snapshot) keeps edits made during the request dirty", async () =
   expect(form.hasAttribute("data-dirty")).toBe(false);
 });
 
+test("capture(form, data, submitter) uses submitted data and ignores the submitter action", async () => {
+  const { FormDirty, form } = await loadDirty(`
+    <form data-enhance="dirty">
+      <input name="name" value="Alice">
+      <button type="submit" name="op" value="save">Save</button>
+    </form>
+  `);
+  const input = form.querySelector("input");
+
+  edit(input, "Alicia");
+  const data = new FormData(form);
+  data.append("op", "save");
+  edit(input, "Alicia Dupont");
+
+  FormDirty.markClean(form, FormDirty.capture(form, data, form.querySelector("button")));
+  expect(form.hasAttribute("data-dirty")).toBe(true);
+
+  edit(input, "Alicia");
+  expect(form.hasAttribute("data-dirty")).toBe(false);
+});
+
+test("capture(form, data, submitter) ignores image submitter coordinates", async () => {
+  const { FormDirty, form } = await loadDirty(`
+    <form data-enhance="dirty">
+      <input name="name" value="Alice">
+      <input type="image" name="op" alt="Save">
+    </form>
+  `);
+  const data = new FormData(form);
+  data.append("op.x", "0");
+  data.append("op.y", "0");
+
+  FormDirty.markClean(
+    form,
+    FormDirty.capture(form, data, form.querySelector('input[type="image"]')),
+  );
+  expect(form.hasAttribute("data-dirty")).toBe(false);
+});
+
 test("markClean() without a snapshot accepts the current data", async () => {
   const { FormDirty, form } = await loadDirty(`
     <form data-enhance="dirty"><input name="name" value="Alice"></form>

@@ -38,6 +38,11 @@ const harness = `
     document.addEventListener(name, (event) => events.push(name.slice(12) + ":" + (event.detail.response?.status ?? "")));
   }
   window.press = (id) => document.getElementById(id).click();
+  window.write = (id, value) => {
+    const field = document.getElementById(id);
+    field.value = value;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  };
   window.addEventListener("submit", (event) => event.preventDefault());
 `;
 
@@ -75,6 +80,46 @@ it("serializes forms that share a target when an answer replaces them", async ()
       "start:",
       "response:200",
     ]);
+  });
+});
+
+it("keeps edits dirty while a repeated targeted submission waits", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      const snapshots = new WeakMap();
+      document.addEventListener("actual:ajax-start", ({ detail }) => {
+        snapshots.set(detail.data, FormDirty.capture(detail.form, detail.data, detail.submitter));
+      });
+      document.addEventListener("actual:ajax-response", ({ detail }) => {
+        if (detail.response.ok) FormDirty.markClean(detail.form, snapshots.get(detail.data));
+      });
+    })()`);
+    const form = `document.getElementById("queued-dirty")`;
+
+    await view.evaluate(`(() => {
+      write("queued-dirty-value", "first");
+      press("queued-dirty-save");
+      write("queued-dirty-value", "second");
+      press("queued-dirty-save");
+      write("queued-dirty-value", "third");
+    })()`);
+    expect(await view.evaluate("calls.length")).toBe(1);
+
+    await view.evaluate(`replyAt(0, "")`);
+    await waitForBrowser(view, `calls.length === 2`);
+    expect(await view.evaluate(`[String(calls[0].init.body), String(calls[1].init.body)]`)).toEqual(
+      ["body=first&op=save", "body=second&op=save"],
+    );
+
+    await view.evaluate(`replyAt(1, "")`);
+    await waitForBrowser(
+      view,
+      `!document.getElementById("queued-dirty").hasAttribute("aria-busy")`,
+    );
+    // Each answer saved the value its submission captured, not the later edit.
+    expect(await view.evaluate(`${form}.hasAttribute("data-dirty")`)).toBe(true);
+    await view.evaluate(`write("queued-dirty-value", "second")`);
+    expect(await view.evaluate(`${form}.hasAttribute("data-dirty")`)).toBe(false);
   });
 });
 

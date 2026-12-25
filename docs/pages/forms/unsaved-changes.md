@@ -55,14 +55,16 @@ form stays on the page, tell the module what was saved:
 ```js
 import { FormDirty } from "actual-css/js/dirty";
 
-const snapshot = FormDirty.capture(form); // when the request starts
+const snapshot = FormDirty.capture(form); // at submit time
 // … request succeeds …
 FormDirty.markClean(form, snapshot);
 ```
 
-Passing the snapshot keeps edits made during the request dirty. Without one,
-`markClean()` accepts the current data. A failed or rejected save should not
-call it.
+Passing the snapshot keeps edits made during the request dirty. Pass captured
+`FormData` as a second argument when the transport snapshotted it at submit
+time, with the submitter as a third when it is part of that data. Without a
+snapshot, `markClean()` accepts the current data. A failed or rejected save
+should not call it.
 
 Edits through events update the state on their own. After setting values or
 adding controls from code, call `FormDirty.refresh(form)`. A widget with no
