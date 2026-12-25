@@ -856,6 +856,39 @@ it("composes with validation and dirty snapshots", async () => {
   });
 }, 60_000);
 
+it("keeps same-named custom and coordinate fields in dirty snapshots", async () => {
+  await withAjax(async (view) => {
+    const result = await view.evaluate(`(() => {
+      const out = {};
+      document.body.innerHTML = '<form id="image-data"><input type="image" name="im" alt="go">' +
+        '<input name="other" value="x"><input name="im.x" value="17"><input name="im.y" value="23"></form>';
+      let form = document.getElementById("image-data");
+      let submitter = form.querySelector('input[type="image"]');
+      let data = new FormData(form, submitter);
+      out.imageEqual = FormDirty.capture(form) === FormDirty.capture(form, data, submitter);
+
+      class XField extends HTMLElement {
+        static formAssociated = true;
+        constructor() {
+          super();
+          this.internals = this.attachInternals();
+          this.internals.setFormValue("save");
+        }
+        get value() { return "save"; }
+      }
+      if (!customElements.get("x-field")) customElements.define("x-field", XField);
+      document.body.innerHTML = '<form id="custom-data"><x-field name="op"></x-field>' +
+        '<input name="other" value="x"><button name="op" value="save">go</button></form>';
+      form = document.getElementById("custom-data");
+      submitter = form.querySelector("button");
+      data = new FormData(form, submitter);
+      out.customEqual = FormDirty.capture(form) === FormDirty.capture(form, data, submitter);
+      return out;
+    })()`);
+    expect(result).toEqual({ imageEqual: true, customEqual: true });
+  });
+}, 60_000);
+
 // The test bundle imports ajax, and so draft, before dirty: the restored draft
 // must still read as unsaved.
 it("a draft survives leaving the page and returns as unsaved data", async () => {

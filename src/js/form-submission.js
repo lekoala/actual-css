@@ -50,7 +50,10 @@ function entryCount(el) {
     return count;
   }
   if (el.localName === "textarea") return 1;
-  if (el.localName !== "input") return 0;
+  if (el.localName !== "input") {
+    // A form-associated custom element usually contributes its single value.
+    return el.localName.includes("-") && el.value != null ? 1 : 0;
+  }
   if (["submit", "image", "button", "reset"].includes(el.type)) return 0;
   if ((el.type === "checkbox" || el.type === "radio") && !el.checked) return 0;
   return el.type === "file" ? el.files.length || 1 : 1;
@@ -74,8 +77,10 @@ function submitterName(submitter) {
 function entryIndex(form, submitter, data, name) {
   let before = 0;
   for (const el of formElements(form)) {
-    if (el === submitter) break;
-    if (el.name === name) before += entryCount(el);
+    // form.elements omits image buttons, so tree position decides what
+    // precedes the submitter rather than a break in collection order.
+    const precedes = el.compareDocumentPosition(submitter) & Node.DOCUMENT_POSITION_FOLLOWING;
+    if (el.getAttribute("name") === name && precedes) before += entryCount(el);
   }
   let seen = -1;
   let index = 0;
