@@ -829,10 +829,10 @@ it("composes with validation and dirty snapshots", async () => {
     await view.evaluate(`(() => {
       const snapshots = new WeakMap();
       document.addEventListener("actual:ajax-start", ({ detail }) => {
-        snapshots.set(detail.data, FormDirty.capture(detail.form, detail.data, detail.submitter));
+        snapshots.set(detail.form, FormDirty.capture(detail.form));
       });
       document.addEventListener("actual:ajax-response", ({ detail }) => {
-        if (detail.response.ok) FormDirty.markClean(detail.form, snapshots.get(detail.data));
+        if (detail.response.ok) FormDirty.markClean(detail.form, snapshots.get(detail.form));
       });
       window.type = (value) => {
         const email = document.getElementById("email");
@@ -854,70 +854,6 @@ it("composes with validation and dirty snapshots", async () => {
     expect(await view.evaluate(`${form}.hasAttribute("data-dirty")`)).toBe(true);
     await view.evaluate(`type("a@b.c")`);
     expect(await view.evaluate(`${form}.hasAttribute("data-dirty")`)).toBe(false);
-  });
-}, 60_000);
-
-it("keeps same-named custom and coordinate fields in dirty snapshots", async () => {
-  await withAjax(async (view) => {
-    const result = await view.evaluate(`(() => {
-      const out = {};
-      document.body.innerHTML = '<form id="image-data"><input type="image" name="im" alt="go">' +
-        '<input name="other" value="x"><input name="im.x" value="17"><input name="im.y" value="23"></form>';
-      let form = document.getElementById("image-data");
-      let submitter = form.querySelector('input[type="image"]');
-      let data = new FormData(form, submitter);
-      out.imageEqual = FormDirty.capture(form) === FormDirty.capture(form, data, submitter);
-
-      class XField extends HTMLElement {
-        static formAssociated = true;
-        constructor() {
-          super();
-          this.internals = this.attachInternals();
-          this.internals.setFormValue("3");
-        }
-      }
-      if (!customElements.get("x-field")) customElements.define("x-field", XField);
-      document.body.innerHTML = '<form id="custom-data"><x-field name="op"></x-field>' +
-        '<input name="other" value="x"><button name="op" value="save">go</button></form>';
-      form = document.getElementById("custom-data");
-      submitter = form.querySelector("button");
-      data = new FormData(form, submitter);
-      out.customEqual = FormDirty.capture(form) === FormDirty.capture(form, data, submitter);
-
-      document.body.innerHTML = '<form id="dirname-data"><input name="title" value="a" dirname="op">' +
-        '<button name="op" value="save">go</button></form>';
-      form = document.getElementById("dirname-data");
-      submitter = form.querySelector("button");
-      data = new FormData(form, submitter);
-      out.dirnameEqual = FormDirty.capture(form) === FormDirty.capture(form, data, submitter);
-
-      document.body.innerHTML = '<form id="disabled-data"><button name="op" value="save" disabled>go</button>' +
-        '<input name="op" value="user"></form>';
-      form = document.getElementById("disabled-data");
-      submitter = form.querySelector("button");
-      data = new FormData(form, submitter);
-      out.disabledEqual = FormDirty.capture(form) === FormDirty.capture(form, data, submitter);
-
-      document.body.innerHTML = '<form id="reordered-data"><input name="op" value="a">' +
-        '<button name="op" value="go">go</button></form>';
-      form = document.getElementById("reordered-data");
-      form.addEventListener("formdata", ({ formData }) => {
-        const values = formData.getAll("op");
-        formData.delete("op");
-        for (const item of values.reverse()) formData.append("op", item);
-      });
-      submitter = form.querySelector("button");
-      data = new FormData(form, submitter);
-      out.reorderedEqual = FormDirty.capture(form) === FormDirty.capture(form, data, submitter);
-      return out;
-    })()`);
-    expect(result).toEqual({
-      imageEqual: true,
-      customEqual: true,
-      dirnameEqual: true,
-      disabledEqual: true,
-      reorderedEqual: true,
-    });
   });
 }, 60_000);
 

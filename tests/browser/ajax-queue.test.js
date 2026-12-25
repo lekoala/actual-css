@@ -78,8 +78,8 @@ it("serializes forms that share a target when an answer replaces them", async ()
     await waitForBrowser(view, `document.getElementById("tick-b-save")?.textContent === "b done"`);
     expect(await view.evaluate("events")).toEqual([
       "start:",
-      "response:200",
       "start:",
+      "response:200",
       "response:200",
     ]);
   });
@@ -113,10 +113,10 @@ it("keeps edits dirty while another form's targeted submission waits", async () 
     await view.evaluate(`(() => {
       const snapshots = new WeakMap();
       document.addEventListener("actual:ajax-start", ({ detail }) => {
-        snapshots.set(detail.data, FormDirty.capture(detail.form, detail.data, detail.submitter));
+        snapshots.set(detail.form, FormDirty.capture(detail.form));
       });
       document.addEventListener("actual:ajax-response", ({ detail }) => {
-        if (detail.response.ok) FormDirty.markClean(detail.form, snapshots.get(detail.data));
+        if (detail.response.ok) FormDirty.markClean(detail.form, snapshots.get(detail.form));
       });
     })()`);
     const form = `document.getElementById("queued-dirty-next")`;
@@ -133,7 +133,7 @@ it("keeps edits dirty while another form's targeted submission waits", async () 
     await view.evaluate(`replyAt(0, "")`);
     await waitForBrowser(view, `calls.length === 2`);
     expect(await view.evaluate(`[String(calls[0].init.body), String(calls[1].init.body)]`)).toEqual(
-      ["body=first&op=save&op=save", "body=second&op=save&op=save"],
+      ["body=first", "body=second"],
     );
 
     await view.evaluate(`replyAt(1, "")`);
@@ -145,10 +145,6 @@ it("keeps edits dirty while another form's targeted submission waits", async () 
     expect(await view.evaluate(`${form}.hasAttribute("data-dirty")`)).toBe(true);
     await view.evaluate(`write("queued-dirty-next-value", "second")`);
     expect(await view.evaluate(`${form}.hasAttribute("data-dirty")`)).toBe(false);
-
-    // The button's action did not mask the same-named field.
-    await view.evaluate(`write("queued-dirty-next-op", "restore")`);
-    expect(await view.evaluate(`${form}.hasAttribute("data-dirty")`)).toBe(true);
   });
 });
 

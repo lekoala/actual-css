@@ -37,9 +37,10 @@ The browser keeps the submissions the module cannot reproduce:
 
 ## Request state
 
-From its submission until its answer finishes, the form and its submitter carry
-`aria-busy="true"`, which picks up the [busy button](../components/button.md)
-styles. Add a `.spinner` inside the button for a visible indicator, or as the
+From acceptance until its answer finishes or the submission is canceled, the
+form and its submitter carry `aria-busy="true"`, which picks up the
+[busy button](../components/button.md) styles. Add a `.spinner` inside the
+button for a visible indicator, or as the
 form's last child for a [busy overlay](../components/spinner.md#busy-state)
 that fades in only when the request is slow; give the element
 `aria-busy="false"` so the spinner stays hidden at rest, the module restores it
@@ -57,7 +58,9 @@ through.
 A waiting request keeps the hidden fields of its submission time. When an
 earlier answer rotates a CSRF token or a version field, the server can reject
 that stale request; answer `422` with the re-rendered form so the user can send
-it again.
+it again. If that earlier answer re-renders the waiting form, the replacement
+does not carry its busy state and can be submitted again; the server must stay
+protected against such duplicates.
 
 To cancel a submission, call `preventDefault()` on its `submit` event from a
 listener on the form. The `validation` enhancer does so for an invalid form.
@@ -93,7 +96,8 @@ successful answer reports success and discards drafts before navigation.
 Copying `Location` preserves its meaning: a relative header resolves against
 the response URL, which normally is the submission URL. An absolute `http` or
 `https` URL may point to another origin; in a web page, other schemes are
-rejected as ajax errors.
+rejected as ajax errors. A submission still waiting when the page navigates is
+not guaranteed to be sent.
 
 When the update removes the focused element, such as the submit button of a
 re-rendered form, focus moves to the answer's first `aria-invalid="true"`
@@ -101,16 +105,16 @@ field, or else to an element marked `autofocus`, or else to the target if it
 has a `tabindex`. Focus outside the target is left alone.
 
 A response reaches `actual:ajax-response` with
-`{ form, submitter, response, data, target }`, after the target update or
-before a redirect navigates; check `response.ok`. `target` is the element
-selected by `data-ajax-target`, or `null` without one. It remains the updated
-element even when the update removed the form inside it. A network failure
-reaches `actual:ajax-error` with `{ form, submitter, error, data, target }`,
-and `actual:ajax-start` marks the beginning of a request with
-`{ form, submitter, data, target }`. `data` is the `FormData` captured when
-that submission was accepted; each submission has its own object. The events
-bubble from the form, or from the document when the update replaced it; listen
-on the document. None of them can be canceled.
+`{ form, submitter, response, target }`, after the target update or before a
+redirect navigates; check `response.ok`. `target` is the element selected by
+`data-ajax-target`, or `null` without one. It remains the updated element even
+when the update removed the form inside it. A network failure reaches
+`actual:ajax-error` with `{ form, submitter, error, target }`, and
+`actual:ajax-start` marks an accepted submission with
+`{ form, submitter, target }`: a targeted submission can still be waiting
+behind an earlier request. The events bubble from the form, or from the
+document when the update replaced it; listen on the document. None of them can
+be canceled.
 
 ```js
 document.addEventListener("actual:ajax-response", ({ detail }) => {
@@ -316,23 +320,22 @@ document.addEventListener("actual:draft-restore", () => {
 ## With unsaved changes
 
 The module never clears unsaved-change state itself. With
-[Unsaved Changes](unsaved-changes.md), clear the dirty state from the
-application, using the data that was sent:
+[Unsaved Changes](unsaved-changes.md), capture the form when its submission is
+accepted and clear that snapshot when it answers:
 
 ```js
 import { FormDirty } from "actual-css/js/dirty";
 
 const sent = new WeakMap();
 document.addEventListener("actual:ajax-start", ({ detail }) => {
-  sent.set(detail.data, FormDirty.capture(detail.form, detail.data, detail.submitter));
+  sent.set(detail.form, FormDirty.capture(detail.form));
 });
 document.addEventListener("actual:ajax-response", ({ detail }) => {
-  if (detail.response.ok) FormDirty.markClean(detail.form, sent.get(detail.data));
+  if (detail.response.ok) FormDirty.markClean(detail.form, sent.get(detail.form));
 });
 ```
 
-Keying by `data` keeps simultaneous submissions apart, including forms waiting
-for the same target. Edits made while a request runs or waits stay dirty.
+Edits made while a request runs or waits stay dirty.
 
 ## Beyond one form
 

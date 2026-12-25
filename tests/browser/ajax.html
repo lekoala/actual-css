@@ -30,19 +30,19 @@
     </form>
     <div id="sheet">
       <form id="tick-a" action="tick/a" method="post" data-enhance="ajax" data-ajax-target="#sheet">
-      <!-- Controls named after intrinsic methods must not break the runtime. -->
-      <input type="hidden" name="dispatchEvent" value="shadowed">
-      <input type="hidden" name="getAttribute" value="shadowed">
-      <input type="hidden" name="setAttribute" value="shadowed">
-      <input type="hidden" name="removeAttribute" value="shadowed">
-      <button id="tick-a-save" type="submit">a open</button>
-    </form>
-    <form id="tick-b" action="tick/b" method="post" data-enhance="ajax" data-ajax-target="#sheet">
-      <button id="tick-b-save" type="submit">b open</button>
-    </form>
-    <form id="tick-c" action="tick/c" method="post" data-enhance="ajax">
-      <button id="tick-c-save" type="submit">c open</button>
-    </form>
+        <!-- Controls named after intrinsic methods must not break the runtime. -->
+        <input type="hidden" name="dispatchEvent" value="shadowed">
+        <input type="hidden" name="getAttribute" value="shadowed">
+        <input type="hidden" name="setAttribute" value="shadowed">
+        <input type="hidden" name="removeAttribute" value="shadowed">
+        <button id="tick-a-save" type="submit">a open</button>
+      </form>
+      <form id="tick-b" action="tick/b" method="post" data-enhance="ajax" data-ajax-target="#sheet">
+        <button id="tick-b-save" type="submit">b open</button>
+      </form>
+      <form id="tick-c" action="tick/c" method="post" data-enhance="ajax">
+        <button id="tick-c-save" type="submit">c open</button>
+      </form>
     </div>
   </div>
 
@@ -90,14 +90,11 @@
   <div id="dirty-feedback"></div>
   <form id="queued-dirty" action="save" method="post" data-enhance="dirty ajax" data-ajax-target="#dirty-feedback">
     <input id="queued-dirty-value" name="body">
-    <!-- Same name and value as the button: the action must not mask this field. -->
-    <input id="queued-dirty-op" name="op" value="save">
-    <button id="queued-dirty-save" type="submit" name="op" value="save">Save</button>
+    <button id="queued-dirty-save" type="submit">Save</button>
   </form>
   <form id="queued-dirty-next" action="save-next" method="post" data-enhance="dirty ajax" data-ajax-target="#dirty-feedback">
     <input id="queued-dirty-next-value" name="body">
-    <input id="queued-dirty-next-op" name="op" value="save">
-    <button id="queued-dirty-next-save" type="submit" name="op" value="save">Save</button>
+    <button id="queued-dirty-next-save" type="submit">Save</button>
   </form>
 
   <dialog id="save-dialog" open>

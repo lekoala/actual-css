@@ -8,8 +8,8 @@
  * always works.
  *
  * Transport: submissions for one target run one after another, aria-busy on
- * the form and the submitter, events carry the captured FormData, and a
- * request is aborted when its form leaves the page unless an ajax answer did
+ * the form and the submitter, ajax-start when a submission is accepted, and
+ * a request is aborted when its form leaves the page unless an ajax answer did
  * the replacing.
  *
  * Display, kept apart: with data-ajax-target, an HTML response (2xx or 422)
@@ -28,7 +28,7 @@
 import { discardDrafts, draftsOf, keepDrafts, sentDrafts } from "./draft.js";
 import { registerEnhancement } from "./enhance.js";
 import { EVENTS } from "./events.js";
-import { markSubmitterEntries, submissionSetting, submissionTarget } from "./form-submission.js";
+import { submissionSetting, submissionTarget } from "./form-submission.js";
 
 const BUSY = "aria-busy";
 const REDIRECT_HEADER = "Actual-Location";
@@ -92,12 +92,11 @@ function requestFor(form, submitter) {
 
   const drafts = draftsOf(form);
   const data = new FormData(form, submitter);
-  markSubmitterEntries(form, submitter, data);
   // De facto marker a server can use to recognize an ajax request.
   const init = { method, headers: { Accept: "text/html", "X-Requested-With": "XMLHttpRequest" } };
   if (method === "get") url.search = urlEncoded(data).toString();
   else init.body = enctype === "multipart/form-data" ? data : urlEncoded(data);
-  return { url, init, data, drafts: sentDrafts(drafts, data) };
+  return { url, init, drafts: sentDrafts(drafts, data) };
 }
 
 function targetElement(root, selector, warn = true) {
@@ -265,7 +264,7 @@ function emitSubmission(submission, name, detail) {
     origin,
     new CustomEvent(name, {
       bubbles: true,
-      detail: { form, data: submission.request.data, ...detail },
+      detail: { form, ...detail },
     }),
   );
 }
@@ -285,6 +284,10 @@ function createSubmission(signal, form, root, submitter, request) {
   // Restored afterwards, not removed: an authored aria-busy="false" is what
   // keeps a last-child .spinner hidden at rest (busy.css).
   for (const el of [form, submitter].filter(Boolean)) holdBusy(el);
+  emitSubmission(submission, EVENTS.ajaxStart, {
+    submitter,
+    target: configuredTarget(form, root),
+  });
   return submission;
 }
 
@@ -336,13 +339,7 @@ async function sendSubmission(submission) {
   const { form, root, submitter } = submission;
   const { url, init, drafts } = submission.request;
   try {
-    const pending = fetch(url, { ...init, signal: submission.signal });
-    // fetch() has captured the body when listeners receive its FormData.
-    emitSubmission(submission, EVENTS.ajaxStart, {
-      submitter,
-      target: configuredTarget(form, root),
-    });
-    const response = await pending;
+    const response = await fetch(url, { ...init, signal: submission.signal });
     // Before display: a form re-rendered by the answer must not restore
     // what was just saved.
     const saved = response.ok && !submitter?.hasAttribute("data-draft-keep");

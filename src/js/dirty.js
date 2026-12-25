@@ -18,7 +18,7 @@
 
 import { registerEnhancement } from "./enhance.js";
 import { EVENTS } from "./events.js";
-import { formElements, markSubmitterEntries, submitterEntriesOf } from "./form-submission.js";
+import { formElements } from "./form-submission.js";
 
 const ATTR = "data-dirty";
 const IGNORE_ATTR = "data-dirty-ignore";
@@ -51,26 +51,18 @@ function fileKey(file) {
 }
 
 /**
- * Serializes submitted data in order. The default new FormData(form) fires the
- * form's formdata event, so an entry a listener adds there counts too; a
- * volatile one (a nonce) keeps the form dirty unless it shares a name with a
- * data-dirty-ignore control.
+ * Serializes the data the form would submit, in submission order.
+ * new FormData(form) fires the form's formdata event, so an entry a listener
+ * adds there counts too; a volatile one (a nonce) keeps the form dirty unless
+ * it shares a name with a data-dirty-ignore control.
  */
-function capture(form, data, submitter) {
+function capture(form) {
   if (!isFormElement(form)) throw new TypeError("FormDirty expects an HTMLFormElement.");
-  data ??= new FormData(form);
-  // ajax marks its data when the submitter is clicked. A transport that does
-  // not can still pass it here, before the user edits the form again.
-  if (submitter && !submitterEntriesOf(data)) markSubmitterEntries(form, submitter, data);
   const ignored = ignoredNames(form);
-  const actions = submitterEntriesOf(data);
   const entries = [];
-  let index = 0;
-  for (const [name, value] of data) {
-    if (!actions?.includes(index) && !ignored.has(name)) {
-      entries.push([name, typeof value === "string" ? value : fileKey(value)]);
-    }
-    index += 1;
+  for (const [name, value] of new FormData(form)) {
+    if (ignored.has(name)) continue;
+    entries.push([name, typeof value === "string" ? value : fileKey(value)]);
   }
   // JSON keeps names and values unambiguous: no separator a value can forge.
   return JSON.stringify(entries);
@@ -122,12 +114,12 @@ function connectForm(form) {
 // biome-ignore lint/complexity/noStaticOnlyClass: Stable public namespace, like FormValidator.
 export class FormDirty {
   /**
-   * Opaque snapshot of what the form would submit, or of FormData captured
-   * at submit time. Give it to markClean() once that submission is saved,
-   * so edits made during the request stay dirty.
+   * Opaque snapshot of what the form would submit. Take it at submit time
+   * and pass it to markClean() once that submission is saved, so edits
+   * made during the request stay dirty.
    */
-  static capture(form, data, submitter) {
-    return capture(form, data, submitter);
+  static capture(form) {
+    return capture(form);
   }
 
   /**
