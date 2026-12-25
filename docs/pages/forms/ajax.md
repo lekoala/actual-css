@@ -122,10 +122,10 @@ document.addEventListener("actual:ajax-response", ({ detail }) => {
 form.
 
 Add `data-ajax-close` to a form inside a dialog, drawer, or bottom sheet. A
-2xx answer closes the closest open `<dialog>` after the target and same-answer
-region updates; a `422` or another non-2xx status, or a network failure,
-leaves it open. A cancel button with `formmethod="dialog"` keeps its native
-behavior.
+2xx answer closes the dialog that was open around the form at submission time,
+after the target and same-answer region updates; a `422` or another non-2xx
+status, or a network failure, leaves it open. A cancel button with
+`formmethod="dialog"` keeps its native behavior.
 
 ```html
 <dialog class="modal" id="edit-contact">

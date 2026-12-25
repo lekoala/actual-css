@@ -39,14 +39,15 @@ const targetQueues = new WeakMap();
 
 // A form submission and a zone refresh can overlap on the same element. The
 // first owner remembers the authored state; the last owner restores it.
+// Attribute methods go through the prototype: a form control can shadow them.
 function holdBusy(el) {
   let state = busyStates.get(el);
   if (!state) {
-    state = { rest: el.getAttribute(BUSY), count: 0 };
+    state = { rest: Element.prototype.getAttribute.call(el, BUSY), count: 0 };
     busyStates.set(el, state);
   }
   state.count += 1;
-  el.setAttribute(BUSY, "true");
+  Element.prototype.setAttribute.call(el, BUSY, "true");
 }
 
 function releaseBusy(el) {
@@ -54,8 +55,8 @@ function releaseBusy(el) {
   if (!state) return;
   state.count -= 1;
   if (state.count > 0) return;
-  if (state.rest === null) el.removeAttribute(BUSY);
-  else el.setAttribute(BUSY, state.rest);
+  if (state.rest === null) Element.prototype.removeAttribute.call(el, BUSY);
+  else Element.prototype.setAttribute.call(el, BUSY, state.rest);
   busyStates.delete(el);
 }
 
@@ -241,7 +242,16 @@ function emitSubmission(submission, name, detail) {
 }
 
 function createSubmission(signal, form, root, submitter, request) {
-  const submission = { signal, form, root, submitter, request, cancel: null };
+  const closing = Element.prototype.hasAttribute.call(form, "data-ajax-close");
+  const submission = {
+    signal,
+    form,
+    root,
+    submitter,
+    request,
+    dialog: closing ? Element.prototype.closest.call(form, "dialog[open]") : null,
+    cancel: null,
+  };
   // Restored afterwards, not removed: an authored aria-busy="false" is what
   // keeps a last-child .spinner hidden at rest (busy.css).
   for (const el of [form, submitter].filter(Boolean)) holdBusy(el);
@@ -262,15 +272,14 @@ async function performSubmission(submission) {
 
 function pumpTargetQueue(state) {
   if (state.running) return;
+  const submission = state.queue.shift();
+  if (!submission) return;
   state.running = true;
-  void (async () => {
-    while (state.queue.length) {
-      const submission = state.queue.shift();
-      submission.signal.removeEventListener("abort", submission.cancel);
-      await performSubmission(submission);
-    }
+  submission.signal.removeEventListener("abort", submission.cancel);
+  void performSubmission(submission).finally(() => {
     state.running = false;
-  })();
+    pumpTargetQueue(state);
+  });
 }
 
 function queueSubmission(submission, target) {
@@ -340,8 +349,7 @@ async function sendSubmission(submission) {
       }
     }
 
-    const dialog =
-      response.ok && form.hasAttribute("data-ajax-close") ? form.closest("dialog[open]") : null;
+    const dialog = response.ok ? submission.dialog : null;
     let displayedTarget = null;
     if (target && answer) {
       cancelRefresh(target);
@@ -350,7 +358,7 @@ async function sendSubmission(submission) {
       displayedTarget = target;
     }
     if (response.ok) refreshZones(form, root, answer);
-    dialog?.close();
+    if (dialog?.isConnected && dialog.open) dialog.close();
     const eventTarget =
       displayedTarget && root.contains(displayedTarget)
         ? displayedTarget

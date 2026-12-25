@@ -26,7 +26,11 @@
 
   <div id="sheet">
     <form id="tick-a" action="tick/a" method="post" data-enhance="ajax" data-ajax-target="#sheet">
+      <!-- Controls named after intrinsic methods must not break the runtime. -->
       <input type="hidden" name="dispatchEvent" value="shadowed">
+      <input type="hidden" name="getAttribute" value="shadowed">
+      <input type="hidden" name="setAttribute" value="shadowed">
+      <input type="hidden" name="removeAttribute" value="shadowed">
       <button id="tick-a-save" type="submit">a open</button>
     </form>
     <form id="tick-b" action="tick/b" method="post" data-enhance="ajax" data-ajax-target="#sheet">
@@ -82,6 +86,14 @@
     <form id="dialog-form" action="save" method="post" data-enhance="ajax" data-ajax-close>
       <button id="dialog-save" type="submit">Save</button>
     </form>
+  </dialog>
+
+  <dialog id="queued-dialog" open>
+    <div id="dialog-sheet">
+      <form id="queued-dialog-form" action="dialog-save" method="post" data-enhance="ajax" data-ajax-close data-ajax-target="#dialog-sheet">
+        <button id="queued-dialog-save" type="submit">Save</button>
+      </form>
+    </div>
   </dialog>
 
   <form id="refreshing" action="save" method="post" data-enhance="ajax" data-ajax-refresh="#appointments, #summary">

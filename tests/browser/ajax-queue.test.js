@@ -55,11 +55,16 @@ const withAjax = (run) =>
 
 it("serializes forms that share a target when an answer replaces them", async () => {
   await withAjax(async (view) => {
-    await view.evaluate(`(() => { press("tick-a-save"); press("tick-b-save"); })()`);
+    await view.evaluate(`(() => {
+      window.originalA = document.getElementById("tick-a");
+      press("tick-a-save");
+      press("tick-b-save");
+    })()`);
     expect(await view.evaluate("calls.length")).toBe(1);
 
     await view.evaluate(`replyAt(0, ${JSON.stringify(sheetAnswer("a done", "b open"))})`);
     await waitForBrowser(view, `calls.length === 2`);
+    expect(await view.evaluate(`!originalA.hasAttribute("aria-busy")`)).toBe(true);
     expect(await view.evaluate(`[!calls[0].aborted, !calls[1].aborted]`)).toEqual([true, true]);
 
     await view.evaluate(`replyAt(1, ${JSON.stringify(sheetAnswer("a done", "b done"))})`);

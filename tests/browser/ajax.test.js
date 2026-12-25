@@ -465,6 +465,21 @@ it("closes the closest open dialog only on a successful answer", async () => {
   });
 }, 60_000);
 
+it("closes the captured dialog for a submission surviving replacement", async () => {
+  await withAjax(async (view) => {
+    const open = `document.getElementById("queued-dialog").open`;
+    await view.evaluate(`(() => { press("queued-dialog-save"); press("queued-dialog-save"); })()`);
+    expect(await view.evaluate("calls.length")).toBe(1);
+
+    await view.evaluate(`reply("<p>Fix the form</p>", { status: 422 })`);
+    await waitForBrowser(view, `calls.length === 2`);
+    expect(await view.evaluate(open)).toBe(true);
+
+    await view.evaluate(`reply("", { type: "text/plain" })`);
+    await waitForBrowser(view, `${open} === false`);
+  });
+}, 60_000);
+
 it("closes a dialog after a redirected page extraction succeeds", async () => {
   await withAjax(async (view) => {
     const dialogPage = pageAnswer(`<div id="out"><p>saved from page</p></div>`);
