@@ -36,6 +36,7 @@ const ENCODINGS = new Set(["application/x-www-form-urlencoded", "multipart/form-
 const refreshStates = new WeakMap();
 const busyStates = new WeakMap();
 const replacedForms = new WeakSet();
+const submittingForms = new WeakSet();
 const targetQueues = new WeakMap();
 
 // A form submission and a zone refresh can overlap on the same element. The
@@ -160,10 +161,33 @@ function extractAnswer(answer, id) {
 function replaceHTML(el, html, fallback = false) {
   // This update is the reason the forms inside leave the page. Their cleanup
   // consumes this mark once instead of aborting the requests already made.
-  for (const form of el.querySelectorAll("form")) replacedForms.add(form);
+  const forms = [...el.querySelectorAll("form")];
+  for (const form of forms) replacedForms.add(form);
+  const displaced = [];
+  for (const descendant of el.querySelectorAll("*")) {
+    const state = targetQueues.get(descendant);
+    if (state) displaced.push([descendant, state]);
+  }
   const rootNode = el.getRootNode();
   const focused = el.contains(rootNode.activeElement);
   el.innerHTML = html;
+  // An ancestor update can replace a queued target itself. Its replacement is
+  // the element the same selector now resolves to inside the updated region.
+  for (const [old, state] of displaced) {
+    targetQueues.delete(old);
+    for (const selector of state.selectors) {
+      const replacement = targetElement(el, selector, false);
+      if (replacement) {
+        targetQueues.set(replacement, state);
+        break;
+      }
+    }
+  }
+  // A response listener can reinsert a form before the enhancer sweep. It was
+  // not replaced after all, so a later external removal must abort as usual.
+  queueMicrotask(() => {
+    for (const form of forms) if (form.isConnected) replacedForms.delete(form);
+  });
   if (focused && !el.contains(rootNode.activeElement)) refocus(el, fallback);
 }
 
@@ -257,6 +281,7 @@ function createSubmission(signal, form, root, submitter, request) {
     dialog: closing ? Element.prototype.closest.call(form, "dialog[open]") : null,
     cancel: null,
   };
+  submittingForms.add(form);
   // Restored afterwards, not removed: an authored aria-busy="false" is what
   // keeps a last-child .spinner hidden at rest (busy.css).
   for (const el of [form, submitter].filter(Boolean)) holdBusy(el);
@@ -264,6 +289,7 @@ function createSubmission(signal, form, root, submitter, request) {
 }
 
 function finishSubmission(submission) {
+  submittingForms.delete(submission.form);
   for (const el of [submission.form, submission.submitter].filter(Boolean)) releaseBusy(el);
 }
 
@@ -290,9 +316,10 @@ function pumpTargetQueue(state) {
 function queueSubmission(submission, target) {
   let state = targetQueues.get(target);
   if (!state) {
-    state = { queue: [], running: null };
+    state = { queue: [], running: null, selectors: new Set() };
     targetQueues.set(target, state);
   }
+  state.selectors.add(submission.form.dataset.ajaxTarget);
   submission.cancel = () => {
     const index = state.queue.indexOf(submission);
     if (index === -1) return;
@@ -391,7 +418,6 @@ function connectForm(form) {
   const root = form.getRootNode();
   const lifetime = new AbortController();
   const transport = new AbortController();
-  let pending = false;
 
   // Listen on the root, after the form's own listeners: validation (or the
   // application) cancels or stops an invalid submission before it gets here,
@@ -429,6 +455,8 @@ function connectForm(form) {
         return;
       }
       event.preventDefault();
+      // A double click is one submission, even when forms sharing its target queue.
+      if (submittingForms.has(form)) return;
       const target = configuredTarget(form, root);
       if (target) {
         queueSubmission(
@@ -437,14 +465,8 @@ function connectForm(form) {
         );
         return;
       }
-      // Without a shared display there is no ordering to keep: hold back a
-      // repeated submission of the same form, as before.
-      if (pending) return;
-      pending = true;
       const submission = createSubmission(transport.signal, form, root, event.submitter, request);
-      void performSubmission(submission).finally(() => {
-        pending = false;
-      });
+      void performSubmission(submission);
     },
     { signal: lifetime.signal },
   );

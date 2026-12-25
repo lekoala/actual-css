@@ -212,7 +212,7 @@ it("an empty formtarget overrides <base target> and means the page itself", asyn
   });
 }, 60_000);
 
-it("serializes repeated target submissions but never holds back a native submission", async () => {
+it("ignores a repeated submission of one form but never holds back a native submission", async () => {
   await withAjax(async (view) => {
     expect(
       await view.evaluate(
@@ -220,10 +220,9 @@ it("serializes repeated target submissions but never holds back a native submiss
       ),
     ).toEqual([1, [false, false, true]]);
     await view.evaluate(`reply("")`);
-    await waitForBrowser(view, `calls.length === 2`);
-    await view.evaluate(`reply("")`);
     await idle(view, "post");
-    expect(await view.evaluate(`(() => { press("post-save"); return calls.length; })()`)).toBe(3);
+    expect(await view.evaluate("calls.length")).toBe(1);
+    expect(await view.evaluate(`(() => { press("post-save"); return calls.length; })()`)).toBe(2);
   });
 }, 60_000);
 
@@ -468,7 +467,9 @@ it("closes the closest open dialog only on a successful answer", async () => {
 it("closes the captured dialog for a submission surviving replacement", async () => {
   await withAjax(async (view) => {
     const open = `document.getElementById("queued-dialog").open`;
-    await view.evaluate(`(() => { press("queued-dialog-save"); press("queued-dialog-save"); })()`);
+    await view.evaluate(
+      `(() => { press("queued-dialog-save"); press("queued-dialog-next-save"); })()`,
+    );
     expect(await view.evaluate("calls.length")).toBe(1);
 
     await view.evaluate(`reply("<p>Fix the form</p>", { status: 422 })`);
@@ -872,9 +873,8 @@ it("keeps same-named custom and coordinate fields in dirty snapshots", async () 
         constructor() {
           super();
           this.internals = this.attachInternals();
-          this.internals.setFormValue("save");
+          this.internals.setFormValue("3");
         }
-        get value() { return "save"; }
       }
       if (!customElements.get("x-field")) customElements.define("x-field", XField);
       document.body.innerHTML = '<form id="custom-data"><x-field name="op"></x-field>' +
@@ -883,9 +883,41 @@ it("keeps same-named custom and coordinate fields in dirty snapshots", async () 
       submitter = form.querySelector("button");
       data = new FormData(form, submitter);
       out.customEqual = FormDirty.capture(form) === FormDirty.capture(form, data, submitter);
+
+      document.body.innerHTML = '<form id="dirname-data"><input name="title" value="a" dirname="op">' +
+        '<button name="op" value="save">go</button></form>';
+      form = document.getElementById("dirname-data");
+      submitter = form.querySelector("button");
+      data = new FormData(form, submitter);
+      out.dirnameEqual = FormDirty.capture(form) === FormDirty.capture(form, data, submitter);
+
+      document.body.innerHTML = '<form id="disabled-data"><button name="op" value="save" disabled>go</button>' +
+        '<input name="op" value="user"></form>';
+      form = document.getElementById("disabled-data");
+      submitter = form.querySelector("button");
+      data = new FormData(form, submitter);
+      out.disabledEqual = FormDirty.capture(form) === FormDirty.capture(form, data, submitter);
+
+      document.body.innerHTML = '<form id="reordered-data"><input name="op" value="a">' +
+        '<button name="op" value="go">go</button></form>';
+      form = document.getElementById("reordered-data");
+      form.addEventListener("formdata", ({ formData }) => {
+        const values = formData.getAll("op");
+        formData.delete("op");
+        for (const item of values.reverse()) formData.append("op", item);
+      });
+      submitter = form.querySelector("button");
+      data = new FormData(form, submitter);
+      out.reorderedEqual = FormDirty.capture(form) === FormDirty.capture(form, data, submitter);
       return out;
     })()`);
-    expect(result).toEqual({ imageEqual: true, customEqual: true });
+    expect(result).toEqual({
+      imageEqual: true,
+      customEqual: true,
+      dirnameEqual: true,
+      disabledEqual: true,
+      reorderedEqual: true,
+    });
   });
 }, 60_000);
 

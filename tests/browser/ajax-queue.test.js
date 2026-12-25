@@ -52,6 +52,8 @@ const sheetAnswer = (a, b) =>
   `<form id="tick-b" action="tick/b" method="post" data-enhance="ajax" data-ajax-target="#sheet">` +
   `<button id="tick-b-save" type="submit">${b}</button></form>`;
 
+const panelAnswer = (a, b) => `<div id="sheet">${sheetAnswer(a, b)}</div>`;
+
 const withAjax = (run) =>
   withBrowserPage(fixtureUrl("tests/browser/ajax.html"), async (view) => {
     await view.evaluate(`(() => { ${harness}; ${source} })()`);
@@ -83,7 +85,30 @@ it("serializes forms that share a target when an answer replaces them", async ()
   });
 });
 
-it("keeps edits dirty while a repeated targeted submission waits", async () => {
+it("keeps the target queue when an ancestor answer replaces the target", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      window.originalA = document.getElementById("tick-a");
+      press("tick-a-save");
+      press("panel-save");
+    })()`);
+    expect(await view.evaluate("calls.length")).toBe(2);
+
+    await view.evaluate(`replyAt(1, ${JSON.stringify(panelAnswer("a open", "b open"))})`);
+    await waitForBrowser(view, `document.getElementById("tick-a") !== originalA`);
+    await view.evaluate(`press("tick-a-save")`);
+    expect(await view.evaluate("calls.length")).toBe(2);
+
+    await view.evaluate(`replyAt(0, ${JSON.stringify(sheetAnswer("a done", "b open"))})`);
+    await waitForBrowser(view, `calls.length === 3`);
+    expect(await view.evaluate(`String(calls[2].url).endsWith("tick/a")`)).toBe(true);
+
+    await view.evaluate(`replyAt(2, ${JSON.stringify(sheetAnswer("a done", "b done"))})`);
+    await waitForBrowser(view, `document.getElementById("tick-b-save")?.textContent === "b done"`);
+  });
+});
+
+it("keeps edits dirty while another form's targeted submission waits", async () => {
   await withAjax(async (view) => {
     await view.evaluate(`(() => {
       const snapshots = new WeakMap();
@@ -94,14 +119,14 @@ it("keeps edits dirty while a repeated targeted submission waits", async () => {
         if (detail.response.ok) FormDirty.markClean(detail.form, snapshots.get(detail.data));
       });
     })()`);
-    const form = `document.getElementById("queued-dirty")`;
+    const form = `document.getElementById("queued-dirty-next")`;
 
     await view.evaluate(`(() => {
       write("queued-dirty-value", "first");
       press("queued-dirty-save");
-      write("queued-dirty-value", "second");
-      press("queued-dirty-save");
-      write("queued-dirty-value", "third");
+      write("queued-dirty-next-value", "second");
+      press("queued-dirty-next-save");
+      write("queued-dirty-next-value", "third");
     })()`);
     expect(await view.evaluate("calls.length")).toBe(1);
 
@@ -114,15 +139,15 @@ it("keeps edits dirty while a repeated targeted submission waits", async () => {
     await view.evaluate(`replyAt(1, "")`);
     await waitForBrowser(
       view,
-      `!document.getElementById("queued-dirty").hasAttribute("aria-busy")`,
+      `!document.getElementById("queued-dirty-next").hasAttribute("aria-busy")`,
     );
     // Each answer saved the value its submission captured, not the later edit.
     expect(await view.evaluate(`${form}.hasAttribute("data-dirty")`)).toBe(true);
-    await view.evaluate(`write("queued-dirty-value", "second")`);
+    await view.evaluate(`write("queued-dirty-next-value", "second")`);
     expect(await view.evaluate(`${form}.hasAttribute("data-dirty")`)).toBe(false);
 
     // The button's action did not mask the same-named field.
-    await view.evaluate(`write("queued-dirty-op", "restore")`);
+    await view.evaluate(`write("queued-dirty-next-op", "restore")`);
     expect(await view.evaluate(`${form}.hasAttribute("data-dirty")`)).toBe(true);
   });
 });
@@ -144,6 +169,23 @@ it("keeps a running request whose form an ajax answer replaces", async () => {
       "response:200",
       "response:200",
     ]);
+  });
+});
+
+it("aborts a reinserted form removed later for another reason", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      window.originalC = document.getElementById("tick-c");
+      document.addEventListener("actual:ajax-response", () => document.body.append(originalC), { once: true });
+      press("tick-a-save");
+      press("tick-c-save");
+    })()`);
+    expect(await view.evaluate("calls.length")).toBe(2);
+
+    await view.evaluate(`replyAt(0, ${JSON.stringify(sheetAnswer("a done", "b open"))})`);
+    await waitForBrowser(view, `originalC.isConnected`);
+    await view.evaluate(`originalC.remove()`);
+    await waitForBrowser(view, `calls[1].aborted === true`);
   });
 });
 

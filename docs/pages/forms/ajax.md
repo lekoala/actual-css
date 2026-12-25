@@ -45,13 +45,14 @@ that fades in only when the request is slow; give the element
 `aria-busy="false"` so the spinner stays hidden at rest, the module restores it
 after each request.
 
-Submissions that select the same `data-ajax-target` element are sent one after
-another, in submission order. Each request captures its URL and fields when it
-is submitted, so an answer that re-renders the target does not cancel it.
-Removing the form for another reason cancels a waiting submission or aborts a
-running request. Without `data-ajax-target`, repeated submissions of the same
-form are ignored until the answer arrives. A submission left to the browser,
-such as a dialog's cancel button, always goes through.
+Submissions from different forms that select the same `data-ajax-target`
+element are sent one after another, in submission order. Each request captures
+its URL and fields when it is submitted, so an answer that re-renders the
+target does not cancel it. Removing the form for another reason cancels a
+waiting submission or aborts a running request. A repeated submission of the
+same form is ignored until its answer arrives, with or without a target. A
+submission left to the browser, such as a dialog's cancel button, always goes
+through.
 
 A waiting request keeps the hidden fields of its submission time. When an
 earlier answer rotates a CSRF token or a version field, the server can reject
@@ -205,8 +206,9 @@ so assistive technology announces it.
 <div id="contact-failure" role="alert"></div>
 ```
 
-- **Sending:** the button shows its spinner and further clicks wait in target
-  order. `aria-busy="false"` keeps the spinner hidden at rest.
+- **Sending:** the button shows its spinner and further clicks are ignored;
+  submissions from other forms targeting the region wait in target order.
+  `aria-busy="false"` keeps the spinner hidden at rest.
 - **Sent:** answer `200` with the confirmation. Mark it `autofocus` with
   `tabindex="-1"`, so focus lands on it and it is read:
   `<div class="alert success" tabindex="-1" autofocus>Message sent.</div>`.
@@ -329,8 +331,8 @@ document.addEventListener("actual:ajax-response", ({ detail }) => {
 });
 ```
 
-Keying by `data` keeps queued submissions of one form apart. Edits made while
-a request runs or waits stay dirty.
+Keying by `data` keeps simultaneous submissions apart, including forms waiting
+for the same target. Edits made while a request runs or waits stay dirty.
 
 ## Beyond one form
 

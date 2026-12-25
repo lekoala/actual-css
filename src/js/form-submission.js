@@ -51,8 +51,9 @@ function entryCount(el) {
   }
   if (el.localName === "textarea") return 1;
   if (el.localName !== "input") {
-    // A form-associated custom element usually contributes its single value.
-    return el.localName.includes("-") && el.value != null ? 1 : 0;
+    // A form-associated custom element usually contributes one value, whether
+    // or not it exposes that value as a property.
+    return el.localName.includes("-") ? 1 : 0;
   }
   if (["submit", "image", "button", "reset"].includes(el.type)) return 0;
   if ((el.type === "checkbox" || el.type === "radio") && !el.checked) return 0;
@@ -60,7 +61,7 @@ function entryCount(el) {
 }
 
 function submitterName(submitter) {
-  if (!submitter) return null;
+  if (!submitter || submitter.matches(":disabled")) return null;
   if (submitter.localName === "input" && submitter.type === "image") {
     return `${submitter.name ? `${submitter.name}.` : ""}x`;
   }
@@ -80,18 +81,33 @@ function entryIndex(form, submitter, data, name) {
     // form.elements omits image buttons, so tree position decides what
     // precedes the submitter rather than a break in collection order.
     const precedes = el.compareDocumentPosition(submitter) & Node.DOCUMENT_POSITION_FOLLOWING;
-    if (el.getAttribute("name") === name && precedes) before += entryCount(el);
+    if (precedes) {
+      const count = entryCount(el);
+      if (el.getAttribute("name") === name) before += count;
+      // A dirname control emits its direction as a second, following entry.
+      if (count && el.getAttribute("dirname") === name) before += 1;
+    }
   }
   let seen = -1;
   let index = 0;
-  for (const [entryName] of data) {
+  let ordinal = null;
+  let match = null;
+  let matches = 0;
+  const value = submitter.type === "image" ? null : submitter.value;
+  for (const [entryName, entryValue] of data) {
     if (entryName === name) {
       seen += 1;
-      if (seen === before) return index;
+      if (seen === before) ordinal = index;
+      if (value !== null && entryValue === value) {
+        match = index;
+        matches += 1;
+      }
     }
     index += 1;
   }
-  return null;
+  // A formdata listener can reorder entries. A unique name/value match still
+  // identifies the action; equal duplicates fall back to their DOM ordinal.
+  return matches === 1 ? match : ordinal;
 }
 
 /** Remembers which entries of this FormData are the clicked submitter action. */
