@@ -9,6 +9,9 @@ Actual CSS makes the accessible path the default where CSS and small runtime enh
 - Reduced motion support through shared duration tokens and the reset.
 - Forced-colors support on controls and visual state indicators.
 - DOM tests for enhancer lifecycle, focus, attributes, and keyboard behavior.
+- Documentation examples are audited with axe, in light and dark, panels and
+  invalid forms included. Axe settles only part of accessibility: the tests above
+  and the contrast tools cover what it cannot decide.
 
 ## Linters that reject ARIA patterns
 

@@ -57,7 +57,7 @@ non-interactive look that follows the shared disabled contract. A disabled
 `<fieldset>` disables it the same way.
 
 ```html demo
-<div class="otp" aria-label="Disabled verification code">
+<div class="otp" role="group" aria-label="Disabled verification code">
   <input
     class="input"
     type="text"

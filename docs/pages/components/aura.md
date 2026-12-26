@@ -46,7 +46,7 @@ more pronounced on dark surfaces. It still composes on small shapes:
   </span>
 
   <span class="aura danger">
-    <span class="badge danger solid" aria-label="12 unread notifications">12</span>
+    <span class="badge danger solid">12 unread</span>
   </span>
 </div>
 ```

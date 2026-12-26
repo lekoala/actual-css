@@ -135,6 +135,7 @@
     "report:composition": "bun scripts/report-composition.js",
     "report:overflow": "bun scripts/report-overflow.js",
     "report:paint": "bun scripts/report-paint.js",
+    "report:a11y": "bun scripts/report-a11y.js",
     "check:architecture": "bun scripts/check-css-architecture.js",
     "build:dist": "bun scripts/build-dist.js",
     "build:js": "bun scripts/build-js.js",
@@ -162,6 +163,7 @@
     "release": "bun scripts/release.js",
     "release:notes": "bun scripts/release-notes.js",
     "test": "bun test",
+    "test:a11y": "bun test tests/browser/docs-examples-a11y.test.js",
     "test:browsers": "bun scripts/test-browsers.js",
     "test:changed": "bun test --changed=master",
     "build:all": "bun run lint && bun run build:dist && bun run build:js && bun run build:types && bun run build:size && bun run format:docs && bun run build:docs && bun run check:docs && bun run check:doc-classes && bun run check:compat && bun run check:css-api && bun run check:color-space && bun run check:architecture && bun run check:enhance && bun run generate:reserved && bun run check:reserved && bun run generate:catalog && bun run check:catalog && bun run check:sync && bun run check:links && bun run check:templates && bun run test",
@@ -169,6 +171,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
+    "axe-core": "^4.14.1",
     "happy-dom": "^21.0.4",
     "playwright": "1.66.0"
   },

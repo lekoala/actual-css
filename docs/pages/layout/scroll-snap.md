@@ -12,7 +12,7 @@ Use `.scroll-snap` for a niche row of items that should scroll horizontally, suc
 <section class="stack" aria-labelledby="featured-title">
   <h2 id="featured-title">Featured articles</h2>
 
-  <ul class="scroll-snap list-reset" style="--scroll-snap-item-size: min(85%, 18rem)">
+  <ul class="scroll-snap list-reset" tabindex="0" aria-labelledby="featured-title" style="--scroll-snap-item-size: min(85%, 18rem)">
     <li class="card">Article one</li>
     <li class="card">Article two</li>
     <li class="card">Article three</li>
@@ -22,12 +22,16 @@ Use `.scroll-snap` for a niche row of items that should scroll horizontally, suc
 </section>
 ```
 
+A rail whose items hold no link or control needs `tabindex="0"` and an
+accessible name, or Safari gives the keyboard no way to scroll it. Leave them off
+when the items are focusable.
+
 The baseline is flex layout plus `overflow-x: auto`, so older browsers still get a usable horizontal scroll area. Browsers with scroll snap support add `scroll-snap-type` and item alignment.
 
 Items snap to the inline start edge by default, with `proximity` snapping so a short rail never fights the pointer. Use `data-snap-align="center"` for visual rails where centered cards are the better fit, and `data-snap="mandatory"` only when every stop must land.
 
 ```html demo
-<div class="scroll-snap" data-snap-align="center" style="--scroll-snap-item-size: min(85%, 18rem)">
+<div class="scroll-snap" role="group" aria-label="Cards" tabindex="0" data-snap-align="center" style="--scroll-snap-item-size: min(85%, 18rem)">
   <article class="card">One</article>
   <article class="card">Two</article>
   <article class="card">Three</article>

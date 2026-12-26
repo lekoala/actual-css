@@ -12,7 +12,7 @@ A hash link or scripted scroll places the target flush at the scroll container's
   <a class="btn neutral sm" href="#st-beta">Beta</a>
   <a class="btn neutral sm" href="#st-gamma">Gamma</a>
 </nav>
-<div class="overflow-auto" style="block-size: 10rem; border: var(--border-width) solid var(--border); border-radius: var(--radius)">
+<div class="overflow-auto" role="group" aria-label="Sections" tabindex="0" style="block-size: 10rem; border: var(--border-width) solid var(--border); border-radius: var(--radius)">
   <section id="st-alpha" class="scroll-target" style="padding: var(--space-30)">
     <h3>Alpha</h3>
     <p>The first section. Followed by enough content to make the container scroll.</p>

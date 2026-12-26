@@ -26,8 +26,8 @@ test("floating-field is CSS-only with placeholder-shown and always-floated contr
     ".floating-field:has(> .textarea) > .field-label {\n  inset-block-start: calc(1em + var(--border-width));",
   );
   expect(css).toContain("--floating-label-top: var(--space-10);");
-  expect(css).toContain("--floating-label-opacity: 0.8;");
-  expect(css).toContain("opacity: var(--floating-label-opacity);");
+  // Faded at rest, the only label of an empty field fell under 4.5:1.
+  expect(css).not.toContain("opacity:");
   expect(css).toContain(".select,");
   expect(css).toContain('.input[type="date"]');
   expect(css).toContain('.input[type="week"]');

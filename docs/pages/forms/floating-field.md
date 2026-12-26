@@ -94,8 +94,6 @@ line on top of the control's minimum size.
 ## CSS hooks
 
 - `--floating-label-top` — shared top anchor for floated labels.
-- `--floating-label-opacity` — resting label opacity; floated labels return to
-  full opacity.
 - `--floating-pad-block-start` — headroom reserved above the control for the
   floated label; it also anchors an empty textarea label to its first text
   line.

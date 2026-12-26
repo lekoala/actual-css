@@ -152,7 +152,7 @@ registerEnhancement("select-intent", (select) => {
         </header>
         <div class="grid-2 items-start">
           <div class="field">
-            <span class="field-label">Issue status</span>
+            <label class="field-label" for="status">Issue status</label>
             <select id="status" class="select success" data-enhance="select-intent" name="status">
               <option value="backlog">Backlog</option>
               <option value="in-progress" data-intent="warning">In progress</option>
@@ -162,7 +162,7 @@ registerEnhancement("select-intent", (select) => {
             <span class="field-help">Preselected <code>Done</code>; its <code>success</code> class ships in the markup.</span>
           </div>
           <div class="field">
-            <span class="field-label">Priority — optgroups work too</span>
+            <label class="field-label" for="priority">Priority — optgroups work too</label>
             <select id="priority" class="select primary" data-enhance="select-intent" name="priority">
               <optgroup label="Release">
                 <option value="p0" data-intent="danger">P0 — Blocker</option>
@@ -260,8 +260,8 @@ registerEnhancement("select-intent", (select) => {
           </p>
         </header>
         <div class="field">
-          <span class="field-label">Same options, no token</span>
-          <select class="select" name="plain">
+          <label class="field-label" for="plain">Same options, no token</label>
+          <select class="select" id="plain" name="plain">
             <option value="backlog">Backlog</option>
             <option value="in-progress" data-intent="warning">In progress</option>
             <option value="done" data-intent="success" selected>Done</option>

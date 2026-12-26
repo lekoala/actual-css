@@ -16,7 +16,7 @@ label showing an activity in progress, see [Shimmer](shimmer.md).
 ## Basic usage
 
 ```html demo
-<article class="card" role="status" aria-label="Loading profile">
+<div class="card" role="status" aria-label="Loading profile">
   <div class="cluster">
     <div class="skeleton" data-shape="avatar" aria-hidden="true"></div>
     <div class="stack grow">
@@ -24,7 +24,7 @@ label showing an activity in progress, see [Shimmer](shimmer.md).
       <div class="skeleton" data-shape="text" aria-hidden="true"></div>
     </div>
   </div>
-</article>
+</div>
 ```
 
 ## Class reference

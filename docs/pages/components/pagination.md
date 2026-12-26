@@ -61,12 +61,12 @@ buttons — they are decorative, not actionable.
 For a row of boxed pages (tiles, squares, chips), use `.btn.soft` on every
 link: each page gets a quiet neutral fill and the current one keeps the selected
 fill. Icon-only arrows need an `aria-label`; on the first or last page, drop the
-`href` and add `aria-disabled="true"`.
+`href` and add `role="link"` and `aria-disabled="true"`.
 
 ```html demo
 <nav aria-label="Pagination">
   <ol class="pagination">
-    <li><a class="btn soft" aria-disabled="true" aria-label="Previous page"><i class="ti ti-chevron-left" aria-hidden="true"></i></a></li>
+    <li><a class="btn soft" role="link" aria-disabled="true" aria-label="Previous page"><i class="ti ti-chevron-left" aria-hidden="true"></i></a></li>
     <li><a href="?page=1" class="btn soft" aria-current="page" aria-label="Page 1">1</a></li>
     <li><a href="?page=2" class="btn soft" aria-label="Page 2">2</a></li>
     <li><a href="?page=3" class="btn soft" aria-label="Page 3">3</a></li>

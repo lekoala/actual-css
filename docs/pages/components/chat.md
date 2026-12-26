@@ -6,7 +6,7 @@ at either edge of a conversation.
 > **Module** — import `actual-css/css/components/chat` or `actual-css/css/components`.
 
 ```html demo
-<div class="stack" aria-label="Conversation">
+<div class="stack" role="group" aria-label="Conversation">
   <div class="chat chat-start">
     <div class="chat-avatar avatar sm" role="img" aria-label="Thomas">
       <span aria-hidden="true">T</span>
@@ -85,7 +85,7 @@ Every child of `.chat` except the avatar is message content. Use a plain
 surface: an assistant answer, a comment thread, a review note.
 
 ```html demo
-<div class="stack" aria-label="Comments">
+<div class="stack" role="group" aria-label="Comments">
   <div class="chat chat-start" style="--chat-avatar-align: start">
     <div class="chat-avatar avatar sm" role="img" aria-label="Ines">
       <span aria-hidden="true">I</span>

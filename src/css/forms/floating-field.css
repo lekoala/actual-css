@@ -24,12 +24,10 @@
  *
  * Public hooks:
  * --floating-label-top
- * --floating-label-opacity
  * --floating-pad-block-start
  */
 .floating-field {
   --floating-label-top: var(--space-10);
-  --floating-label-opacity: 0.8;
   --floating-pad-block-start: calc(var(--control-size) / 2 + var(--space-20));
 
   /* Grid blockifies the control, removing the inline descender gap a textarea
@@ -51,16 +49,16 @@
   /* Same start edge as the control's text: --control-pad-x owns that shared
      geometry, so .sm/.lg keep label and value aligned. */
   inset-inline-start: calc(var(--control-pad-x) + var(--border-width));
+  /* why: full strength at rest. An empty field shows nothing else, and any
+     opacity here takes muted text under 4.5:1. */
   color: var(--text-muted);
   font-size: var(--control-font-size);
   font-weight: var(--font-weight-normal);
-  opacity: var(--floating-label-opacity);
   pointer-events: none;
   transition:
     inset-block-start var(--duration),
     transform var(--duration),
     font-size var(--duration),
-    opacity var(--duration),
     color var(--duration);
 }
 
@@ -84,7 +82,6 @@
   inset-block-start: var(--floating-label-top);
   transform: none;
   font-size: var(--font-size-xs);
-  opacity: 1;
 }
 
 /* Controls without a dependable :placeholder-shown empty state stay floated:
@@ -104,11 +101,4 @@
   inset-block-start: var(--floating-label-top);
   transform: none;
   font-size: var(--font-size-xs);
-  opacity: 1;
-}
-
-@media (forced-colors: active) {
-  .floating-field > .field-label {
-    opacity: 1;
-  }
 }

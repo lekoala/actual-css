@@ -263,10 +263,10 @@
           <span>Laura Williams</span>
         </button>
         <menu class="flyout sm menu" role="menu" id="sidebar-user-menu" aria-labelledby="sidebar-user-trigger" hidden>
-          <li><button class="menu-item" type="button" role="menuitem">Profile</button></li>
-          <li><button class="menu-item" type="button" role="menuitem">Preferences</button></li>
+          <li role="none"><button class="menu-item" type="button" role="menuitem">Profile</button></li>
+          <li role="none"><button class="menu-item" type="button" role="menuitem">Preferences</button></li>
           <li class="menu-separator" role="separator"></li>
-          <li><button class="menu-item danger" type="button" role="menuitem">Sign out</button></li>
+          <li role="none"><button class="menu-item danger" type="button" role="menuitem">Sign out</button></li>
         </menu>
       </div>
     </aside>
@@ -296,9 +296,9 @@
 
         <theme-picker><select class="select sm dashboard-hide-mobile fit" aria-label="Switch theme"></select></theme-picker>
 
-        <button class="btn neutral ghost sm" type="button" aria-label="Notifications">
+        <button class="btn neutral ghost sm" type="button" aria-label="Notifications, 3 unread">
           <i class="ti ti-bell" aria-hidden="true"></i>
-          <span class="badge danger" aria-label="3 unread notifications"></span>
+          <span class="badge danger"></span>
         </button>
 
         <div class="flyout-trigger">
@@ -308,11 +308,11 @@
             <i class="ti ti-chevron-down dashboard-hide-mobile" aria-hidden="true"></i>
           </button>
         <menu class="flyout sm menu" role="menu" id="account-menu" aria-labelledby="account-flyout-trigger" hidden>
-          <li><button class="menu-item" type="button" role="menuitem">View profile</button></li>
-          <li><button class="menu-item" type="button" role="menuitem">Account settings</button></li>
-          <li><button class="menu-item" type="button" role="menuitem">Keyboard shortcuts</button></li>
+          <li role="none"><button class="menu-item" type="button" role="menuitem">View profile</button></li>
+          <li role="none"><button class="menu-item" type="button" role="menuitem">Account settings</button></li>
+          <li role="none"><button class="menu-item" type="button" role="menuitem">Keyboard shortcuts</button></li>
           <li class="menu-separator" role="separator"></li>
-          <li><button class="menu-item danger" type="button" role="menuitem">Sign out</button></li>
+          <li role="none"><button class="menu-item danger" type="button" role="menuitem">Sign out</button></li>
         </menu>
         </div>
       </header>

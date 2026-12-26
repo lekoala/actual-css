@@ -66,16 +66,19 @@ The shared intents are `.primary`, `.secondary`, `.success`, `.warning` and
 ## Composed
 
 ```html demo
-<button type="button" class="btn ghost" aria-label="Notifications">
+<button type="button" class="btn ghost" aria-label="Notifications, 12 unread">
   <i class="ti ti-bell" aria-hidden="true"></i>
-  <span class="badge danger solid count" aria-label="12 unread notifications">12</span>
+  <span class="badge danger solid count">12</span>
 </button>
 
-<button type="button" class="btn secondary soft" aria-label="Notifications">
+<button type="button" class="btn secondary soft" aria-label="Notifications, with errors">
   <i class="ti ti-bell" aria-hidden="true"></i>
-  <span class="badge danger" aria-label="Errors!"></span>
+  <span class="badge danger"></span>
 </button>
 ```
+
+The button's `aria-label` replaces its content for assistive technology, so it
+includes the count or the state the badge shows.
 
 ## Counter
 
@@ -98,11 +101,11 @@ size class still applies.
 ## Status dot
 
 ```html demo
-<span class="badge success" aria-label="Online"></span>
+<span class="badge success" role="img" aria-label="Online"></span>
 ```
 
-An autonomous dot conveys state without visible text, so give it an accessible
-name.
+An autonomous dot conveys state without visible text, so give it
+`role="img"` and an accessible name.
 
 For a dot beside a label, put the shared `.dot` utility inside the badge. It
 paints with `currentColor`, so it follows the badge ink instead of needing the

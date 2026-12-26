@@ -27,7 +27,7 @@ document scrolls as any page does; the page offers the same navigation in a
   <main class="stack" style="padding: var(--space-40)">
     <h2>Overview</h2>
     <p>The main region scrolls; the sidebar beside it does not move.</p>
-    <p>Orders, revenue and recent activity would follow here.</p>
+    <p><a href="#orders">Orders</a>, revenue and recent activity would follow here.</p>
     <p>Keep scrolling: the content is taller than the shell.</p>
     <p>The sidebar keeps its place.</p>
     <p>Each region has its own scrollbar.</p>

@@ -12,7 +12,7 @@
 ```html demo
 <p>Press <kbd class="key">Esc</kbd> to close the panel.</p>
 
-<div class="cluster" aria-label="Keyboard shortcut Control K">
+<div class="cluster">
   <kbd class="key">Ctrl</kbd>
   <kbd class="key">K</kbd>
 </div>
@@ -25,7 +25,7 @@ In menus, keep the command label and shortcut in the same interactive item.
 ```html demo
 <button type="button">
   <span>Search</span>
-  <span class="cluster" aria-label="Keyboard shortcut Control K">
+  <span class="cluster">
     <kbd class="key">Ctrl</kbd>
     <kbd class="key">K</kbd>
   </span>

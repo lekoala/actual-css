@@ -48,6 +48,13 @@ Add relevant guards for future-us when needed based on traps and discoveries.
   or the capture lands on the first frame. `Emulation.setEmulatedMedia` ignores
   `hover`: pass `touch: true` to `withBrowserPage` (or `--states touch` to
   `shot:states`) for `(hover: none)` tests.
+- `bun run test:a11y` audits every ```html demo fence of the docs with axe, in
+  light and dark, and runs with `bun test`. Fix the example it names; a finding
+  you decide against goes in `ACCEPTED` (`scripts/utils/axe.js`) with its
+  reason, never in a disabled rule. `bun run report:a11y [page...]` covers
+  complete pages and does not fail: read it after touching a template. Any
+  color audit must force both schemes, since a page without `data-theme`
+  follows the machine's.
 - Demo templates link built CSS (`dist/actual.full.css`, the demo themes
   bundle), which you do not rebuild — a probe of a demo measured the last
   build and passed on stale evidence. Pass `--src-css` to `probe` and every

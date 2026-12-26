@@ -205,7 +205,7 @@ class applies to the whole subtree; for a product-wide density, put
 ```html demo
 <div class="compact stack">
   <button class="btn">Compact button</button>
-  <input class="input">
+  <input class="input" aria-label="Compact field">
   <span class="badge">Compact badge</span>
 </div>
 ```

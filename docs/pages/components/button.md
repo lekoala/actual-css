@@ -248,7 +248,7 @@ A compact filter is still a button, not a separate chip semantic. Compose the
 small size with `aria-pressed`; application code owns the state change.
 
 ```html demo
-<div class="cluster" aria-label="Task filters">
+<div class="cluster" role="group" aria-label="Task filters">
   <button class="btn sm" type="button" aria-pressed="true">All</button>
   <button class="btn sm outline" type="button" aria-pressed="false">Open</button>
   <button class="btn sm outline" type="button" aria-pressed="false">Done</button>

@@ -876,9 +876,12 @@ field, and dispatches a bubbling `actual:invalid` event with
 ```html demo
 <form class="stack needs-validation" data-enhance="validation"
       data-validation-message="Please check the fields.">
-  <input class="input" name="email" type="email" required
-         aria-describedby="email-error" />
-  <span class="field-error" id="email-error">Enter a valid email.</span>
+  <label class="field">
+    <span class="field-label">Email</span>
+    <input class="input" name="email" type="email" required
+           aria-describedby="email-error" />
+    <span class="field-error" id="email-error">Enter a valid email.</span>
+  </label>
   <div class="cluster form-actions">
     <button class="btn primary" type="submit">Submit</button>
   </div>

@@ -10,6 +10,10 @@
 - `--density-gap`: density-owned rhythm inside components, used by `.list-item` region spacing.
 - Docs: Theming covers a light `--hover-overlay-solid` wash for very dark solid fills.
 - Docs: List shows a navigable row whose independent trailing action sizes its own subgrid track.
+- Docs: Tokens says when to use `--text-muted` and `--text-subtle`.
+- Docs: Scroll snap covers `tabindex="0"` for a rail with no focusable item, which Safari cannot scroll from the keyboard otherwise.
+- Dev: `bun run test:a11y` audits every docs example with axe in light and dark; it is part of `bun test`.
+- Dev: `bun run report:a11y` audits complete docs pages and demo templates, without failing.
 - Dev: `status` runs in Firefox and WebKit through `browserSuite()`.
 - Dev: the list row-action recipe runs in Firefox and WebKit through `browserSuite()`.
 
@@ -18,7 +22,15 @@
 - `actual:ajax-start` marks an accepted ajax submission; a targeted submission can still wait behind an earlier request.
 - `--list-item-gap` is fallback-only and follows `--density-gap` when unset.
 
+### Removed
+- `--floating-label-opacity`: the resting label of `.floating-field` is always at full strength.
+
 ### Fixed
+- The resting label of `.floating-field` reaches 4.5:1 in light.
+- Docs: avatar, badge, pagination and skeleton examples expose valid roles and names to assistive technology.
+- Demos: items of `role="menu"` menus carry `role="none"` on their `li`.
+- `sunset` theme: `--danger` is darker in light, so `.field-error` text reaches 4.5:1 on every surface.
+- Demos: issue board cards are named by their content, including the epic and age.
 - `.data-list` wraps a long term in a narrow container instead of pushing its value out.
 - On iOS, `.otp` keeps the caret hidden throughout editing so it cannot appear beyond the last cell.
 - `.modal` with a direct header sizes to short forms and keeps long forms scrollable in WebKit.

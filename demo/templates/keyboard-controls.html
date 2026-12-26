@@ -232,11 +232,11 @@
                 aria-labelledby="keyboard-actions-trigger"
                 hidden
               >
-                <li><button class="menu-item" type="button" role="menuitem" data-demo-action="Rename">Rename</button></li>
-                <li><button class="menu-item" type="button" role="menuitem" data-demo-action="Duplicate">Duplicate</button></li>
-                <li><button class="menu-item" type="button" role="menuitem" aria-disabled="true">Unavailable action</button></li>
+                <li role="none"><button class="menu-item" type="button" role="menuitem" data-demo-action="Rename">Rename</button></li>
+                <li role="none"><button class="menu-item" type="button" role="menuitem" data-demo-action="Duplicate">Duplicate</button></li>
+                <li role="none"><button class="menu-item" type="button" role="menuitem" aria-disabled="true">Unavailable action</button></li>
                 <li class="menu-separator" role="separator"></li>
-                <li><button class="menu-item danger" type="button" role="menuitem" data-demo-action="Delete">Delete</button></li>
+                <li role="none"><button class="menu-item danger" type="button" role="menuitem" data-demo-action="Delete">Delete</button></li>
               </menu>
             </div>
             <button class="btn" type="button">After</button>
@@ -289,9 +289,9 @@
             data-context-menu="keyboard-context-menu"
           >Keyboard-addressable file.txt</div>
           <menu class="flyout menu keyboard-flyout" id="keyboard-context-menu" role="menu" hidden>
-            <li><button class="menu-item" type="button" role="menuitem" data-demo-action="Open">Open</button></li>
-            <li><button class="menu-item" type="button" role="menuitem" data-demo-action="Download">Download</button></li>
-            <li><button class="menu-item danger" type="button" role="menuitem" data-demo-action="Remove">Remove</button></li>
+            <li role="none"><button class="menu-item" type="button" role="menuitem" data-demo-action="Open">Open</button></li>
+            <li role="none"><button class="menu-item" type="button" role="menuitem" data-demo-action="Download">Download</button></li>
+            <li role="none"><button class="menu-item danger" type="button" role="menuitem" data-demo-action="Remove">Remove</button></li>
           </menu>
         </article>
 
@@ -304,7 +304,7 @@
           <div class="flyout-trigger">
             <button class="btn outline" type="button" data-enhance="flyout" aria-controls="keyboard-rich-menu">Display</button>
             <menu class="flyout menu keyboard-flyout" id="keyboard-rich-menu" data-flyout-auto-close="outside" role="menu" hidden>
-              <li>
+              <li role="none">
                 <button class="menu-item" type="button" role="menuitem">
                   <span class="menu-item-icon" aria-hidden="true"><i class="ti ti-copy"></i></span>
                   <span class="menu-item-text">Copy current view</span>
@@ -312,18 +312,18 @@
                 </button>
               </li>
               <li class="menu-separator" role="separator"></li>
-              <li>
+              <li role="none">
                 <button class="menu-item" type="button" role="menuitemcheckbox" aria-checked="true">
                   <span class="menu-item-text">Show weekends</span>
                   <span class="menu-item-end"><span class="badge sm">View</span></span>
                 </button>
               </li>
-              <li>
+              <li role="none">
                 <button class="menu-item" type="button" role="menuitemradio" aria-checked="true">
                   <span class="menu-item-text">Comfortable density</span>
                 </button>
               </li>
-              <li>
+              <li role="none">
                 <button class="menu-item" type="button" role="menuitemradio" aria-checked="false">
                   <span class="menu-item-text">Compact density</span>
                 </button>

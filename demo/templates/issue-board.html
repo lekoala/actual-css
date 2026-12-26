@@ -157,6 +157,8 @@
     .board-card {
       --card-pad: var(--space-30);
       --card-gap: var(--space-20);
+      /* Contains the sr-only text, which would otherwise escape the scrollers. */
+      position: relative;
       inline-size: 100%;
       padding-block-end: var(--space-20);
     }
@@ -366,7 +368,7 @@
       <div class="cluster tight board-topbar-end">
         <div class="flyout-trigger">
           <button class="btn ghost sm icon-only" type="button" id="notify-trigger" data-enhance="flyout"
-            aria-expanded="false" aria-controls="notify-menu" aria-label="Notifications, 12 unread">
+            aria-expanded="false" aria-controls="notify-menu" aria-label="Notifications, 9+ unread">
             <span class="indicator">
               <i class="ti ti-bell" aria-hidden="true"></i>
               <span class="indicator-item overlap badge danger solid count" id="notify-count" aria-hidden="true">9+</span>
@@ -744,17 +746,19 @@
 
   <div class="status-bar" data-status role="status" aria-live="polite" aria-atomic="true"></div>
 
+  <!-- The card is named by its content, so the name always matches what shows:
+       the glyphs and initials carry their meaning in sr-only text. -->
   <template id="card-template">
     <li>
       <button class="card surface board-card" type="button" aria-haspopup="dialog" aria-controls="issue-dialog">
         <span class="board-card-title"></span>
         <span class="badge sm board-epic" hidden><span class="dot" aria-hidden="true"></span><span></span></span>
         <span class="cluster board-card-meta">
-          <i class="board-card-type" aria-hidden="true"></i>
+          <i class="board-card-type" aria-hidden="true"></i><span class="sr-only board-card-type-label"></span>
           <span class="board-card-key"></span>
-          <span class="board-age"><i class="ti ti-clock" aria-hidden="true"></i><span></span></span>
-          <i class="board-card-priority" aria-hidden="true"></i>
-          <span class="avatar sm" aria-hidden="true"></span>
+          <span class="board-age"><i class="ti ti-clock" aria-hidden="true"></i><span class="board-age-value"></span><span class="sr-only"> in this column</span></span>
+          <i class="board-card-priority" aria-hidden="true"></i><span class="sr-only board-card-priority-label"></span>
+          <span class="avatar sm"></span><span class="sr-only board-card-assignee"></span>
         </span>
       </button>
     </li>
@@ -898,8 +902,7 @@
       const intent = ageIntent(issue.age);
       // Only an issue that lingers earns a pill; a fresh age stays plain text.
       if (intent) age.classList.add("badge", "sm", intent);
-      age.lastElementChild.textContent = ageLabel(issue.age);
-      age.setAttribute("aria-label", `${issue.age} days in this column`);
+      age.querySelector(".board-age-value").textContent = ageLabel(issue.age);
 
       const epic = card.querySelector(".board-epic");
       if (issue.epic) {
@@ -908,9 +911,12 @@
         epic.lastElementChild.textContent = epics[issue.epic].name;
       }
 
-      card.querySelector(".avatar").replaceWith(avatar(issue.assignee));
-      const who = issue.assignee ? people[issue.assignee].name : "Unassigned";
-      card.setAttribute("aria-label", `${issue.key} ${issue.title}, ${types[issue.type].label}, ${priorities[issue.priority].label} priority, ${who}`);
+      const assignee = avatar(issue.assignee);
+      assignee.setAttribute("aria-hidden", "true");
+      card.querySelector(".avatar").replaceWith(assignee);
+      card.querySelector(".board-card-type-label").textContent = types[issue.type].label;
+      card.querySelector(".board-card-priority-label").textContent = `${priorities[issue.priority].label} priority`;
+      card.querySelector(".board-card-assignee").textContent = issue.assignee ? people[issue.assignee].name : "Unassigned";
       return row;
     }
 

@@ -134,7 +134,6 @@
     ],
     "publicHooks": [
       "--floating-label-top",
-      "--floating-label-opacity",
       "--floating-pad-block-start"
     ]
   },

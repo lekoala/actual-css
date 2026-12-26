@@ -331,7 +331,7 @@
       </div>
       <span class="avatar">
         <span>TP</span>
-        <span class="badge success" aria-label="Online"></span>
+        <span class="badge success" role="img" aria-label="Online"></span>
       </span>
     </div>
   </section>
@@ -378,7 +378,7 @@
         </select>
       </div>
       <div class="field">
-        <label class="field-label">Inline select</label>
+        <label class="field-label" for="country2">Inline select</label>
         <select class="select native" id="country2">
           <option>Belgium</option>
           <option>France</option>
@@ -433,11 +433,11 @@
       <div class="cluster">
         <span class="field-label">Rating</span>
         <span class="rating" role="radiogroup" aria-label="Rating">
-          <input type="radio" name="rating-demo" value="1">
-          <input type="radio" name="rating-demo" value="2" checked>
-          <input type="radio" name="rating-demo" value="3">
-          <input type="radio" name="rating-demo" value="4">
-          <input type="radio" name="rating-demo" value="5">
+          <input type="radio" name="rating-demo" value="1" aria-label="1 star">
+          <input type="radio" name="rating-demo" value="2" aria-label="2 stars" checked>
+          <input type="radio" name="rating-demo" value="3" aria-label="3 stars">
+          <input type="radio" name="rating-demo" value="4" aria-label="4 stars">
+          <input type="radio" name="rating-demo" value="5" aria-label="5 stars">
         </span>
       </div>
       <div class="cluster">
@@ -666,10 +666,10 @@
             id="demo-flyout"
             aria-labelledby="demo-flyout-trigger"
             hidden>
-        <li><button class="menu-item" type="button" role="menuitem">First action</button></li>
-        <li><button class="menu-item" type="button" role="menuitem">Second action</button></li>
+        <li role="none"><button class="menu-item" type="button" role="menuitem">First action</button></li>
+        <li role="none"><button class="menu-item" type="button" role="menuitem">Second action</button></li>
         <li class="menu-separator" role="separator"></li>
-        <li><button class="menu-item" type="button" role="menuitem">Last action</button></li>
+        <li role="none"><button class="menu-item" type="button" role="menuitem">Last action</button></li>
       </menu>
     </div>
   </section>
@@ -779,7 +779,7 @@
         <p>Content obscured while loading.</p>
         <span class="spinner lg" aria-hidden="true"></span>
       </article>
-      <article class="card" style="inline-size:min(100%, 20rem)" role="status" aria-label="Loading article">
+      <div class="card" style="inline-size:min(100%, 20rem)" role="status" aria-label="Loading article">
         <div class="skeleton" data-shape="box" aria-hidden="true"></div>
         <div class="skeleton" data-shape="title" aria-hidden="true"></div>
         <div class="stack" style="--gap:var(--space-10)">
@@ -794,7 +794,7 @@
             <div class="skeleton" data-shape="text" style="--skeleton-width:5rem" aria-hidden="true"></div>
           </div>
         </div>
-      </article>
+      </div>
     </div>
   </section>
 
@@ -979,7 +979,7 @@
         <span class="badge">New</span>
       </span>
       <span class="aura danger">
-        <span class="badge danger solid" aria-label="12 unread">12</span>
+        <span class="badge danger solid">12 unread</span>
       </span>
       <span class="aura warning">
         <div class="alert warning" role="alert">Your trial ends in three days.</div>
@@ -1026,7 +1026,7 @@
         <input class="check" type="checkbox" disabled />
         <span>Disabled choice</span>
       </label>
-      <input class="input" type="text" value="Select this text to check the island selection color" />
+      <input class="input" type="text" aria-label="Selection sample" value="Select this text to check the island selection color" />
       <article class="card raised">
         <header>
           <hgroup>
@@ -1099,7 +1099,7 @@
         </label>
       </form>
       <menu class="menu">
-        <li><button class="menu-item" type="button" role="menuitem" aria-disabled="true">Unavailable action</button></li>
+        <li><button class="menu-item" type="button" aria-disabled="true">Unavailable action</button></li>
       </menu>
       <div class="tabs" role="tablist" aria-label="Unavailable tab">
         <button class="tab" type="button" role="tab" aria-selected="false" aria-disabled="true">Unavailable</button>
@@ -1120,11 +1120,11 @@
       <div class="field">
         <span class="field-label">Rating</span>
         <span class="rating" role="radiogroup" aria-label="Rating disabled">
-          <input type="radio" name="rating-demo-d" value="1" disabled>
-          <input type="radio" name="rating-demo-d" value="2" disabled>
-          <input type="radio" name="rating-demo-d" value="3" disabled>
-          <input type="radio" name="rating-demo-d" value="4" disabled>
-          <input type="radio" name="rating-demo-d" value="5" disabled>
+          <input type="radio" name="rating-demo-d" value="1" aria-label="1 star" disabled>
+          <input type="radio" name="rating-demo-d" value="2" aria-label="2 stars" disabled>
+          <input type="radio" name="rating-demo-d" value="3" aria-label="3 stars" disabled>
+          <input type="radio" name="rating-demo-d" value="4" aria-label="4 stars" disabled>
+          <input type="radio" name="rating-demo-d" value="5" aria-label="5 stars" disabled>
         </span>
       </div>
       <div class="field">

@@ -283,7 +283,7 @@
         <span class="badge surface success"><span class="dot" aria-hidden="true"></span> Drum running</span>
         <span class="badge surface warning"><span class="dot" aria-hidden="true"></span> Paper restock Friday</span>
       </div>
-      <div class="grid" style="--grid-min: 16rem" aria-label="Ink levels">
+      <div class="grid" style="--grid-min: 16rem" role="group" aria-label="Ink levels">
         <div class="stack" style="--gap: var(--space-20)">
           <div class="cluster" style="--cluster-justify: space-between"><strong>Fluo pink</strong><span class="muted">18%</span></div>
           <progress class="progress danger" value="18" max="100" aria-label="Fluo pink ink level">18%</progress>
@@ -310,7 +310,7 @@
             <a class="btn outline sm" href="#orders">Review proof</a>
           </footer>
         </article>
-        <article class="card stack" role="status" aria-busy="true" aria-label="Loading run #215">
+        <div class="card stack" role="status" aria-busy="true" aria-label="Loading run #215">
           <header>
             <span class="skeleton" data-shape="title" style="--skeleton-width: 8rem"></span>
             <span class="skeleton" style="--skeleton-size: 1.5rem; --skeleton-width: 6rem; --skeleton-radius: var(--radius-full)"></span>
@@ -323,7 +323,7 @@
             <span class="skeleton" data-shape="text" style="--skeleton-width: 6rem"></span>
             <span class="skeleton" style="--skeleton-size: var(--control-size-sm); --skeleton-width: 8rem"></span>
           </footer>
-        </article>
+        </div>
       </div>
       <div class="table-wrap" role="region" aria-labelledby="runs-caption" tabindex="0">
         <table class="table" style="--table-min: 36rem">

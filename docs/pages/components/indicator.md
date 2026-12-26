@@ -39,10 +39,10 @@ document direction automatically.
 
 ```html demo
 <div class="indicator card" style="inline-size: 12rem; min-block-size: 7rem; margin: var(--space-40);">
-  <span class="indicator-item badge solid" aria-label="Top end">TE</span>
-  <span class="indicator-item start badge solid" aria-label="Top start">TS</span>
-  <span class="indicator-item bottom badge solid" aria-label="Bottom end">BE</span>
-  <span class="indicator-item bottom start badge solid" aria-label="Bottom start">BS</span>
+  <span class="indicator-item badge solid">TE</span>
+  <span class="indicator-item start badge solid">TS</span>
+  <span class="indicator-item bottom badge solid">BE</span>
+  <span class="indicator-item bottom start badge solid">BS</span>
   <p class="muted">Four logical corners</p>
 </div>
 ```
@@ -62,7 +62,7 @@ over its top, and a `.count` badge is compact there.
 
 ```html demo
 <div class="cluster" style="padding: var(--space-40);">
-  <button class="btn ghost icon-only" type="button" aria-label="Notifications, 12 unread">
+  <button class="btn ghost icon-only" type="button" aria-label="Notifications, 9+ unread">
     <span class="indicator">
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
         stroke-linecap="round" stroke-linejoin="round">

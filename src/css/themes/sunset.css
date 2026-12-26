@@ -11,7 +11,8 @@
   --success-fg: white;
   --warning: hsl(42 94% 52%);
   --warning-fg: hsl(30 35% 12%);
-  --danger: hsl(358 72% 52%);
+  /* Bare ink too (.field-error): deep enough for text on every surface. */
+  --danger: hsl(358 72% 47%);
   --danger-fg: white;
   --neutral: hsl(24 12% 38%);
   --neutral-fg: white;
@@ -56,7 +57,7 @@
     --success-fg: light-dark(white, hsl(142 30% 12%));
     --warning: light-dark(hsl(42 94% 52%), hsl(42 75% 80%));
     --warning-fg: light-dark(hsl(30 35% 12%), hsl(42 30% 12%));
-    --danger: light-dark(hsl(358 72% 52%), hsl(358 75% 80%));
+    --danger: light-dark(hsl(358 72% 47%), hsl(358 75% 80%));
     --danger-fg: light-dark(white, hsl(358 30% 12%));
     --neutral: light-dark(hsl(24 12% 38%), hsl(24 20% 80%));
     --neutral-fg: light-dark(white, hsl(24 30% 12%));

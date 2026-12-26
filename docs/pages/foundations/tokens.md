@@ -118,6 +118,10 @@ Surface tokens describe the canvas and elevation model. Components should prefer
 }
 ```
 
+`--text-muted` is for secondary text that people read. `--text-subtle` aims for
+about 3:1 on the page, enough for separators, hover edges, markers and disabled text, but not for
+reading: do not use it for captions, metadata or values.
+
 The surface levels are: `surface` (canvas), `surface-raised` (cards, dialogs,
 drawers, menus), `surface-subtle` (hover fills, table headers, rails, readonly
 and disabled fields), and `surface-solid` (the inverse surface, used for accent

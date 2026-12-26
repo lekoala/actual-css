@@ -17,29 +17,33 @@
 ```html demo
 <div class="avatar" role="img" aria-label="John Doe, online">
   <span aria-hidden="true">JD</span>
-  <span class="badge success" aria-label="Online"></span>
+  <span class="badge success"></span>
 </div>
 
 <div class="avatar lg" role="img" aria-label="John Doe, online">
   <span aria-hidden="true">JD</span>
-  <span class="badge success" aria-label="Online"></span>
+  <span class="badge success"></span>
 </div>
 
-<div class="avatar sm" role="img" aria-label="John Doe, errors">
+<div class="avatar sm" role="img" aria-label="John Doe, 2 errors">
   <span aria-hidden="true">JD</span>
-  <span class="badge danger" aria-label="2 errors"></span>
+  <span class="badge danger"></span>
 </div>
 ```
+
+`role="img"` reads as one image, so its label carries everything inside,
+including the badge.
 
 The avatar keeps the same visual box across semantics — as a link or button it
 gains hover and pressed feedback.
 
 For an accessible initials label, prefer `<abbr title="Full name">` so the
 expansion is available to assistive tech; the UA dotted underline it would draw
-is suppressed inside the avatar.
+is suppressed inside the avatar. Leave `role="img"` off here: it would hide
+the `<abbr>`.
 
 ```html demo
-<div class="avatar" role="img">
+<div class="avatar">
   <abbr title="Ada Meridian">AM</abbr>
 </div>
 ```
