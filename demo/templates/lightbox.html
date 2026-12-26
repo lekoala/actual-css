@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lightbox - Actual CSS</title>
+  <meta name="description" content="Links to images open full screen in one native dialog: swipe or arrow keys, a count, captions, and a zoom from the thumbnail. Without JavaScript they stay links.">
+  <link rel="stylesheet" href="../../dist/actual.full.css">
+  <style>
+    /*
+     * A lightbox composed from .modal and .scroll-snap.
+     *
+     * The gallery is ordinary HTML: links to images, in any layout. The script
+     * at the end of the page builds one dialog, shared by every gallery, whose
+     * rail holds one slide per link. Swipe, momentum and snapping are the
+     * browser's own.
+     */
+
+    .lightbox-page {
+      --center-size: 60rem;
+      padding-block: clamp(2rem, 6vw, 5rem);
+    }
+
+    .photo-grid {
+      --grid-min: min(12rem, 40%);
+      --gap: var(--space-20);
+    }
+
+    .photo-link {
+      --frame-ratio: 4 / 3;
+      display: block;
+      border-radius: var(--radius);
+      cursor: zoom-in;
+    }
+
+    .photo-note {
+      max-inline-size: 20rem;
+      margin: 0;
+    }
+
+    /* ---- The viewer ---- */
+
+    .lightbox {
+      /* The dialog covers the viewport, so it is its own scrim: contrast tools
+         read an element's background, not ::backdrop. */
+      --backdrop-opacity: 0;
+      --lightbox-inset: var(--space-40);
+
+      inline-size: 100%;
+      block-size: 100%;
+      max-inline-size: none;
+      max-block-size: none;
+      border-radius: 0;
+      background: rgb(0 0 0 / 0.95);
+      box-shadow: none;
+    }
+
+    /* The page stays put behind the viewer. */
+    html:has(.lightbox[open]) {
+      overflow: hidden;
+      scrollbar-gutter: stable;
+    }
+
+    /* The close button is out of flow: reserve its row, not only the count's. */
+    .lightbox > header {
+      min-block-size: calc(var(--control-size) + var(--space-20) * 2 + env(safe-area-inset-top));
+      padding-block: max(var(--space-20), env(safe-area-inset-top)) var(--space-20);
+      padding-inline: max(var(--lightbox-inset), env(safe-area-inset-left))
+        max(var(--lightbox-inset), env(safe-area-inset-right));
+      background: none;
+    }
+
+    .lightbox-count {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: var(--font-size-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lightbox-stage {
+      position: relative;
+      flex: 1;
+      min-block-size: 0;
+    }
+
+    .lightbox-rail {
+      --scroll-snap-item-size: 100%;
+      --scroll-snap-gap: 0px;
+      --scroll-snap-padding: 0px;
+      --scroll-snap-focus-bleed: 0px;
+      block-size: 100%;
+    }
+
+    /* The ring would be clipped by the viewport edge: draw it inside. */
+    .lightbox-rail:focus-visible {
+      outline: var(--focus-ring-width) solid var(--focus);
+      outline-offset: calc(var(--focus-ring-width) * -1);
+    }
+
+    .lightbox-slide {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      place-items: center;
+      gap: var(--space-20);
+      margin: 0;
+      padding-inline: max(var(--lightbox-inset), env(safe-area-inset-left))
+        max(var(--lightbox-inset), env(safe-area-inset-right));
+      padding-block-end: max(var(--lightbox-inset), env(safe-area-inset-bottom));
+      --busy-overlay-bg: transparent;
+    }
+
+    /* Never larger than the file, never cropped. */
+    .lightbox-slide > img {
+      min-block-size: 0;
+      max-inline-size: 100%;
+      max-block-size: 100%;
+      object-fit: contain;
+      user-select: none;
+    }
+
+    .lightbox-slide > figcaption {
+      max-inline-size: 65ch;
+      margin: 0;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .lightbox-nav {
+      position: absolute;
+      inset-block: 0;
+      margin-block: auto;
+      color: var(--text);
+      /* At either end the button is aria-disabled so it keeps focus. It must
+         keep the pointer too, or the click lands on the rail and closes. */
+      pointer-events: auto;
+    }
+
+    .lightbox-nav[aria-disabled="true"] {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .lightbox-nav[data-step="-1"] {
+      inset-inline-start: max(var(--space-20), env(safe-area-inset-left));
+    }
+
+    .lightbox-nav[data-step="1"] {
+      inset-inline-end: max(var(--space-20), env(safe-area-inset-right));
+    }
+
+    .lightbox-nav:dir(rtl) > svg {
+      scale: -1 1;
+    }
+
+    @media (min-width: 40rem) {
+      /* Room for the buttons beside a wide image. */
+      .lightbox-slide {
+        --lightbox-inset: calc(var(--control-size) + var(--space-40));
+        padding-block-end: max(var(--space-30), env(safe-area-inset-bottom));
+      }
+    }
+
+    @media (max-width: 39.99rem) {
+      /* The buttons sit on the picture here, so they bring their own ground. */
+      .btn.lightbox-nav {
+        background: rgb(0 0 0 / 0.6);
+      }
+    }
+
+    /* ---- Zoom from and to the thumbnail ---- */
+
+    /* The view transition owns the motion: a dialog still fading underneath
+       would be captured half-transparent. */
+    .lightbox.is-morphing,
+    .lightbox.is-morphing::backdrop {
+      transition: none;
+    }
+
+    ::view-transition-group(lightbox-image) {
+      animation-duration: 280ms;
+      animation-timing-function: var(--ease-enter);
+    }
+
+    /* The thumbnail is cropped and the picture is not: fill the moving box
+       with both instead of stretching either. */
+    ::view-transition-old(lightbox-image),
+    ::view-transition-new(lightbox-image) {
+      block-size: 100%;
+      object-fit: cover;
+      overflow: clip;
+    }
+  </style>
+</head>
+<body>
+  <main class="center stack loose lightbox-page">
+    <header class="stack measure">
+      <h1>Lightbox</h1>
+      <p>
+        Each thumbnail is a link to its image. Open one, then swipe, use the
+        arrow keys or the side buttons. Without JavaScript, or with
+        <kbd>Ctrl</kbd> or <kbd>⌘</kbd> held, the link opens the file.
+      </p>
+    </header>
+
+    <section class="stack" aria-labelledby="gallery-title">
+      <h2 id="gallery-title">Gallery</h2>
+      <div class="grid photo-grid" id="gallery" data-lightbox>
+        <a class="frame photo-link" href="../sites/neon-ramen/assets/hero-cart.webp">
+          <img src="../sites/neon-ramen/assets/hero-cart.webp" alt="Ramen cart with pink lanterns on a rainy street">
+        </a>
+        <a class="frame photo-link" href="../sites/neon-ramen/assets/hero-bowl.webp">
+          <img src="../sites/neon-ramen/assets/hero-bowl.webp" alt="Steaming bowl of ramen with pork, eggs and spring onion">
+        </a>
+        <a class="frame photo-link" href="../sites/neon-ramen/assets/map-hong-kong.webp">
+          <img src="../sites/neon-ramen/assets/map-hong-kong.webp" alt="Night map of Hong Kong with six numbered restaurants">
+        </a>
+        <a class="frame photo-link" href="../sites/neon-ramen/assets/cart-night.webp">
+          <img src="../sites/neon-ramen/assets/cart-night.webp" alt="Ramen counter under a pink neon sign, three empty stools">
+        </a>
+        <a class="frame photo-link" href="../sites/neon-ramen/assets/side-gyoza.webp">
+          <img src="../sites/neon-ramen/assets/side-gyoza.webp" alt="Plate of gyoza">
+        </a>
+        <a class="frame photo-link" href="../sites/neon-ramen/assets/karaage.webp">
+          <img src="../sites/neon-ramen/assets/karaage.webp" alt="Plate of karaage chicken">
+        </a>
+      </div>
+    </section>
+
+    <section class="stack" aria-labelledby="single-title">
+      <h2 id="single-title">One image, with a caption</h2>
+      <p class="measure">
+        A single link shows no count and no side buttons. The caption is the
+        <code>figcaption</code> of the figure around the link.
+      </p>
+      <figure class="stack photo-note" data-lightbox>
+        <a class="frame photo-link" href="../sites/neon-ramen/assets/bowl-tonkotsu.webp">
+          <img src="../sites/neon-ramen/assets/bowl-tonkotsu.webp" alt="Bowl of tonkotsu ramen">
+        </a>
+        <figcaption>Tonkotsu, the house bowl</figcaption>
+      </figure>
+    </section>
+
+    <section class="stack" aria-labelledby="markup-title">
+      <h2 id="markup-title">Markup</h2>
+      <pre tabindex="0"><code>&lt;div class="grid" data-lightbox&gt;
+  &lt;a href=&quot;cart.jpg&quot;&gt;
+    &lt;img src=&quot;cart-thumb.jpg&quot; alt=&quot;Ramen cart on a rainy street&quot;&gt;
+  &lt;/a&gt;
+  …
+&lt;/div&gt;</code></pre>
+      <p class="muted measure">
+        This is a recipe to copy: its CSS and script are in the page source, and
+        <code>data-lightbox</code> is not part of the framework.
+      </p>
+    </section>
+  </main>
+
+  <script src="../../dist/actual.full.js"></script>
+  <script>
+    (() => {
+      const GALLERY = "[data-lightbox]";
+      const MORPH = "lightbox-image";
+      const LABELS = {
+        viewer: "Image viewer",
+        images: "Images",
+        close: "Close",
+        previous: "Previous image",
+        next: "Next image",
+        count: (position, total) => `${position} of ${total}`,
+      };
+
+      const chevron = (path) =>
+        `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+
+      let viewer;
+      let links = [];
+      let current = 0;
+
+      /* One dialog for the page, built on first use. Its close button, Escape
+         and scroll restoration belong to the dialog runtime. */
+      function buildViewer() {
+        const dialog = document.createElement("dialog");
+        dialog.className = "modal lightbox";
+        dialog.id = "lightbox-viewer";
+        // Always dark, whatever the page: controls and focus ring follow.
+        dialog.dataset.theme = "dark";
+        dialog.setAttribute("aria-label", LABELS.viewer);
+        dialog.innerHTML = `
+          <header>
+            <p class="lightbox-count" role="status"><span data-count></span><span class="sr-only" data-alt></span></p>
+            <button class="close" type="button" commandfor="${dialog.id}" command="request-close" aria-label="${LABELS.close}"></button>
+          </header>
+          <div class="lightbox-stage">
+            <div class="scroll-snap lightbox-rail" data-snap="mandatory" data-scrollbar="hidden" role="group" aria-label="${LABELS.images}" tabindex="0"></div>
+            <button class="btn ghost icon-only lightbox-nav" type="button" data-step="-1" aria-label="${LABELS.previous}">${chevron("m15 18-6-6 6-6")}</button>
+            <button class="btn ghost icon-only lightbox-nav" type="button" data-step="1" aria-label="${LABELS.next}">${chevron("m9 18 6-6-6-6")}</button>
+          </div>`;
+
+        const rail = dialog.querySelector(".lightbox-rail");
+        viewer = {
+          dialog,
+          rail,
+          count: dialog.querySelector("[data-count]"),
+          alt: dialog.querySelector("[data-alt]"),
+          navs: [...dialog.querySelectorAll(".lightbox-nav")],
+        };
+
+        for (const nav of viewer.navs) {
+          nav.addEventListener("click", () => go(current + Number(nav.dataset.step)));
+        }
+
+        dialog.addEventListener("keydown", (event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          const forward = rail.matches(":dir(rtl)") ? "ArrowLeft" : "ArrowRight";
+          const target = {
+            ArrowLeft: current + (forward === "ArrowLeft" ? 1 : -1),
+            ArrowRight: current + (forward === "ArrowRight" ? 1 : -1),
+            Home: 0,
+            End: links.length - 1,
+          }[event.key];
+          if (target === undefined) return;
+          event.preventDefault();
+          go(target);
+        });
+
+        // The empty space around the picture closes, as a backdrop would.
+        rail.addEventListener("click", (event) => {
+          if (!event.target.closest("img, figcaption")) close();
+        });
+
+        // A swipe reports no destination: read it once the rail has settled.
+        // scrollend is not in every supported browser.
+        let settle;
+        rail.addEventListener("scroll", () => {
+          clearTimeout(settle);
+          settle = setTimeout(() => {
+            if (dialog.open) select(Math.round(Math.abs(rail.scrollLeft) / rail.clientWidth));
+          }, 100);
+        });
+
+        // Escape and the close button both arrive here.
+        dialog.addEventListener("actual:dialog-cancel", (event) => {
+          event.preventDefault();
+          close();
+        });
+
+        document.body.append(dialog);
+      }
+
+      function slideFor(link) {
+        const slide = document.createElement("figure");
+        slide.className = "lightbox-slide";
+        // Present from the start: the spinner is hidden by "false", not by absence.
+        slide.setAttribute("aria-busy", "false");
+        const image = document.createElement("img");
+        image.alt = link.querySelector("img").alt;
+        slide.append(image);
+
+        const caption = link.closest("figure")?.querySelector("figcaption");
+        if (caption) {
+          const copy = document.createElement("figcaption");
+          copy.textContent = caption.textContent;
+          slide.append(copy);
+        }
+
+        const spinner = document.createElement("span");
+        spinner.className = "spinner";
+        spinner.setAttribute("aria-hidden", "true");
+        slide.append(spinner);
+        return slide;
+      }
+
+      function load(index) {
+        const slide = viewer.rail.children[index];
+        const image = slide?.querySelector("img");
+        if (!image || image.src) return;
+        image.src = links[index].href;
+        if (image.complete) return;
+        slide.setAttribute("aria-busy", "true");
+        const done = () => slide.setAttribute("aria-busy", "false");
+        image.addEventListener("load", done, { once: true });
+        image.addEventListener("error", done, { once: true });
+      }
+
+      function select(index) {
+        current = index;
+        // The picture and its neighbours: the next one is there when asked for.
+        for (const near of [index, index + 1, index - 1]) load(near);
+
+        const slides = [...viewer.rail.children];
+        slides.forEach((slide, i) => {
+          slide.inert = i !== index;
+        });
+
+        const single = links.length === 1;
+        viewer.count.textContent = single ? "" : LABELS.count(index + 1, links.length);
+        // Announced with the count: "3 of 6" alone says nothing of the picture.
+        viewer.alt.textContent = single ? "" : `, ${picture().alt}`;
+        for (const nav of viewer.navs) {
+          nav.hidden = single;
+          nav.setAttribute("aria-disabled", String(!links[index + Number(nav.dataset.step)]));
+        }
+      }
+
+      function go(index, behavior) {
+        if (!links[index]) return;
+        select(index);
+        const { rail } = viewer;
+        const direction = rail.matches(":dir(rtl)") ? -1 : 1;
+        rail.scrollTo({
+          left: index * rail.clientWidth * direction,
+          behavior: behavior ?? (reducedMotion() ? "instant" : "smooth"),
+        });
+      }
+
+      const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const picture = () => viewer.rail.children[current].querySelector("img");
+
+      /* Moves `from` into the box of `to()`, read after `update` ran. Without
+         view transitions, `update` runs alone and .modal fades. */
+      function morph(from, to, update) {
+        if (!document.startViewTransition || reducedMotion() || !from) return update();
+        const { dialog } = viewer;
+        dialog.classList.add("is-morphing");
+        from.style.viewTransitionName = MORPH;
+        let target;
+        const transition = document.startViewTransition(() => {
+          from.style.viewTransitionName = "";
+          update();
+          target = to();
+          if (target) target.style.viewTransitionName = MORPH;
+        });
+        transition.finished.finally(() => {
+          if (target) target.style.viewTransitionName = "";
+          dialog.classList.remove("is-morphing");
+        });
+      }
+
+      function open(link) {
+        if (!viewer) buildViewer();
+        if (viewer.dialog.open) return;
+        // Read at each opening: a gallery replaced by the server needs no wiring.
+        links = galleryLinks(link.closest(GALLERY));
+        viewer.rail.replaceChildren(...links.map(slideFor));
+        select(links.indexOf(link));
+
+        // A picture still loading has no box to grow into: let it fade in.
+        const ready = picture().complete && picture().naturalWidth > 0;
+        morph(ready && link.querySelector("img"), picture, () => {
+          viewer.dialog.showModal();
+          go(current, "instant");
+        });
+      }
+
+      let closing = false;
+      function close() {
+        const { dialog } = viewer;
+        if (!dialog.open || closing) return;
+        closing = true;
+        // Focus goes to the picture last seen, not the one first opened. The
+        // gallery may have been re-rendered meanwhile: find its link again.
+        const { href } = links[current];
+        const link = links[current].isConnected
+          ? links[current]
+          : [...document.querySelectorAll(`${GALLERY} a[href]`)].find((a) => a.href === href);
+        const loaded = picture().naturalWidth > 0;
+
+        morph(link && loaded && picture(), () => link.querySelector("img"), () => {
+          dialog.close();
+          link?.focus();
+          closing = false;
+        });
+      }
+
+      const galleryLinks = (gallery) =>
+        [...gallery.querySelectorAll("a[href]")].filter((link) => link.querySelector("img"));
+
+      const linkFrom = (event) => {
+        const link = event.target.closest?.(`${GALLERY} a[href]`);
+        return link?.querySelector("img") ? link : null;
+      };
+
+      document.addEventListener("click", (event) => {
+        // A modified click asks for the file, in a tab or as a download.
+        if (event.defaultPrevented || event.button !== 0) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = linkFrom(event);
+        if (!link) return;
+        event.preventDefault();
+        open(link);
+      });
+
+      // Pointing at or tabbing to a thumbnail fetches its picture, so the zoom
+      // has something to show.
+      const preload = (event) => {
+        const link = linkFrom(event);
+        if (link) new Image().src = link.href;
+      };
+      document.addEventListener("pointerover", preload);
+      document.addEventListener("focusin", preload);
+    })();
+  </script>
+</body>
+</html>

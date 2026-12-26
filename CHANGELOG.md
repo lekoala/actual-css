@@ -1,6 +1,8 @@
 # Actual CSS Changelog
 
 ## [Unreleased]
+### Added
+- Docs: Lightbox pattern, a recipe with its demo that opens links to images full screen from `.modal` and `.scroll-snap`.
 
 ## [0.26.0] - 2026-12-26
 ### Added

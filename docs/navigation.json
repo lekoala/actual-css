@@ -133,6 +133,7 @@
         "hierarchical-nav",
         "code-block",
         "exclusive-accordion",
+        "lightbox",
         "intent-nesting",
         "empty-state",
         "stat"
