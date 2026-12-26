@@ -90,13 +90,7 @@ let mountedStatusTarget = null;
 const adoptedTargets = new WeakSet();
 
 function healDetachedStatusTarget() {
-  if (!mountedStatusTarget || mountedStatusTarget.isConnected) return;
-  if (!statusHomes.has(mountedStatusTarget)) {
-    mountedStatusTarget = null;
-    return;
-  }
-  restoreStatusTarget(mountedStatusTarget);
-  mountedStatusTarget = null;
+  if (mountedStatusTarget?.isConnected === false) restoreStatusTarget(mountedStatusTarget);
 }
 
 function statusTarget() {
@@ -105,11 +99,6 @@ function statusTarget() {
   // a new one in its place meanwhile.
   if (mountedStatusTarget?.isConnected) return mountedStatusTarget;
   return document.querySelector(STATUS_SELECTOR);
-}
-
-function forgetHome(target) {
-  statusHomes.delete(target);
-  if (mountedStatusTarget === target) mountedStatusTarget = null;
 }
 
 // The bar a refresh rendered where a mounted one came from. Only the home is
@@ -126,7 +115,8 @@ function replacementFor(target, home) {
 function restoreStatusTarget(target) {
   const home = statusHomes.get(target);
   if (!home) return target;
-  forgetHome(target);
+  statusHomes.delete(target);
+  if (mountedStatusTarget === target) mountedStatusTarget = null;
 
   const replacement = replacementFor(target, home);
   if (replacement) {
@@ -354,11 +344,10 @@ function showInitialMessage(target) {
   adoptedTargets.add(target);
   if (!target.textContent.trim()) return;
 
-  // A newer message replaces the one still up in a dialog.
+  // A newer message replaces the one still up in a dialog: sent home, that bar
+  // finds this one in its place and leaves.
   if (mountedStatusTarget && mountedStatusTarget !== target) {
-    const outdated = mountedStatusTarget;
-    forgetHome(outdated);
-    outdated.remove();
+    restoreStatusTarget(mountedStatusTarget);
   }
   if (target !== statusTarget()) return;
 
