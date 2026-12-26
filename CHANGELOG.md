@@ -13,6 +13,7 @@
 - `--list-item-gap` is fallback-only and follows `--density-gap` when unset.
 
 ### Fixed
+- `.data-list` wraps a long term in a narrow container instead of pushing its value out.
 - On iOS, `.otp` keeps the caret hidden throughout editing so it cannot appear beyond the last cell.
 - `.modal` with a direct header sizes to short forms and keeps long forms scrollable in WebKit.
 - `.list-item` no longer inherits the `.tight` or `.loose` rhythm of a parent layout as its internal region gap.

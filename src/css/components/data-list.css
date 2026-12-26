@@ -15,13 +15,18 @@
  */
 .data-list {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  /* why: both columns grow from their minimum toward their content, so a long
+     term wraps instead of pushing its value out. A bare max-content term keeps
+     its full width and leaves the value none; a percentage cap wraps terms
+     that would have fit. The second column is auto to stretch over the rest. */
+  grid-template-columns: minmax(auto, max-content) auto;
   align-items: baseline;
   gap: var(--space-20) var(--space-40);
 }
 
+/* No min-inline-size: 0 here: the term's longest word is the floor of its
+   column, without which it would run over the value. */
 .data-list > dt {
-  min-inline-size: 0;
   margin-block-start: 0;
   font-weight: var(--font-weight-semibold);
 }
