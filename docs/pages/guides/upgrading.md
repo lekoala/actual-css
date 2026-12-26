@@ -7,6 +7,32 @@ sections in order when skipping a release.
 
 **Related terms:** migration, breaking changes, update, version.
 
+## 0.25 to 0.26
+
+### Ajax start means accepted, not sent
+
+`actual:ajax-start` fires when a submission is accepted, with `aria-busy`. A
+targeted submission can still wait behind an earlier one; no event marks the
+request leaving the queue. Code that needs the outcome belongs on
+`actual:ajax-response` or `actual:ajax-error`; unsaved-change snapshots can
+stay on `actual:ajax-start`, which fires before any wait.
+
+### The list item gap hook has no default value
+
+`--list-item-gap` is no longer declared on `.list`. Search application CSS for
+it read without a fallback and give it the density rhythm:
+
+```css
+.record-row-main {
+  gap: var(--list-item-gap, var(--density-gap));
+}
+```
+
+A list inside `.compact` or `.spacious` now follows that density rhythm, while
+`.tight` and `.loose` stay outside the row's anatomy. To keep the former
+parent-rhythm behavior on a chosen list, set `--list-item-gap: var(--gap)` on
+that list.
+
 ## 0.24 to 0.25
 
 ### Ajax redirects that stay in place

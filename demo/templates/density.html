@@ -321,7 +321,7 @@
 
       <div class="density-legend">
         <p><strong>Geometry + rhythm</strong> — controls (<code>.btn</code>, <code>.input</code>, <code>.select</code>, <code>.pagination</code>, <code>.tabs</code>, <code>.flyout</code> menus, …) consume <code>--control-size</code>; spacing helpers (<code>.py</code> / <code>.px</code> / <code>.mbs</code> / <code>.mbe</code>) and <code>.choice-card</code> consume <code>--density-space</code>; layout primitives consume <code>--gap</code>.</p>
-        <p><strong>Rhythm only</strong> — content rows such as <code>.list</code>. Dimensional size stays stable; the inner gap follows <code>--gap</code>.</p>
+        <p><strong>Rhythm only</strong> — content rows such as <code>.list</code>. Dimensional size stays stable; the inner gap follows <code>--density-gap</code>.</p>
         <p><strong>No effect</strong> — badge, alert, card, dialog, table, accordion, and navbar keep their size. The alert and card above are identical in both columns even though the inner button shrank and the badge held its size.</p>
         <p>Inline choices (<code>.check</code>, <code>.radio</code>, <code>.switch</code>) are a no-op too, and deliberately so: they sit on a line of text, so they follow <code>--choice-control-size</code> off the control typography, which density does not touch. Shrinking the checkbox but not its label would break the alignment density is not asking to change. Size them with <code>--control-font-size</code> or <code>--choice-control-size</code> instead.</p>
       </div>

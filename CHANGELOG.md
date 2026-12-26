@@ -8,6 +8,10 @@
 - Docs: List shows a navigable row whose independent trailing action sizes its own subgrid track.
 - Dev: the list row-action recipe runs in Firefox and WebKit through `browserSuite()`.
 
+### Changed
+- `actual:ajax-start` marks an accepted ajax submission; a targeted submission can still wait behind an earlier request.
+- `--list-item-gap` is fallback-only and follows `--density-gap` when unset.
+
 ### Fixed
 - On iOS, `.otp` keeps the caret hidden throughout editing so it cannot appear beyond the last cell.
 - `.modal` with a direct header sizes to short forms and keeps long forms scrollable in WebKit.
