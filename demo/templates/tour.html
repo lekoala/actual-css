@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tour - Actual CSS</title>
+  <meta name="description" content="A guided tour written as one native dialog: each step points at an element of the page, under a spotlight, with Back, Next and Escape.">
+  <link rel="stylesheet" href="../../dist/actual.full.css">
+  <style>
+    /*
+     * A tour composed from .modal.
+     *
+     * The steps are ordinary HTML in one dialog. The script at the end of the
+     * page shows one at a time and marks its target; CSS anchor positioning
+     * places the panel and the spotlight. The page behind is inert, so nothing
+     * can open over the tour or move its target away.
+     */
+
+    /* ---- The page being toured ---- */
+
+    .tour-page {
+      --center-size: 72rem;
+      padding-block: var(--space-60);
+    }
+
+    .tour-page .sidebar-layout {
+      --sidebar-layout-size: 12rem;
+      --gap: var(--space-60);
+    }
+
+    .page-search {
+      flex: 0 1 20rem;
+      min-inline-size: 0;
+    }
+
+    .page-stats {
+      --grid-min: 11rem;
+    }
+
+    @media (max-width: 47.99rem) {
+      .page-nav {
+        display: none;
+      }
+    }
+
+    /* ---- The tour ---- */
+
+    .tour {
+      --modal-size: 22rem;
+    }
+
+    [data-tour-step] > * {
+      margin-block: 0;
+    }
+
+    [data-tour-step] > * + * {
+      margin-block-start: var(--space-20);
+    }
+
+    /* The step count shares its row with the corner close. */
+    .tour .overline {
+      margin: 0;
+      padding-inline-end: var(--dialog-close-reserve);
+    }
+
+    /* Leaves room for the panel, and clears a sticky bar, when a step scrolls
+       to its target. */
+    :root:has(.tour[open]) [data-tour-target] {
+      scroll-margin-block: 16rem;
+    }
+
+    /* Under the dialog, which is in the top layer, and over everything else.
+       The shadow is the scrim: what it surrounds stays lit. */
+    .tour-spotlight {
+      display: none;
+      position: fixed;
+      z-index: 2147483647;
+      border-radius: calc(var(--radius) + var(--space-20));
+      box-shadow: 0 0 0 200vmax var(--backdrop-fill);
+      /* On a dark page the scrim alone barely shows where the light ends. */
+      outline: var(--focus-ring-width) solid rgb(255 255 255 / 0.4);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Without anchor positioning the panel docks at the bottom of the screen
+       and an outline marks the target. */
+    .tour.is-anchored {
+      margin-block-end: var(--space-40);
+    }
+
+    .tour.is-anchored::backdrop {
+      background: none;
+    }
+
+    @supports not (position-area: block-end) {
+      :root:has(.tour.is-anchored[open]) [data-tour-target] {
+        outline: var(--focus-ring-width) solid var(--focus);
+        outline-offset: var(--space-10);
+      }
+    }
+
+    @supports (position-area: block-end) {
+      [data-tour-target] {
+        anchor-name: --tour-target;
+      }
+
+      /* Below the target, else above, else beside it, else at the bottom. */
+      .tour.is-anchored {
+        position-anchor: --tour-target;
+        position-area: block-end;
+        position-try-fallbacks: flip-block, --tour-inline-end, --tour-inline-start, --tour-dock;
+        inset: auto;
+        /* Percentages would resolve against the area beside the target, and
+           squeeze the panel instead of sending it to the next fallback. */
+        inline-size: min(var(--modal-size), 100vw - var(--space-30) * 2);
+        max-inline-size: none;
+        /* The width of the light, then a gap. */
+        margin-block: calc(var(--space-20) + var(--space-30));
+        margin-inline: var(--space-30);
+      }
+
+      @position-try --tour-inline-end {
+        position-area: inline-end;
+        margin-block: var(--space-30);
+        margin-inline: calc(var(--space-20) + var(--space-30));
+      }
+
+      @position-try --tour-inline-start {
+        position-area: inline-start;
+        margin-block: var(--space-30);
+        margin-inline: calc(var(--space-20) + var(--space-30));
+      }
+
+      @position-try --tour-dock {
+        position-area: none;
+        inset: auto 0 0;
+        margin: auto auto var(--space-40);
+      }
+
+      .tour-spotlight {
+        position-anchor: --tour-target;
+        inset-block: calc(anchor(start) - var(--space-20)) calc(anchor(end) - var(--space-20));
+        inset-inline: calc(anchor(start) - var(--space-20)) calc(anchor(end) - var(--space-20));
+      }
+
+      .tour.is-anchored[open] + .tour-spotlight {
+        display: block;
+        opacity: 1;
+      }
+    }
+
+    @media (forced-colors: active) {
+      /* Shadows are not painted here: draw the edge of the light instead. */
+      .tour-spotlight {
+        outline-color: Highlight;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .tour-spotlight {
+        transition:
+          inset 280ms var(--ease-enter),
+          opacity var(--duration),
+          display var(--duration) allow-discrete;
+      }
+
+      @starting-style {
+        .tour.is-anchored[open] + .tour-spotlight {
+          opacity: 0;
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <strong>Atelier</strong>
+    <div class="grow"></div>
+    <input class="input sm page-search" id="page-search" type="search" aria-label="Search projects" placeholder="Search projects">
+    <button class="btn sm primary" id="new-project" type="button">New</button>
+  </header>
+
+  <main class="center tour-page">
+    <div class="sidebar-layout reverse">
+      <nav class="page-nav" id="page-nav" aria-label="Workspace">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#projects" aria-current="page">Projects</a></li>
+          <li><a class="nav-link" href="#clients">Clients</a></li>
+          <li><a class="nav-link" href="#invoices">Invoices</a></li>
+          <li><a class="nav-link" href="#team">Team</a></li>
+        </ul>
+      </nav>
+
+      <div class="stack loose">
+        <header class="stack measure">
+          <h1>Tour</h1>
+          <p>
+            Each step points at an element of the page. Use Next and Back, or
+            <kbd>Esc</kbd> to leave. On a narrow screen the side navigation is
+            hidden, so its step is skipped.
+          </p>
+          <div class="cluster">
+            <button class="btn" type="button" id="start-tour" commandfor="tour" command="show-modal" aria-haspopup="dialog">Start the tour</button>
+            <span class="muted" id="tour-result" role="status"></span>
+          </div>
+        </header>
+
+        <section class="grid page-stats" aria-label="This month">
+          <article class="card stack tight">
+            <span class="muted">Active projects</span>
+            <strong>12</strong>
+          </article>
+          <article class="card stack tight">
+            <span class="muted">Hours logged</span>
+            <strong>318</strong>
+          </article>
+          <article class="card stack tight">
+            <span class="muted">To invoice</span>
+            <strong>€ 8,450</strong>
+          </article>
+        </section>
+
+        <section class="stack" id="projects" aria-labelledby="projects-title">
+          <h2 id="projects-title">Projects</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th scope="col">Name</th><th scope="col">Client</th><th scope="col">Due</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Harbour identity</td><td>Port of Ostend</td><td>Jan 14</td></tr>
+                <tr><td>Annual report</td><td>Maison Verte</td><td>Jan 22</td></tr>
+                <tr><td>Exhibition signage</td><td>City Museum</td><td>Feb 3</td></tr>
+                <tr><td>Packaging refresh</td><td>Brasserie du Quai</td><td>Feb 10</td></tr>
+                <tr><td>Website redesign</td><td>Atlas Travel</td><td>Feb 28</td></tr>
+                <tr><td>Wayfinding study</td><td>North Hospital</td><td>Mar 6</td></tr>
+                <tr><td>Season brochure</td><td>Théâtre Royal</td><td>Mar 17</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="cluster justify-content-end">
+            <button class="btn outline" id="export" type="button">Export</button>
+          </div>
+        </section>
+
+        <section class="stack" aria-labelledby="markup-title">
+          <h2 id="markup-title">Markup</h2>
+          <pre tabindex="0"><code>&lt;dialog class="modal tour" id="tour" aria-label="Product tour" data-tour&gt;
+  …
+  &lt;section data-tour-step="#page-search"&gt;
+    &lt;h2&gt;Find a project&lt;/h2&gt;
+    &lt;p&gt;Search by name, client or due date.&lt;/p&gt;
+  &lt;/section&gt;
+  …
+&lt;/dialog&gt;</code></pre>
+          <p class="muted measure">
+            This is a recipe to copy: its CSS and script are in the page source, and
+            <code>data-tour</code> is not part of the framework.
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Without JavaScript the dialog lists every step: what only a script can
+       drive starts hidden. -->
+  <dialog class="modal tour" id="tour" aria-label="Product tour" aria-describedby="tour-steps" data-tour>
+    <div class="stack">
+      <div class="stack tight" id="tour-steps" aria-live="polite" aria-atomic="true">
+        <p class="overline" data-tour-count hidden>Step <span data-tour-position></span> of <span data-tour-total></span></p>
+        <section data-tour-step>
+          <h2 class="h4">Welcome to Atelier</h2>
+          <p>A one-minute look at where things are. You can leave at any time.</p>
+        </section>
+        <section data-tour-step="#page-search">
+          <h2 class="h4">Find a project</h2>
+          <p>Search by name, client or due date.</p>
+        </section>
+        <section data-tour-step="#page-nav">
+          <h2 class="h4">Move around</h2>
+          <p>Projects, clients and invoices each have their own space.</p>
+        </section>
+        <section data-tour-step="#export">
+          <h2 class="h4">Take it with you</h2>
+          <p>Export the list below any table, with its current filters.</p>
+        </section>
+        <section data-tour-step="#new-project">
+          <h2 class="h4">Start your first project</h2>
+          <p>A name is enough. Everything else can wait.</p>
+        </section>
+      </div>
+      <footer class="cluster justify-content-end">
+        <button class="btn sm ghost" type="button" data-tour-move="-1" hidden>Back</button>
+        <button class="btn sm primary" type="button" data-tour-move="1" hidden>Next</button>
+        <button class="btn sm primary" type="button" commandfor="tour" command="close" value="done" data-tour-done>Done</button>
+      </footer>
+    </div>
+    <!-- Last, so that opening the tour focuses Next. -->
+    <button class="close" type="button" commandfor="tour" command="request-close" aria-label="Leave the tour"></button>
+  </dialog>
+
+  <script src="../../dist/actual.full.js"></script>
+  <script>
+    (() => {
+      const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function setupTour(tour) {
+        const steps = [...tour.querySelectorAll("[data-tour-step]")];
+        const [back, next] = tour.querySelectorAll("[data-tour-move]");
+        const done = tour.querySelector("[data-tour-done]");
+        const count = tour.querySelector("[data-tour-count]");
+        const position = tour.querySelector("[data-tour-position]");
+        const total = tour.querySelector("[data-tour-total]");
+        let current = steps[0];
+
+        const spotlight = document.createElement("div");
+        spotlight.className = "tour-spotlight";
+        tour.after(spotlight);
+
+        // The first match on screen: a selector can name both the desktop and
+        // the mobile version of a control.
+        const targetOf = (step) =>
+          [...document.querySelectorAll(step.dataset.tourStep)].find(
+            (element) => element.getClientRects().length > 0,
+          );
+
+        // A step without a selector speaks of the page as a whole. One whose
+        // target is missing or hidden is skipped.
+        const isReachable = (step) => !step.dataset.tourStep || Boolean(targetOf(step));
+        const first = () => steps.find(isReachable) ?? steps[0];
+
+        function show(step) {
+          const reachable = steps.filter(isReachable);
+          const index = reachable.indexOf(step);
+          const target = step.dataset.tourStep ? targetOf(step) : null;
+          // Read before hiding anything: Chromium drops focus at once.
+          const pressed = document.activeElement;
+          current = step;
+
+          for (const other of steps) other.hidden = other !== step;
+          position.textContent = index + 1;
+          total.textContent = reachable.length;
+          count.hidden = reachable.length < 2;
+
+          back.hidden = index === 0;
+          next.hidden = index === reachable.length - 1;
+          done.hidden = !next.hidden;
+          // The button just pressed may be gone: keep focus in the tour.
+          if (tour.open && pressed?.hidden) (next.hidden ? done : next).focus();
+
+          for (const old of document.querySelectorAll("[data-tour-target]")) {
+            old.removeAttribute("data-tour-target");
+          }
+          target?.setAttribute("data-tour-target", "");
+          tour.classList.toggle("is-anchored", Boolean(target));
+          presence.disconnect();
+          if (tour.open && target) {
+            target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+            presence.observe(target);
+          }
+        }
+
+        function move(direction) {
+          let index = steps.indexOf(current) + direction;
+          while (steps[index] && !isReachable(steps[index])) index += direction;
+          if (!steps[index]) return false;
+
+          const from = tour.getBoundingClientRect();
+          show(steps[index]);
+          const to = tour.getBoundingClientRect();
+          if (!reducedMotion()) {
+            tour.animate(
+              { translate: [`${from.x - to.x}px ${from.y - to.y}px`, "0 0"] },
+              { duration: 280, easing: "cubic-bezier(0.2, 0, 0, 1)" },
+            );
+          }
+          return true;
+        }
+
+        // A target can leave during its own step: a rotated phone, a region
+        // replaced by the server. Its size then drops to nothing.
+        const presence = new ResizeObserver(() => {
+          if (isReachable(current)) {
+            // Replaced by a new element: point at that one.
+            if (!targetOf(current).hasAttribute("data-tour-target")) show(current);
+          } else if (!move(1) && !move(-1)) {
+            tour.close();
+          }
+        });
+
+        for (const button of [back, next]) {
+          button.addEventListener("click", () => move(Number(button.dataset.tourMove)));
+        }
+
+        // Whatever opened the dialog, start over before it is painted. On
+        // closing, the last step stays in place while the panel fades.
+        new MutationObserver(() => {
+          if (tour.open) show(first());
+          else presence.disconnect();
+        }).observe(tour, { attributeFilter: ["open"] });
+
+        // Ready before opening, so that the browser focuses Next.
+        show(first());
+      }
+
+      for (const tour of document.querySelectorAll("[data-tour]")) setupTour(tour);
+    })();
+  </script>
+  <script>
+    // The application's part: when to start, and what to remember.
+    const tour = document.querySelector("#tour");
+    tour.addEventListener("close", () => {
+      document.querySelector("#tour-result").textContent =
+        tour.returnValue === "done" ? "Tour finished" : "Tour skipped";
+    });
+  </script>
+</body>
+</html>

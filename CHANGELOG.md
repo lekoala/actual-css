@@ -3,6 +3,7 @@
 ## [Unreleased]
 ### Added
 - Docs: Lightbox pattern, a recipe with its demo that opens links to images full screen from `.modal` and `.scroll-snap`.
+- Docs: Tour pattern, a recipe with its demo that points at elements of a page step by step from `.modal` and CSS anchor positioning.
 
 ## [0.26.0] - 2026-12-26
 ### Added

@@ -54,6 +54,7 @@ const DOC_DEMO_CLASSES = new Set([
   "site-menu",
   "tertiary",
   "toolbar-label",
+  "tour",
   "two-pane-body",
   "two-pane-dialog",
 ]);

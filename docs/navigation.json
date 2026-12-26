@@ -134,6 +134,7 @@
         "code-block",
         "exclusive-accordion",
         "lightbox",
+        "tour",
         "intent-nesting",
         "empty-state",
         "stat"
