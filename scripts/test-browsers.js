@@ -23,6 +23,7 @@ const files = [
   "./tests/browser/meter.test.js",
   "./tests/browser/nav-list-actions.test.js",
   "./tests/browser/rtl.test.js",
+  "./tests/browser/status.test.js",
   "./tests/browser/surface-lifecycle.test.js",
   "./tests/browser/theme-hooks.test.js",
   "./tests/browser/timeline.test.js",

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Status bar</title>
+  <link rel="stylesheet" href="../../src/css/actual.full.css">
+</head>
+<body>
+  <form id="save" action="save" method="post" data-enhance="ajax" data-ajax-refresh="#flash">
+    <button type="submit">Save</button>
+  </form>
+
+  <dialog class="modal" id="edit" aria-label="Edit">
+    <form id="edit-form" action="edit" method="post" data-enhance="ajax" data-ajax-refresh="#flash">
+      <button type="submit">Save</button>
+    </form>
+  </dialog>
+
+  <div id="flash">
+    <div class="status-bar danger is-open" data-status data-status-intent="danger"
+         data-status-duration="false" role="status">Could not save.</div>
+  </div>
+</body>
+</html>

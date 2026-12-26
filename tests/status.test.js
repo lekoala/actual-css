@@ -720,3 +720,73 @@ test("a command sees a status bar inserted immediately before the click", async 
 
   expect(target.textContent).toBe("Saved.");
 });
+
+const serverBar = (text, attributes = "") =>
+  `<div class="status-bar" data-status role="status" ${attributes}>${text}</div>`;
+
+test("a bar rendered with a message opens, keeps its markup, and closes", async () => {
+  await loadStatus(
+    serverBar("<i></i> Saved.", 'data-status-intent="success" data-status-duration="30"'),
+  );
+
+  const target = document.querySelector("[data-status]");
+  expect(target.classList.contains("is-open")).toBe(true);
+  expect(target.classList.contains("success")).toBe(true);
+  expect(target.querySelector("i")).not.toBeNull();
+
+  await sleep(60);
+  expect(target.classList.contains("is-open")).toBe(false);
+  expect(target.textContent).toBe("");
+  expect(target.classList.contains("success")).toBe(false);
+});
+
+test("a bar rendered with only whitespace stays closed", async () => {
+  await loadStatus(serverBar("\n  "));
+
+  expect(document.querySelector("[data-status]").classList.contains("is-open")).toBe(false);
+});
+
+test("a server-rendered intent class leaves with its message", async () => {
+  const { status } = await loadStatus(
+    `<div class="status-bar danger is-open" data-status data-status-intent="danger" role="status">Failed.</div>`,
+  );
+
+  const target = document.querySelector("[data-status]");
+  status("Saved.", { intent: "success", duration: false });
+
+  expect(target.classList.contains("danger")).toBe(false);
+  expect(target.classList.contains("success")).toBe(true);
+});
+
+test("the bar's duration is a default that a call overrides", async () => {
+  const { status } = await loadStatus(serverBar("", 'data-status-duration="20"'));
+  const target = document.querySelector("[data-status]");
+
+  status("Kept.", { duration: false });
+  await sleep(50);
+  expect(target.classList.contains("is-open")).toBe(true);
+
+  // An event detail may carry an explicit null.
+  status("Brief.", { duration: null });
+  expect(target.classList.contains("is-open")).toBe(true);
+  await sleep(50);
+  expect(target.classList.contains("is-open")).toBe(false);
+});
+
+test("a bar back from a removed dialog does not replay its message", async () => {
+  const { status } = await loadStatus(`
+    <main>${serverBar("", 'data-status-duration="20"')}</main>
+    <dialog open><button type="button">Save</button></dialog>
+  `);
+  status("In dialog.", { duration: false, source: document.querySelector("button") });
+  await sleep(0);
+  document.querySelector("dialog").remove();
+  await sleep(0);
+
+  status("Healed.", { duration: false });
+  await sleep(50);
+
+  const target = document.querySelector("[data-status]");
+  expect(target.textContent).toBe("Healed.");
+  expect(target.classList.contains("is-open")).toBe(true);
+});

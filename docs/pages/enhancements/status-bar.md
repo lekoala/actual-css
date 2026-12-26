@@ -9,7 +9,8 @@ primitives such as cards, badges, and clusters.
 A status bar is a single live region, not a stacked toaster. New messages
 replace the previous one. Keep one element in the HTML, styled with
 `.status-bar` and carrying the `[data-status][role="status"]` contract that the
-runtime targets, empty by default.
+runtime targets, empty or holding a [message from the
+server](#message-from-the-server).
 
 - JavaScript writes the text content and toggles `.is-open`, the state class the CSS animates. The element is never hidden, so it stays available as a live region.
 - Use it for transient status (`Saved.`, `Reconnected.`, `Copied.`). Critical, persistent, or actionable information belongs in `.alert`, inline messages, or dialogs.
@@ -96,9 +97,49 @@ status("Saved.", { intent: "success", source: saveButton });
 Validation and declarative status commands propagate their source
 automatically.
 
+## Message from the server
+
+**Related terms:** flash message, session flash, post/redirect/get, confirmation after redirect.
+
+A bar rendered with a message opens on page load, then closes after its
+duration. Icons and links in it are kept.
+
+```html
+<div class="status-bar success is-open" data-status data-status-intent="success"
+     role="status">Changes saved.</div>
+```
+
+- `is-open` and the intent class show the message, in its color, without JavaScript. The runtime opens a bar that has text even when they are missing.
+- `data-status-intent` lets the runtime remove the intent with its message. An intent written only as a class stays on the bar and tints the messages that follow.
+- `data-status-duration`, in milliseconds, replaces the 5-second default for every message of this bar; `false` keeps them until the next one. A duration passed with a message wins.
+
+To show the message of an [ajax answer](../forms/ajax.md), refresh a region
+around the bar. A refresh replaces a region's content, not its attributes, so
+naming the bar itself would leave its intent behind.
+
+```html
+<form action="/profile" method="post" data-enhance="ajax" data-ajax-refresh="#flash">…</form>
+
+<div id="flash">
+  <div class="status-bar" data-status role="status"></div>
+</div>
+```
+
+The bar shows one message at a time. Render errors and multiple messages as an
+[alert](../components/alert.md), which stays on the page. Screen readers may not
+announce a message that arrives together with its bar, so use the bar only for
+confirmations the page also reflects.
+
 ## CSS hooks
 
+- `--status-offset` — minimum distance from the bottom edge of the viewport. Raise it to clear a bottom navigation; the software keyboard and docked actions still lift the bar further.
 - `--status-bg` — bar background.
 - `--status-fg` — bar text color.
 
-Prefer an intent class over setting these directly.
+Prefer an intent class over setting the colors directly.
+
+```css
+@media (width < 48rem) {
+  .status-bar { --status-offset: 5rem; }
+}
+```

@@ -3,8 +3,9 @@
  *
  * Docs: docs/pages/enhancements/status-bar.md
  *
- * One element in the HTML, empty by default. .is-open is the visual state, set
- * by status.js like any other surface: it lands after the message is written
+ * One element in the HTML, empty or holding a server-rendered message. .is-open
+ * is the visual state, set by status.js like any other surface, or by the server
+ * so the message shows without JavaScript. From status.js, it lands after the message is written
  * and lifts before the bar is cleared, so the bar leaves in the exact state it
  * was shown in — same text, same width, same intent color — instead of snapping
  * to a neutral empty pill mid-exit. Emptying the text is the *end* of the exit,
@@ -18,6 +19,10 @@
  * CSS API:            .status-bar
  * JS target contract:  [data-status][role="status"]
  * Normally combined, but they describe separate concerns.
+ *
+ * Public hooks:
+ * --status-offset (fallback-only: minimum distance from the viewport's bottom
+ *   edge)
  *
  * Internal:
  * --status-bg
@@ -40,8 +45,13 @@
   position: fixed;
   /* Fixed positioning tracks the layout viewport, which the mobile software
      keyboard covers, and a docked .form-actions.sticky bar shares its bottom
-     edge. status.js writes both occluded bands into the offset. */
-  inset-block-end: calc(var(--space-40) + var(--status-viewport-offset, 0px));
+     edge. status.js writes both occluded bands into the offset.
+     why: max(), not a sum: --status-offset clears an app's own bottom bar,
+     which the keyboard covers and a docked action bar already sits on. */
+  inset-block-end: max(
+    var(--status-offset, var(--space-40)),
+    calc(var(--space-40) + var(--status-viewport-offset, 0px))
+  );
   inset-inline: var(--space-40);
   z-index: var(--z-status);
 

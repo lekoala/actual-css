@@ -72,6 +72,9 @@ bottom safe-area inset. When navigation moves aside, the layout applies the
 bottom inset at the viewport edge. Outside this recipe, FAB keeps its
 viewport-fixed placement.
 
+A [status bar](../enhancements/status-bar.md#css-hooks) is fixed to the viewport:
+set `--status-offset` to keep it above the bottom navigation.
+
 The recipe uses the dynamic viewport token and gives scrolling to `.app-main`,
 which avoids fixed-position offsets and keeps mobile keyboard resizing within
 the same layout contract. The topbar preserves its normal spacing below the

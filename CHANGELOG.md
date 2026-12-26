@@ -3,12 +3,18 @@
 ## [Unreleased]
 ### Added
 - `data-draft-keep` on a submit button: a 2xx answer to it, such as a preview, keeps the form's `data-draft` drafts.
+- A `.status-bar` rendered with a message, on page load or in an ajax region, opens on its own and closes after its duration.
+- `data-status-intent` on a `.status-bar`: intent of its server-rendered message, removed with it.
+- `data-status-duration` on a `.status-bar`: default duration of its messages.
+- `--status-offset`: minimum distance of `.status-bar` from the bottom edge of the viewport.
 - `--density-gap`: density-owned rhythm inside components, used by `.list-item` region spacing.
 - Docs: Theming covers a light `--hover-overlay-solid` wash for very dark solid fills.
 - Docs: List shows a navigable row whose independent trailing action sizes its own subgrid track.
+- Dev: `status` runs in Firefox and WebKit through `browserSuite()`.
 - Dev: the list row-action recipe runs in Firefox and WebKit through `browserSuite()`.
 
 ### Changed
+- `.status-bar` messages stay 5 seconds by default instead of 3.
 - `actual:ajax-start` marks an accepted ajax submission; a targeted submission can still wait behind an earlier request.
 - `--list-item-gap` is fallback-only and follows `--density-gap` when unset.
 

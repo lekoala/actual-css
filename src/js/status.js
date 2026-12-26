@@ -2,15 +2,22 @@
  * Status — singleton floating status bar.
  *
  * A status bar is a transient, non-critical feedback area. Keep one element in
- * the HTML, empty by default; JavaScript writes its text content and toggles
- * the shared `.is-open` state class, which is the visual state the CSS
- * animates. The element itself is never hidden, so it stays a live region.
+ * the HTML, empty or holding a message the server rendered; JavaScript writes
+ * its text content and toggles the shared `.is-open` state class, which is the
+ * visual state the CSS animates. The element itself is never hidden, so it
+ * stays a live region.
  *
  * Showing and clearing are asymmetric on purpose. A show writes content first
  * and opens after; a clear only closes, and empties content and intent once the
  * exit transition has finished, so the bar leaves in the state it was shown in
  * rather than collapsing to a neutral empty pill mid-animation. An empty
  * message is a clear, not a blank pill.
+ *
+ * A bar that arrives with text, in the page or in an ajax region, opens on its
+ * own and closes after its duration, markup included. data-status-intent names
+ * the intent of that message and data-status-duration sets the bar's default
+ * duration. A server that also writes `.is-open` and the intent class shows the
+ * message without JavaScript.
  *
  * Importing the module auto-wires it to Actual's validation: a form that fails
  * to submit shows its data-validation-message in the status bar. The bar is a
@@ -47,11 +54,15 @@
  * something this module hardcodes. Each call removes the intent classes the
  * previous call added (tracked in data-status-classes on the target itself),
  * then adds the current call's, so stale intent classes never accumulate and
- * classes the app added independently are left alone.
+ * classes the app added independently are left alone. That is why a
+ * server-rendered intent needs data-status-intent: a class alone belongs to the
+ * app and would tint every later message.
  */
 
 import { registerCommands, targetFor } from "./command.js";
+import enhance from "./enhance.js";
 import { EVENTS } from "./events.js";
+import { afterParse } from "./parsed.js";
 import { CLASSES } from "./selectors.js";
 import { waitForTransitions } from "./transition.js";
 
@@ -59,7 +70,7 @@ const STATUS_SELECTOR = '[data-status][role="status"]';
 const STATUS_CLASSES_ATTR = "statusClasses";
 const VIEWPORT_OFFSET_PROPERTY = "--status-viewport-offset";
 const DOCKED_ACTIONS_SELECTOR = `.${CLASSES.formActions}.${CLASSES.sticky}`;
-const DEFAULT_DURATION_MS = 3000;
+const DEFAULT_DURATION_MS = 5000;
 
 let statusTimer;
 // Bumped by every show and every clear. A deferred exit cleanup only runs when
@@ -73,6 +84,10 @@ const statusHomes = new WeakMap();
 // no longer find the bar — this reference lets the next status()/clear()
 // restore it to its home instead of silently no-opping forever.
 let mountedStatusTarget = null;
+// Bars whose initial content has been dealt with. The lifecycle reconnects a
+// bar that comes back after its host dialog was removed, and what it holds then
+// is a message already shown, not one from the server.
+const adoptedTargets = new WeakSet();
 
 function healDetachedStatusTarget() {
   if (!mountedStatusTarget || mountedStatusTarget.isConnected) return;
@@ -86,35 +101,60 @@ function healDetachedStatusTarget() {
 
 function statusTarget() {
   if (typeof document === "undefined") return null;
+  // A mounted bar holds the current message, even if a region refresh has put
+  // a new one in its place meanwhile.
+  if (mountedStatusTarget?.isConnected) return mountedStatusTarget;
   return document.querySelector(STATUS_SELECTOR);
 }
 
+function forgetHome(target) {
+  statusHomes.delete(target);
+  if (mountedStatusTarget === target) mountedStatusTarget = null;
+}
+
+// The bar a refresh rendered where a mounted one came from. Only the home is
+// searched while it exists: a bar elsewhere is not this one's replacement.
+function replacementFor(target, home) {
+  const candidates = home.parent?.isConnected
+    ? home.parent.children
+    : target.ownerDocument.querySelectorAll(STATUS_SELECTOR);
+  return [...candidates].find((el) => el !== target && el.matches(STATUS_SELECTOR));
+}
+
+// Returns the bar to use from here on: the target back in its place, or the
+// one that took it, so a refresh never leaves two.
 function restoreStatusTarget(target) {
   const home = statusHomes.get(target);
-  if (!home) return;
+  if (!home) return target;
+  forgetHome(target);
 
-  const parent = home.parent?.isConnected ? home.parent : target.ownerDocument?.body;
+  const replacement = replacementFor(target, home);
+  if (replacement) {
+    target.remove();
+    return replacement;
+  }
+
+  const parent = home.parent?.isConnected ? home.parent : target.ownerDocument.body;
   if (parent) {
     const reference = home.nextSibling?.parentNode === parent ? home.nextSibling : null;
     parent.insertBefore(target, reference);
   }
-  statusHomes.delete(target);
-  if (mountedStatusTarget === target) mountedStatusTarget = null;
+  return target;
 }
 
 function mountStatusTarget(target, source) {
   const dialog = source?.closest?.("dialog[open]");
   if (!dialog || dialog.ownerDocument !== target.ownerDocument) {
-    restoreStatusTarget(target);
-    return;
+    return restoreStatusTarget(target);
   }
-  if (dialog.contains(target)) return;
+  if (dialog.contains(target)) return target;
 
   if (!statusHomes.has(target)) {
     statusHomes.set(target, { parent: target.parentNode, nextSibling: target.nextSibling });
   }
   dialog.append(target);
   mountedStatusTarget = target;
+  return target;
 }
 
 function dockedActionsBars(target) {
@@ -226,9 +266,39 @@ function clearIntentClasses(target) {
   delete target.dataset[STATUS_CLASSES_ATTR];
 }
 
+function readDuration(el) {
+  const raw = el.getAttribute("data-status-duration");
+  if (raw === null) return undefined;
+  if (raw === "false") return false;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+// Opens a bar whose content is already written, so it enters at its final size
+// and color. Every opening goes through here: it takes the timer over, so the
+// previous message's never closes this one, even across two elements.
+function openBar(target, options) {
+  adoptedTargets.add(target);
+  clearTimeout(statusTimer);
+  statusGeneration++;
+
+  clearIntentClasses(target);
+  const classes = intentClasses(options.intent);
+  if (classes.length) {
+    target.classList.add(...classes);
+    target.dataset[STATUS_CLASSES_ATTR] = classes.join(" ");
+  }
+
+  target.classList.add(CLASSES.open);
+  trackViewport(target);
+
+  const duration = options.duration ?? readDuration(target) ?? DEFAULT_DURATION_MS;
+  if (duration !== false) statusTimer = setTimeout(() => status.clear(), duration);
+}
+
 export function status(message, options = {}) {
   healDetachedStatusTarget();
-  const target = statusTarget();
+  let target = statusTarget();
   if (!target || message == null) return;
 
   // A live region with nothing to announce is not a message. The open state
@@ -240,27 +310,9 @@ export function status(message, options = {}) {
     return;
   }
 
-  clearTimeout(statusTimer);
-  statusGeneration++;
-
-  mountStatusTarget(target, options.source);
-
-  clearIntentClasses(target);
-  const intent = intentClasses(options.intent);
-  if (intent.length) {
-    target.classList.add(...intent);
-    target.dataset[STATUS_CLASSES_ATTR] = intent.join(" ");
-  }
-
-  // Content and intent are in place before the bar opens, so it enters at its
-  // final size and color.
+  target = mountStatusTarget(target, options.source);
   target.textContent = message;
-  target.classList.add(CLASSES.open);
-  trackViewport(target);
-
-  if (options.duration !== false) {
-    statusTimer = setTimeout(() => status.clear(), options.duration ?? DEFAULT_DURATION_MS);
-  }
+  openBar(target, options);
 }
 
 status.clear = function clear() {
@@ -295,12 +347,25 @@ function dispatchStatusEvent(source, detail) {
   source.dispatchEvent(new CustomEvent(EVENTS.status, { bubbles: true, detail }));
 }
 
-function readDuration(trigger) {
-  const raw = trigger.getAttribute("data-status-duration");
-  if (raw === null) return undefined;
-  if (raw === "false") return false;
-  const parsed = Number(raw);
-  return Number.isFinite(parsed) ? parsed : undefined;
+// A bar the server rendered with a message opens as if status() had written it.
+// Its nodes are left in place, so an icon or a link survives.
+function showInitialMessage(target) {
+  if (adoptedTargets.has(target)) return;
+  adoptedTargets.add(target);
+  if (!target.textContent.trim()) return;
+
+  // A newer message replaces the one still up in a dialog.
+  if (mountedStatusTarget && mountedStatusTarget !== target) {
+    const outdated = mountedStatusTarget;
+    forgetHome(outdated);
+    outdated.remove();
+  }
+  if (target !== statusTarget()) return;
+
+  // No event carries a source here. Focus is inside a modal dialog that is
+  // still open, and content behind it would be inert.
+  mountStatusTarget(target, target.ownerDocument.activeElement);
+  openBar(target, { intent: target.dataset.statusIntent });
 }
 
 function resolveStatusTrigger(trigger) {
@@ -309,6 +374,9 @@ function resolveStatusTrigger(trigger) {
 }
 
 if (typeof document !== "undefined") {
+  // The parser connects the bar before its text exists.
+  enhance({ [STATUS_SELECTOR]: (target) => afterParse(target, () => showInitialMessage(target)) });
+
   document.addEventListener(EVENTS.invalid, (event) => {
     const message = event.detail?.message;
     if (message) status(message, { intent: "danger", source: event.target });

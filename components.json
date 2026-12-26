@@ -793,6 +793,9 @@
       "is-open",
       "status-bar"
     ],
+    "publicHooks": [
+      "--status-offset"
+    ],
     "internalHooks": [
       "--status-bg",
       "--status-fg",
