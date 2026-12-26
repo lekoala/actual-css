@@ -37,6 +37,7 @@ const refreshStates = new WeakMap();
 const busyStates = new WeakMap();
 const replacedForms = new WeakSet();
 const submittingForms = new WeakSet();
+const formTransports = new WeakMap();
 const targetQueues = new WeakMap();
 
 // A form submission and a zone refresh can overlap on the same element. The
@@ -284,11 +285,14 @@ function createSubmission(signal, form, root, submitter, request) {
   // Restored afterwards, not removed: an authored aria-busy="false" is what
   // keeps a last-child .spinner hidden at rest (busy.css).
   for (const el of [form, submitter].filter(Boolean)) holdBusy(el);
-  emitSubmission(submission, EVENTS.ajaxStart, {
-    submitter,
-    target: configuredTarget(form, root),
-  });
   return submission;
+}
+
+function emitStart(submission) {
+  emitSubmission(submission, EVENTS.ajaxStart, {
+    submitter: submission.submitter,
+    target: configuredTarget(submission.form, submission.root),
+  });
 }
 
 function finishSubmission(submission) {
@@ -331,6 +335,9 @@ function queueSubmission(submission, target) {
   };
   submission.signal.addEventListener("abort", submission.cancel, { once: true });
   state.queue.push(submission);
+  // The position is reserved before listeners run: a listener submitting
+  // another form cannot reorder acceptance.
+  emitStart(submission);
   pumpTargetQueue(state);
 }
 
@@ -362,10 +369,12 @@ async function sendSubmission(submission) {
     }
 
     const usable = isHtml(response) && (response.ok || response.status === 422);
-    const target =
-      usable && form.dataset.ajaxTarget ? targetElement(root, form.dataset.ajaxTarget) : null;
+    const selector = usable ? form.dataset.ajaxTarget : null;
+    let target = selector ? targetElement(root, selector) : null;
     const needsAnswer = usable && (target || (response.ok && form.dataset.ajaxRefresh));
     const answer = needsAnswer ? await readAnswer(response) : null;
+    // Reading the body can let another answer replace this target's ancestor.
+    if (selector) target = targetElement(root, selector, false);
 
     if (response.redirected) {
       const match = target?.id && answer?.doc.getElementById(target.id);
@@ -414,7 +423,14 @@ async function sendSubmission(submission) {
 function connectForm(form) {
   const root = form.getRootNode();
   const lifetime = new AbortController();
-  const transport = new AbortController();
+  // The controller belongs to the form, not one enhancer connection: a form
+  // reinserted after an ajax replacement still cancels that surviving request
+  // when it later leaves for another reason.
+  let transport = formTransports.get(form);
+  if (!transport || transport.signal.aborted) {
+    transport = new AbortController();
+    formTransports.set(form, transport);
+  }
 
   // Listen on the root, after the form's own listeners: validation (or the
   // application) cancels or stops an invalid submission before it gets here,
@@ -463,6 +479,7 @@ function connectForm(form) {
         return;
       }
       const submission = createSubmission(transport.signal, form, root, event.submitter, request);
+      emitStart(submission);
       void performSubmission(submission);
     },
     { signal: lifetime.signal },

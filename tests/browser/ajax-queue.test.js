@@ -168,18 +168,74 @@ it("keeps a running request whose form an ajax answer replaces", async () => {
   });
 });
 
+it("reserves acceptance order before ajax-start listeners", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      document.addEventListener("actual:ajax-start", ({ detail }) => {
+        if (detail.form.id === "tick-a") press("tick-b-save");
+      });
+      press("tick-a-save");
+    })()`);
+    expect(await view.evaluate(`String(calls[0].url).endsWith("tick/a")`)).toBe(true);
+
+    await view.evaluate(`replyAt(0, ${JSON.stringify(sheetAnswer("a done", "b open"))})`);
+    await waitForBrowser(view, `calls.length === 2`);
+    expect(await view.evaluate(`String(calls[1].url).endsWith("tick/b")`)).toBe(true);
+    await view.evaluate(`replyAt(1, ${JSON.stringify(sheetAnswer("a done", "b done"))})`);
+  });
+});
+
+it("resolves the target again when an ancestor changes while reading the body", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => { press("tick-a-save"); press("panel-save"); })()`);
+    expect(await view.evaluate("calls.length")).toBe(2);
+
+    await view.evaluate(`(() => {
+      replyAt(1, ${JSON.stringify(panelAnswer("a open", "b open"))});
+      replyAt(0, ${JSON.stringify(sheetAnswer("a done", "b open"))});
+    })()`);
+    await waitForBrowser(view, `document.getElementById("tick-a-save")?.textContent === "a done"`);
+  });
+});
+
+it("aborts a surviving request when a reconnected form leaves again", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      window.originalC = document.getElementById("tick-c");
+      press("tick-a-save");
+      press("tick-c-save");
+    })()`);
+    expect(await view.evaluate("calls.length")).toBe(2);
+
+    await view.evaluate(`(async () => {
+      replyAt(0, ${JSON.stringify(sheetAnswer("a done", "b open"))});
+      const task = () => new Promise((resolve) => setTimeout(resolve));
+      // Two task boundaries: the enhancer first disconnects the replaced form,
+      // then reconnects it after the reinsertion.
+      await task();
+      document.body.append(originalC);
+      await task();
+      originalC.remove();
+    })()`);
+    await waitForBrowser(view, `calls[1].aborted === true`);
+  });
+});
+
 it("aborts a reinserted form removed later for another reason", async () => {
   await withAjax(async (view) => {
     await view.evaluate(`(() => {
       window.originalC = document.getElementById("tick-c");
-      document.addEventListener("actual:ajax-response", () => document.body.append(originalC), { once: true });
+      document.addEventListener("actual:ajax-response", () => {
+        document.body.append(originalC);
+        window.reinserted = true;
+      }, { once: true });
       press("tick-a-save");
       press("tick-c-save");
     })()`);
     expect(await view.evaluate("calls.length")).toBe(2);
 
     await view.evaluate(`replyAt(0, ${JSON.stringify(sheetAnswer("a done", "b open"))})`);
-    await waitForBrowser(view, `originalC.isConnected`);
+    await waitForBrowser(view, `window.reinserted === true`);
     await view.evaluate(`originalC.remove()`);
     await waitForBrowser(view, `calls[1].aborted === true`);
   });
