@@ -1,6 +1,8 @@
 # Actual CSS Changelog
 
 ## [Unreleased]
+
+## [0.26.0] - 2026-12-26
 ### Added
 - `data-draft-keep` on a submit button: a 2xx answer to it, such as a preview, keeps the form's `data-draft` drafts.
 - A `.status-bar` rendered with a message, on page load or in an ajax region, opens on its own and closes after its duration.
