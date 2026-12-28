@@ -191,6 +191,7 @@ test("the js entry split keeps the loader and built-ins separate", () => {
     "./mask.js",
     "./password.js",
     "./range.js",
+    "./conditions.js",
     "./validation.js",
     "./dirty.js",
     "./ajax.js",

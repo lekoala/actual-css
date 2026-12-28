@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Register form - Actual CSS</title>
   <meta name="description"
-        content="A registration form composing choice cards, masks, input filters, the password toggle, tel-prefix validation, an OTP verification dialog, and status feedback.">
+        content="A registration form composing choice cards, conditional company fields, masks, input filters, the password toggle, tel-prefix validation, an OTP verification dialog, and status feedback.">
   <link rel="stylesheet" href="../../dist/actual.full.css">
   <link rel="stylesheet" href="../assets/actual-themes.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.46.0/dist/tabler-icons.min.css">
@@ -134,6 +134,22 @@
           </div>
           <span class="field-error" role="alert">Choose an account type.</span>
         </fieldset>
+
+        <div class="grid-2" data-visible-when="field: 'account-type', eq: 'company'" hidden>
+          <label class="field">
+            <span class="field-label">Company name</span>
+            <input class="input" type="text" name="organization" id="organization"
+                   autocomplete="organization" required aria-describedby="organization-error">
+            <span class="field-error" id="organization-error" role="alert">Enter the company name.</span>
+          </label>
+          <label class="field">
+            <span class="field-label">VAT number</span>
+            <input class="input" type="text" name="vat" id="vat"
+                   data-filter="upper" spellcheck="false" placeholder="BE0123456789"
+                   required aria-describedby="vat-error">
+            <span class="field-error" id="vat-error" role="alert">Enter the VAT number.</span>
+          </label>
+        </div>
 
         <div class="grid-2">
           <label class="field">

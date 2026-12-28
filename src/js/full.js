@@ -25,6 +25,7 @@ import "./filter.js";
 import "./mask.js";
 import "./password.js";
 import "./range.js";
+import "./conditions.js";
 import "./validation.js";
 import "./dirty.js";
 import "./ajax.js";

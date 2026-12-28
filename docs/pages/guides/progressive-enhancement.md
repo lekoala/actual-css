@@ -127,6 +127,7 @@ status bar, for example:
 | `actual-css/js/mask`               | Input masks on `data-mask`                                  |
 | `actual-css/js/password`           | Password reveal toggle                                      |
 | `actual-css/js/range`              | Range fill and named values (token `range`)                 |
+| `actual-css/js/conditions`         | Conditional form parts on `data-visible-when`               |
 | `actual-css/js/validation`         | Form validation (token `validation`)                        |
 | `actual-css/js/dirty`              | Unsaved-changes state on forms (token `dirty`)              |
 | `actual-css/js/ajax`               | `fetch` submission (token `ajax`), drafts on `data-draft`   |

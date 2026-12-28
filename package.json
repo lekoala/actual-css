@@ -72,6 +72,7 @@
     "./js/selectors": { "types": "./dist/types/selectors.d.ts", "default": "./src/js/selectors.js" },
     "./js/tab": { "types": "./dist/types/tab.d.ts", "default": "./src/js/tab.js" },
     "./js/tooltip": { "types": "./dist/types/tooltip.d.ts", "default": "./src/js/tooltip.js" },
+    "./js/conditions": { "types": "./dist/types/conditions.d.ts", "default": "./src/js/conditions.js" },
     "./js/validation": { "types": "./dist/types/validation.d.ts", "default": "./src/js/validation.js" },
     "./js/dirty": { "types": "./dist/types/dirty.d.ts", "default": "./src/js/dirty.js" },
     "./js/ajax": { "types": "./dist/types/ajax.d.ts", "default": "./src/js/ajax.js" },

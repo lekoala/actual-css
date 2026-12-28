@@ -354,6 +354,17 @@ function validateSameDependents(form, source) {
   }
 }
 
+// A control disabled in a hidden part (data-visible-when) no longer takes part
+// in validation: shown again, it starts without its old error. A disabled
+// control still on screen keeps the error the application set on it.
+function clearHidden(form) {
+  for (const el of formElements(form)) {
+    if (!errors.has(el) || !el.matches("[hidden] :disabled, [hidden]:disabled")) continue;
+    markValid(el);
+    el.setCustomValidity("");
+  }
+}
+
 // A radio's validity is its group's: picking one fills a required group, so
 // the result applies to every radio of the name. Marking only the picked one
 // left its siblings aria-invalid and the field error showing.
@@ -376,6 +387,11 @@ function connectForm(form) {
   }
 
   hydrateServerErrors(form);
+
+  // Every event that can hide a part; the handlers below skip disabled controls.
+  for (const type of ["input", "change", "submit", "reset"]) {
+    form.addEventListener(type, () => clearHidden(form), { signal: controller.signal });
+  }
 
   form.addEventListener(
     "focusout",

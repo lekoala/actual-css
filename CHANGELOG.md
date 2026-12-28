@@ -4,11 +4,13 @@
 ### Added
 - `.accordion.marker-start`: disclosure marker before the summary text, with the panel aligned under it.
 - `--accordion-marker-closed-rotate`: accordion marker rotation when closed.
+- `data-visible-when="field: 'account_type', eq: 'company'"` (`actual-css/js/conditions`, experimental): shows a part of a form from another field; hidden, it is reset and not submitted.
 - Docs: Lightbox pattern, a recipe with its demo that opens links to images full screen from `.modal` and `.scroll-snap`.
 - Docs: Tour pattern, a recipe with its demo that points at elements of a page step by step from `.modal` and CSS anchor positioning.
 
 ### Changed
 - `data-enhance="validation"` fills empty error containers with native messages, clears stale error text, and rechecks `same` when its source changes.
+- `data-enhance="validation"` clears the error of a disabled control in a hidden part of the form.
 - A direct `.badge.count` inside a `.btn` scales with its label to keep the button height stable.
 - `--accordion-marker-open-rotate` is fallback-only, so a container can set it for every accordion.
 
