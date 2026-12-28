@@ -60,6 +60,9 @@ code, dispatch `change` on the control. The form dispatches
 `actual:visible-change` with `{ form }` after controls were enabled or
 disabled.
 
+Inserted fields are picked up on their own. After moving or removing a field
+from code, dispatch `change` on a control of the form.
+
 ## First render
 
 Render `hidden` on a part whose condition does not hold yet, so it does not

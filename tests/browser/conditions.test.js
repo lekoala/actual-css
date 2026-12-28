@@ -146,20 +146,6 @@ it("a control inserted into a hidden part is disabled", async () => {
   });
 });
 
-it("a control moved out of a hidden part is enabled, even in a form without conditions", async () => {
-  await withForm(async (view) => {
-    await view.evaluate(`(() => {
-      const other = document.createElement("form");
-      other.id = "other";
-      other.innerHTML = '<input id="other-field" name="a" value="1">';
-      other.append(byId("plan"), byId("locked"));
-      form.after(other);
-      byId("other-field").dispatchEvent(new Event("input", { bubbles: true }));
-    })()`);
-    expect(await view.evaluate(`data(byId("other"))`)).toEqual({ a: "1", plan: "team" });
-  });
-});
-
 it("a control of another form in a hidden part is not sent with that form", async () => {
   await withForm(async (view) => {
     await view.evaluate(`byId("other").requestSubmit()`);

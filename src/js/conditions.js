@@ -128,8 +128,8 @@ function sync(form) {
   }
   if (!settled) console.warn("data-visible-when: conditions depend on each other.", form);
 
-  // Also without any condition in this form: a control can come from a hidden
-  // part of another one, or sit in it through form="…".
+  // Also without any condition in this form: form="…" can tie it to a control in
+  // a hidden part of another one.
   let toggled = false;
   const changed = [];
   for (const control of formElements(form)) {
