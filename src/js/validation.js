@@ -32,8 +32,8 @@ const MANAGED_NOVALIDATE_ATTR = "validationManagedNovalidate";
 const connectedForms = new WeakMap();
 const warnedRules = new WeakMap();
 const authorMessages = new WeakMap();
-const clientErrors = new WeakSet();
-const serverErrors = new WeakMap();
+// An invalid control has null for client feedback or a string for server feedback.
+const errors = new WeakMap();
 
 function validDateParts(year, month, day) {
   if (month < 1 || month > 12 || day < 1) return false;
@@ -90,7 +90,7 @@ function sameTarget(el, selector) {
 }
 
 function* fieldRules(el) {
-  for (const entry of (el.dataset.validationRules || "").split(",")) {
+  for (const entry of el.dataset.validationRules.split(",")) {
     const rule = entry.trim();
     if (rule) yield rule.split(/\s+/);
   }
@@ -198,7 +198,7 @@ function syncFieldDangerState(el) {
 }
 
 function checkRules(el) {
-  if (serverErrors.has(el)) return false;
+  if (hasServerError(el)) return false;
   el.setCustomValidity("");
   delete el.dataset.validationErrors;
 
@@ -225,7 +225,7 @@ function checkRules(el) {
   }
 
   if (!failed.length) return nativeValid;
-  if (nativeValid) el.setCustomValidity(authorMessage(errorEl(el)).trim() || "Invalid value.");
+  if (nativeValid) el.setCustomValidity(errorMessage(errorEl(el)).trim() || "Invalid value.");
   el.dataset.validationErrors = failed.join(",");
   return false;
 }
@@ -242,41 +242,48 @@ function errorEl(el) {
   return null;
 }
 
-function authorMessage(error, serverRendered = false) {
+function errorMessage(error, render) {
   if (!error) return "";
-  if (!authorMessages.has(error)) {
-    authorMessages.set(error, serverRendered ? "" : error.textContent);
+  let author = authorMessages.get(error);
+  if (!render && author !== undefined) return author;
+  let server = "";
+  let native = "";
+  let hydrated = false;
+  for (const peer of error.ownerDocument.querySelectorAll(
+    '[aria-invalid="true"][aria-describedby]',
+  )) {
+    if (errorEl(peer) !== error) continue;
+    if (!errors.has(peer) && author === undefined) {
+      errors.set(peer, error.textContent);
+      hydrated = true;
+    }
+    const state = errors.get(peer);
+    if (state === null) native ||= nativeMessage(peer);
+    else server ||= state;
   }
-  return authorMessages.get(error);
+  if (author === undefined) {
+    author = hydrated ? "" : error.textContent;
+    authorMessages.set(error, author);
+  }
+  if (render) {
+    const text = server || (author.trim() ? author : native);
+    if (error.textContent !== text) error.textContent = text;
+  }
+  return author;
 }
+
+const hasServerError = (el) => errors.get(el) != null;
 
 function nativeMessage(el) {
-  return clientErrors.has(el) && !el.validity.customError ? el.validationMessage : "";
-}
-
-function renderMessage(el) {
-  const error = errorEl(el);
-  if (!error) return;
-  const author = authorMessage(error);
-  let server = serverErrors.get(el);
-  let native = nativeMessage(el);
-  if (server === undefined && el.form) {
-    for (const peer of formElements(el.form)) {
-      if (peer === el || (!clientErrors.has(peer) && !serverErrors.has(peer))) continue;
-      if (ignoreField(peer) || errorEl(peer) !== error) continue;
-      server = serverErrors.get(peer);
-      if (server !== undefined) break;
-      native ||= nativeMessage(peer);
-    }
-  }
-  const text = server || (author.trim() ? author : native);
-  if (error.textContent !== text) error.textContent = text;
+  return el.validity?.customError ? "" : el.validationMessage || "";
 }
 
 function markInvalid(el) {
-  if (!serverErrors.has(el)) clientErrors.add(el);
-  renderMessage(el);
+  const error = errorEl(el);
+  errorMessage(error);
+  if (!hasServerError(el)) errors.set(el, null);
   el.setAttribute("aria-invalid", "true");
+  errorMessage(error, true);
   const field = fieldContainer(el);
   if (field) {
     markDangerOwned(field);
@@ -284,22 +291,23 @@ function markInvalid(el) {
 }
 
 function markValid(el) {
-  authorMessage(errorEl(el), el.getAttribute("aria-invalid") === "true" && !clientErrors.has(el));
-  clientErrors.delete(el);
-  if (serverErrors.delete(el)) el.setCustomValidity("");
+  const error = errorEl(el);
+  errorMessage(error);
+  if (hasServerError(el)) el.setCustomValidity("");
+  errors.delete(el);
   el.removeAttribute("aria-invalid");
   delete el.dataset.validationErrors;
-  renderMessage(el);
+  errorMessage(error, true);
   syncFieldDangerState(el);
 }
 
 function hydrateServerErrors(form) {
   for (const el of formElements(form)) {
     if (ignoreField(el)) continue;
-    if (el.getAttribute("aria-invalid") === "true" && !clientErrors.has(el)) {
+    if (el.getAttribute("aria-invalid") === "true" && errors.get(el) !== null) {
       const error = errorEl(el);
-      authorMessage(error, true);
-      if (!serverErrors.has(el)) serverErrors.set(el, error?.textContent ?? "");
+      errorMessage(error);
+      if (!errors.has(el)) errors.set(el, error?.textContent ?? "");
       el.dataset.validationErrors = "server";
     }
     syncFieldDangerState(el);
@@ -314,7 +322,7 @@ function releaseManagedNoValidate(form) {
 
 function validateField(el, trigger) {
   if (ignoreField(el)) return;
-  if (trigger === "dependency" && serverErrors.has(el)) return;
+  if (trigger === "dependency" && hasServerError(el)) return;
 
   const validationTrigger = el.dataset.validationTrigger || "";
   const alreadyInvalid = el.getAttribute("aria-invalid") === "true" || el.dataset.validationErrors;
@@ -326,10 +334,10 @@ function validateField(el, trigger) {
 
   if (!wantsTrigger && !alreadyInvalid) return;
 
-  if (trigger === "input") serverErrors.delete(el);
+  if (trigger === "input" && hasServerError(el)) errors.set(el, null);
   const valid = checkRules(el);
   for (const member of radioGroup(el)) {
-    if (trigger === "dependency" && serverErrors.has(member)) continue;
+    if (trigger === "dependency" && hasServerError(member)) continue;
     if (valid) markValid(member);
     else markInvalid(member);
   }
@@ -481,14 +489,9 @@ export class FormValidator {
   }
 
   static setFieldError(el, message) {
-    const error = errorEl(el);
-    const serverRendered = el.getAttribute("aria-invalid") === "true" && !clientErrors.has(el);
-    authorMessage(error, serverRendered);
+    errorMessage(errorEl(el));
+    errors.set(el, message || errors.get(el) || "");
     el.setCustomValidity(message || "invalid");
-    serverErrors.set(
-      el,
-      message || (serverRendered ? error?.textContent : serverErrors.get(el)) || "",
-    );
     el.dataset.validationErrors = "server";
     markInvalid(el);
   }

@@ -203,12 +203,49 @@ test("a valid control does not clear a shared error while another control is inv
   expect(error.textContent).toBe(first.validationMessage);
 
   FormValidator.setFieldError(second, "This address is unavailable.");
+  FormValidator.setFieldError(first, "");
   form.requestSubmit();
   expect(error.textContent).toBe("This address is unavailable.");
+  FormValidator.clearFieldError(first);
   FormValidator.clearFieldError(second);
+  form.requestSubmit();
   expect(error.textContent).toBe(first.validationMessage);
   inputValue(first, "A value");
   expect(error.textContent).toBe("");
+});
+
+test("clearing a linked field before enhancement does not cache another form's server error", async () => {
+  const { FormValidator } = await loadValidation(`
+    <form><input aria-invalid="true" aria-describedby="shared-error"></form>
+    <form><input aria-describedby="shared-error"></form>
+    <span data-field-error id="shared-error">Already taken.</span>
+  `);
+  const [first, second] = document.querySelectorAll("input");
+  const error = document.querySelector("#shared-error");
+  FormValidator.clearFieldError(second);
+  expect(error.textContent).toBe("Already taken.");
+  FormValidator.clearFieldError(first);
+  expect(error.textContent).toBe("");
+});
+
+test("invalid controls can omit the validity property", async () => {
+  await loadValidation(`
+    <form data-enhance="validation">
+      <input aria-describedby="error">
+      <span class="field-error" id="error"></span>
+    </form>
+  `);
+  const form = document.querySelector("form");
+  const input = form.querySelector("input");
+  Object.defineProperties(input, {
+    validity: { value: undefined },
+    checkValidity: { value: () => false },
+    setCustomValidity: { value: () => {} },
+    validationMessage: { value: "Invalid control." },
+  });
+  form.requestSubmit();
+  expect(input.getAttribute("aria-invalid")).toBe("true");
+  expect(form.querySelector("#error").textContent).toBe("Invalid control.");
 });
 
 test("server API messages take precedence without replacing the author's fallback", async () => {
