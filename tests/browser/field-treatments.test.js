@@ -124,39 +124,38 @@ for (const name of TREATMENTS) {
   });
 }
 
-// The exceptions give the 3:1 edge back under increased contrast. Emulated
-// through CDP, so Chromium only.
-(engine ? test.skip : it)(
-  "quiet and borderless fields regain their edge under increased contrast",
+// The exceptions give the 3:1 edge back under increased contrast.
+it("quiet and borderless fields regain their edge under increased contrast", async () => {
+  await withBrowserPage(
+    FIXTURE,
+    async (view) => {
+      const ref = await view.evaluate(REFS);
+      for (const name of Object.keys(EXCEPTIONS)) {
+        expect((await view.evaluate(read(`${name}-rest`))).end).toBe(ref.edge);
+      }
+    },
+    { mediaFeatures: [{ name: "prefers-contrast", value: "more" }] },
+  );
+});
+
+// Forced colors repaint every border in a system color, so a treatment that
+// clears the sides (edge) still frames its field. WebKit answers the emulated
+// media query without applying the forced palette itself.
+(engine === "webkit" ? test.skip : it)(
+  "every treatment frames its fields in forced colors",
   async () => {
     await withBrowserPage(
       FIXTURE,
       async (view) => {
-        const ref = await view.evaluate(REFS);
-        for (const name of Object.keys(EXCEPTIONS)) {
-          expect((await view.evaluate(read(`${name}-rest`))).end).toBe(ref.edge);
-        }
-      },
-      { mediaFeatures: [{ name: "prefers-contrast", value: "more" }] },
-    );
-  },
-);
-
-// Forced colors repaint every border in a system color, so a treatment that
-// clears the sides (edge) still frames its field. Emulated through CDP, so
-// Chromium only.
-(engine ? test.skip : it)("every treatment frames its fields in forced colors", async () => {
-  await withBrowserPage(
-    FIXTURE,
-    async (view) => {
-      for (const name of TREATMENTS) {
-        const sides = await view.evaluate(`(() => {
+        for (const name of TREATMENTS) {
+          const sides = await view.evaluate(`(() => {
           const s = getComputedStyle(document.getElementById("${name}-rest"));
           return [s.borderInlineStartColor, s.borderInlineEndColor, s.borderBlockStartColor, s.borderBlockEndColor];
         })()`);
-        for (const side of sides) expect(`${name} ${side}`).not.toBe(`${name} ${CLEAR}`);
-      }
-    },
-    { mediaFeatures: [{ name: "forced-colors", value: "active" }] },
-  );
-});
+          for (const side of sides) expect(`${name} ${side}`).not.toBe(`${name} ${CLEAR}`);
+        }
+      },
+      { mediaFeatures: [{ name: "forced-colors", value: "active" }] },
+    );
+  },
+);

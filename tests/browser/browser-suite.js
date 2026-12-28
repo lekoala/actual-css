@@ -31,6 +31,18 @@ async function accessibleName(view, selector) {
 const tabKey = (engine) =>
   engine === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
 
+function mediaFeatureOptions(mediaFeatures) {
+  const options = {};
+  for (const { name, value } of mediaFeatures) {
+    if (name === "forced-colors") options.forcedColors = value;
+    else if (name === "prefers-contrast") options.contrast = value;
+    else if (name === "prefers-color-scheme") options.colorScheme = value;
+    else if (name === "prefers-reduced-motion") options.reducedMotion = value;
+    else throw new Error(`Unsupported Playwright media feature: ${name}`);
+  }
+  return options;
+}
+
 // Opt in from suites that exercise the same contract in every engine.
 export async function browserSuite() {
   const engine = process.env.ACTUAL_TEST_BROWSER;
@@ -82,8 +94,16 @@ export async function browserSuite() {
       return await page.evaluate(`!!(${expression})`);
     },
     setViewport: (page, { width, height = 900 }) => page.setViewportSize({ width, height }),
-    async withBrowserPage(url, run, { width = 1100, height = 900, touch = false } = {}) {
-      const page = await browser.newPage({ viewport: { width, height }, hasTouch: touch });
+    async withBrowserPage(
+      url,
+      run,
+      { width = 1100, height = 900, touch = false, mediaFeatures = [] } = {},
+    ) {
+      const page = await browser.newPage({
+        viewport: { width, height },
+        hasTouch: touch,
+        ...mediaFeatureOptions(mediaFeatures),
+      });
       try {
         await page.goto(url);
         return await run(page);
