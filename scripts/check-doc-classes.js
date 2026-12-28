@@ -31,6 +31,7 @@ const DOC_DEMO_CLASSES = new Set([
   "actual-rich-text",
   "brand",
   "card-rail",
+  "catalog-filter",
   "choice-tile",
   "code-block",
   "docs-fab-preview",
