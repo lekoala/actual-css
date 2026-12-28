@@ -106,6 +106,25 @@ for (const [path, act] of [
   });
 }
 
+it("a field hidden without an event of its form drops its validation error", async () => {
+  await withForm(async (view) => {
+    await clickSelector(view, "#company");
+    await clickSelector(view, "#submit");
+    await view.evaluate(`byId("personal").checked = true`);
+    await view.evaluate(`window.dispatchEvent(new PageTransitionEvent("pageshow"))`);
+    expect(await view.evaluate(`form.querySelectorAll("[aria-invalid]").length`)).toBe(0);
+  });
+});
+
+it("an error rendered in a part hidden on load does not come back with it", async () => {
+  await withForm(async (view) => {
+    await clickSelector(view, "#company");
+    expect(await view.evaluate(`byId("company-name").hasAttribute("aria-invalid")`)).toBe(false);
+    await clickSelector(view, "#submit");
+    expect(await view.evaluate("sent.length")).toBe(1);
+  }, `byId("company-name").setAttribute("value", "ACME"); byId("company-name").setAttribute("aria-invalid", "true")`);
+});
+
 it("an error on a disabled field still on screen stays", async () => {
   await withForm(async (view) => {
     await clickSelector(view, "#company");
@@ -125,6 +144,41 @@ it("a control inserted into a hidden part is disabled", async () => {
     await clickSelector(view, "#company");
     expect(await view.evaluate(`byId("late").disabled`)).toBe(false);
   });
+});
+
+it("a control moved out of a hidden part is enabled, even in a form without conditions", async () => {
+  await withForm(async (view) => {
+    await view.evaluate(`(() => {
+      const other = document.createElement("form");
+      other.id = "other";
+      other.innerHTML = '<input id="other-field" name="a" value="1">';
+      other.append(byId("plan"), byId("locked"));
+      form.after(other);
+      byId("other-field").dispatchEvent(new Event("input", { bubbles: true }));
+    })()`);
+    expect(await view.evaluate(`data(byId("other"))`)).toEqual({ a: "1", plan: "team" });
+  });
+});
+
+it("a control of another form in a hidden part is not sent with that form", async () => {
+  await withForm(async (view) => {
+    await view.evaluate(`byId("other").requestSubmit()`);
+    expect(await view.evaluate("sent")).toEqual([{ a: "1" }]);
+  }, `form.insertAdjacentHTML("afterend", '<form id="other"><input name="a" value="1"></form>'); byId("plan").setAttribute("form", "other")`);
+});
+
+it("a source inserted later applies its condition", async () => {
+  await withForm(
+    async (view) => {
+      expect(await view.evaluate(`shown("part")`)).toBe(true);
+      await view.evaluate(
+        `form.insertAdjacentHTML("beforeend", '<p><input name="late" value="x"></p>')`,
+      );
+      await waitForBrowser(view, `!shown("part")`);
+    },
+    `form.insertAdjacentHTML("beforeend", \`
+      <p id="part" data-visible-when="field: 'late', eq: 'y'">x</p>\`)`,
+  );
 });
 
 it("chained and nested conditions follow their source", async () => {
@@ -224,19 +278,21 @@ it("eq and neq read a group as a selection", async () => {
 it("a mistake warns and stays visible, a cycle ends", async () => {
   await withForm(
     async (view) => {
-      expect(await view.evaluate(`["syntax", "operator", "typo"].map(shown)`)).toEqual([
+      expect(await view.evaluate(`["syntax", "operator", "operand", "typo"].map(shown)`)).toEqual([
+        true,
         true,
         true,
         true,
       ]);
       const warnings = await view.evaluate("warnings");
-      expect(warnings.filter((text) => text.startsWith("Invalid"))).toHaveLength(2);
+      expect(warnings.filter((text) => text.startsWith("Invalid"))).toHaveLength(3);
       expect(warnings.some((text) => text.includes(`no field named "typo"`))).toBe(true);
       expect(warnings.some((text) => text.includes("depend on each other"))).toBe(true);
     },
     `form.insertAdjacentHTML("beforeend", \`
       <p id="syntax" data-visible-when="field: a">x</p>
       <p id="operator" data-visible-when="field: 'plan', gt: 2">x</p>
+      <p id="operand" data-visible-when="field: 'plan', filled: 'true'">x</p>
       <p id="typo" data-visible-when="field: 'typo', eq: 'x'">x</p>
       <p data-visible-when="field: 'loop', neq: 'x'"><input name="loop" value="x"></p>\`)`,
   );

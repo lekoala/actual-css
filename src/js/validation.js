@@ -359,7 +359,9 @@ function validateSameDependents(form, source) {
 // control still on screen keeps the error the application set on it.
 function clearHidden(form) {
   for (const el of formElements(form)) {
-    if (!errors.has(el) || !el.matches("[hidden] :disabled, [hidden]:disabled")) continue;
+    if (!el.matches("[hidden] :disabled, [hidden]:disabled")) continue;
+    // The attribute alone: an error the server rendered, never hydrated.
+    if (!errors.has(el) && el.getAttribute("aria-invalid") !== "true") continue;
     markValid(el);
     el.setCustomValidity("");
   }
@@ -388,10 +390,12 @@ function connectForm(form) {
 
   hydrateServerErrors(form);
 
-  // Every event that can hide a part; the handlers below skip disabled controls.
-  for (const type of ["input", "change", "submit", "reset"]) {
-    form.addEventListener(type, () => clearHidden(form), { signal: controller.signal });
-  }
+  // Now for the parts already hidden, then on each change: either module can
+  // connect first.
+  clearHidden(form);
+  form.addEventListener(EVENTS.visibleChange, () => clearHidden(form), {
+    signal: controller.signal,
+  });
 
   form.addEventListener(
     "focusout",

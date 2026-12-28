@@ -13,18 +13,19 @@
  * empty. A malformed condition, or a field the form does not have, warns and
  * leaves the element visible.
  *
- * The module owns `hidden` on the element. It reacts to input and change:
+ * The form dispatches actual:visible-change ({ form }) after controls were
+ * enabled or disabled. The module owns `hidden` on the element. It reacts to input and change:
  * code that sets a value dispatches one of them.
  */
 
 import enhance from "./enhance.js";
+import { EVENTS } from "./events.js";
 import { formElements } from "./form-submission.js";
 import { dispatchInput } from "./input.js";
 import { parseConfig } from "./parse-config.js";
 
 const SELECTOR = "[data-visible-when]";
 const HIDDEN = `${SELECTOR}[hidden]`;
-const HIDDEN_CONTROL = `${HIDDEN} :is(input, select, textarea, button)`;
 
 const OPERATORS = {
   eq: (values, expected) => values.includes(String(expected)),
@@ -42,11 +43,16 @@ function parseCondition(el) {
   try {
     const { field, ...tests } = parseConfig(el.dataset.visibleWhen);
     const operators = Object.keys(tests);
-    if (field && operators.length && operators.every((name) => Object.hasOwn(OPERATORS, name))) {
+    if (
+      field &&
+      operators.length &&
+      operators.every((name) => Object.hasOwn(OPERATORS, name)) &&
+      (tests.filled === undefined || typeof tests.filled === "boolean")
+    ) {
       return { field, tests: Object.entries(tests) };
     }
   } catch {
-    // Same outcome as an unknown operator.
+    // Same outcome as an unknown operator or a filled that is not a boolean.
   }
   console.warn(`Invalid data-visible-when="${el.dataset.visibleWhen}"`, el);
   return null;
@@ -106,7 +112,6 @@ function restoreDefault(control) {
 
 function sync(form) {
   const elements = [...form.querySelectorAll(SELECTOR)];
-  if (!elements.length) return;
 
   // Hiding a part can change what another condition reads, before or after it
   // in the document: repeat until stable. A chain settles in one pass per
@@ -123,10 +128,14 @@ function sync(form) {
   }
   if (!settled) console.warn("data-visible-when: conditions depend on each other.", form);
 
+  // Also without any condition in this form: a control can come from a hidden
+  // part of another one, or sit in it through form="…".
+  let toggled = false;
   const changed = [];
   for (const control of formElements(form)) {
     const hidden = control.closest(HIDDEN) !== null;
     if (hidden === inactive.has(control)) continue;
+    toggled = true;
     if (hidden) {
       inactive.set(control, control.hasAttribute("disabled"));
       control.setAttribute("disabled", "");
@@ -136,14 +145,30 @@ function sync(form) {
       inactive.delete(control);
     }
   }
+  if (!toggled) return;
+  form.dispatchEvent(new CustomEvent(EVENTS.visibleChange, { bubbles: true, detail: { form } }));
   // Once the form is consistent, for what mirrors a value: range, drafts.
   for (const control of changed) dispatchInput(control);
 }
 
+const formOf = (el) => (el.localName === "form" ? el : (el.form ?? el.closest("form")));
+
 function syncFrom(el) {
-  const form = el.localName === "form" ? el : (el.form ?? el.closest("form"));
+  const form = formOf(el);
   if (form) sync(form);
   else if (el.matches(SELECTOR)) console.warn("data-visible-when needs a form.", el);
+}
+
+// One pass per form, however many of its controls were inserted.
+const queued = new Set();
+function syncLater(control) {
+  const form = formOf(control);
+  if (!form || queued.has(form)) return;
+  queued.add(form);
+  queueMicrotask(() => {
+    queued.delete(form);
+    sync(form);
+  });
 }
 
 if (typeof document !== "undefined") {
@@ -159,7 +184,11 @@ if (typeof document !== "undefined") {
   window.addEventListener("pageshow", () => document.querySelectorAll("form").forEach(sync));
 }
 
-// Forms too: an inserted form is visited before its descendants, so its
-// conditions apply before dirty takes the baseline. Controls, for those inserted
-// into a part already hidden.
-enhance({ [`form, ${SELECTOR}, ${HIDDEN_CONTROL}`]: syncFrom });
+enhance({
+  // Forms too: an inserted form is visited before its descendants, so its
+  // conditions apply before dirty takes the baseline.
+  [`form, ${SELECTOR}`]: syncFrom,
+  // A control can land in a part already hidden, or be the field a condition
+  // was missing.
+  "input, select, textarea": syncLater,
+});

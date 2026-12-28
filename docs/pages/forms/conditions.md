@@ -56,7 +56,9 @@ in a hidden part counts as empty. Conditions that depend on each other are not
 supported and warn in the console.
 
 The conditions follow `input`, `change` and `reset`. After setting a value from
-code, dispatch `change` on the control.
+code, dispatch `change` on the control. The form dispatches
+`actual:visible-change` with `{ form }` after controls were enabled or
+disabled.
 
 ## First render
 

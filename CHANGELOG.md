@@ -5,6 +5,7 @@
 - `.accordion.marker-start`: disclosure marker before the summary text, with the panel aligned under it.
 - `--accordion-marker-closed-rotate`: accordion marker rotation when closed.
 - `data-visible-when="field: 'account_type', eq: 'company'"` (`actual-css/js/conditions`, experimental): shows a part of a form from another field; hidden, it is reset and not submitted.
+- `actual:visible-change`: dispatched by a form after `data-visible-when` enabled or disabled controls.
 - Docs: Lightbox pattern, a recipe with its demo that opens links to images full screen from `.modal` and `.scroll-snap`.
 - Docs: Tour pattern, a recipe with its demo that points at elements of a page step by step from `.modal` and CSS anchor positioning.
 
