@@ -94,7 +94,32 @@ If you cannot edit the form markup, call
 </form>
 ```
 
-On blur, the enhancer sets `aria-invalid="true"` on the invalid field so visual and assistive-tech state move together. On submit, it adds `.was-validated` to the form and marks every invalid field. When the form is invalid it prevents submission, focuses the first invalid field, and dispatches a bubbling `actual:invalid` event with `{ form, firstInvalid, message }`. On reset, it clears all validation state — `.was-validated`, `aria-invalid`, `.field.danger`, and custom-validity messages — which native reset alone would leave behind.
+On blur, the enhancer sets `aria-invalid="true"` on the invalid field so visual and assistive-tech state move together. On submit, it adds `.was-validated` to the form and marks every invalid field. When the form is invalid it prevents submission, focuses the first invalid field, and dispatches a bubbling `actual:invalid` event with `{ form, firstInvalid, message }`. On reset, it clears validation state and generated or server error text, while preserving any author-provided fallback message.
+
+### Inline error messages
+
+Leave an associated error container empty to use the browser's
+`validationMessage` for native constraints like `required` and `type="email"`.
+
+```html
+<label class="field">
+  <span class="field-label">Email</span>
+  <input class="input" type="email" name="email" required aria-describedby="email-error">
+  <span class="field-error" id="email-error"></span>
+</label>
+```
+
+An active server error takes precedence over author-provided text, which
+takes precedence over native browser text. The enhancer only uses an
+existing container linked through `aria-describedby`, marked with
+`.field-error` or `data-field-error`. Provide explicit text for custom
+rules; rule names are not messages.
+
+If the server renders `aria-invalid="true"`, the linked text is treated as
+a server error, not as a reusable fallback. Editing the field clears that
+server error and lets native or custom validation take over.
+
+### Form-level status
 
 The status bar (`actual-css/js/status`) auto-wires to that event: import it and add one status element, and the form's `data-validation-message` appears automatically on invalid submit — no manual listener.
 
@@ -182,6 +207,11 @@ Custom rules live in `data-validation-rules` as a comma-separated list; each rul
 The enhancer skips every rule in `data-validation-rules` for empty or
 whitespace-only values. Use `required` for missing values. If spaces alone
 are invalid, check for them separately in application and server code.
+
+Editing the field referenced by `same` rechecks a dependent field when it
+has a value, is already invalid, or the form has been validated. An empty,
+untouched confirmation stays quiet, and editing the source never clears a
+server error on the dependent field.
 
 ```html demo
 <form class="needs-validation stack" data-enhance="validation">

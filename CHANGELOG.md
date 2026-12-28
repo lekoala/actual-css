@@ -8,6 +8,7 @@
 - Docs: Tour pattern, a recipe with its demo that points at elements of a page step by step from `.modal` and CSS anchor positioning.
 
 ### Changed
+- `data-enhance="validation"` fills empty error containers with native messages, clears stale error text, and rechecks `same` when its source changes.
 - A direct `.badge.count` inside a `.btn` scales with its label to keep the button height stable.
 - `--accordion-marker-open-rotate` is fallback-only, so a container can set it for every accordion.
 

@@ -887,6 +887,35 @@ it("a 422 answer re-rendering the form gets the draft back beside the server err
   });
 }, 60_000);
 
+it("a rendered server error gives way to the current native constraint message", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => { write("body", "A comment"); press("comment-send"); })()`);
+    await view.evaluate(`reply(
+      '<form id="comment" data-enhance="validation">' +
+      '<input id="email" type="email" required value="taken@example.com" aria-invalid="true" aria-describedby="email-error">' +
+      '<span class="field-error" id="email-error">Already taken.</span></form>',
+      { status: 422 },
+    )`);
+    await waitForBrowser(view, 'document.querySelector("#comment[novalidate] #email")');
+    const message = 'document.getElementById("email-error").textContent';
+    const nativeMessage = 'document.getElementById("email").validationMessage';
+    expect(await view.evaluate(message)).toBe("Already taken.");
+
+    await view.evaluate('write("email", "")');
+    const required = await view.evaluate(nativeMessage);
+    expect(required).not.toBe("");
+    expect(await view.evaluate(message)).toBe(required);
+
+    await view.evaluate('write("email", "broken")');
+    const mismatch = await view.evaluate(nativeMessage);
+    expect(mismatch).not.toBe(required);
+    expect(await view.evaluate(message)).toBe(mismatch);
+
+    await view.evaluate('write("email", "new@example.com")');
+    expect(await view.evaluate(message)).toBe("");
+  });
+}, 60_000);
+
 it("a 422 echo keeps later edits against the original server value", async () => {
   await withAjax(async (view) => {
     await view.evaluate(`(() => {
