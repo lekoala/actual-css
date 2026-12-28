@@ -218,6 +218,9 @@
     }
 
     search.addEventListener("input", filterTopics);
+    search.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.isComposing) event.preventDefault();
+    });
 
     for (const form of filters.querySelectorAll("form")) {
       const trigger = filters.querySelector(`[popovertarget="${form.id}"]`);

@@ -83,11 +83,15 @@ it("applies a maximum budget of zero and shows an empty catalog if nothing match
   expect(await view.evaluate(`${results}.textContent`)).toBe("0 workshops shown.");
 });
 
-it("retains a selected topic when the search has no matches", async (view) => {
+it("keeps a topic selection in draft when Enter is pressed in search", async (view) => {
   await open(view, "topics");
   await clickSelector(view, '#topics input[value="design"]');
   await clickSelector(view, "#topic-search");
   await view.cdp("Input.insertText", { text: "no such topic" });
+  await pressKey(view, "Enter");
+  expect(await view.evaluate(`${query("#topics")}.matches(":popover-open")`)).toBe(true);
+  expect(await view.evaluate(`${badge("topics")}.hidden`)).toBe(true);
+  expect(await view.evaluate(`${results}.textContent`)).toBe("6 workshops shown.");
   expect(await view.evaluate(`${query("#topic-empty")}.textContent`)).toBe("No matching topics.");
   expect(
     await view.evaluate("document.querySelectorAll('#topic-options label:not([hidden])').length"),
