@@ -16,6 +16,26 @@ const TIMEOUT = 60_000;
 const baseTest = (await browserAvailable()) ? test : test.skip;
 const it = (name, run) => baseTest(name, run, TIMEOUT);
 
+const angle = (matrix) => {
+  const [a, b] = matrix.match(/-?[\d.e-]+/g).map(Number);
+  return Math.round((Math.atan2(b, a) * 180) / Math.PI);
+};
+
+const pseudoRect = async (view, rootId, selector) => {
+  const { nodeId } = await view.cdp("DOM.querySelector", { nodeId: rootId, selector });
+  const { node } = await view.cdp("DOM.describeNode", { nodeId, depth: 1 });
+  const pseudo = node.pseudoElements?.find((child) => child.pseudoType === "after");
+  const { quads } = await view.cdp("DOM.getContentQuads", { nodeId: pseudo.nodeId });
+  const quad = quads[0];
+  const xs = quad.filter((_, index) => index % 2 === 0);
+  const ys = quad.filter((_, index) => index % 2 === 1);
+  const left = Math.min(...xs);
+  const right = Math.max(...xs);
+  const top = Math.min(...ys);
+  const bottom = Math.max(...ys);
+  return { left, right, top, bottom, centerY: (top + bottom) / 2 };
+};
+
 it("a list panel keeps its marker gutter in default, flush and RTL flush", async () => {
   await withBrowserPage(
     fixtureUrl(FIXTURE),
@@ -58,21 +78,6 @@ it("marker-start leads the title, follows the writing direction, and aligns the 
     async (view) => {
       await view.cdp("DOM.enable");
       const { root } = await view.cdp("DOM.getDocument", { depth: -1 });
-      const pseudoRect = async (selector) => {
-        const { nodeId } = await view.cdp("DOM.querySelector", { nodeId: root.nodeId, selector });
-        const { node } = await view.cdp("DOM.describeNode", { nodeId, depth: 1 });
-        const pseudo = node.pseudoElements?.find((child) => child.pseudoType === "after");
-        const { quads } = await view.cdp("DOM.getContentQuads", { nodeId: pseudo.nodeId });
-        const quad = quads[0];
-        const xs = quad.filter((_, index) => index % 2 === 0);
-        const ys = quad.filter((_, index) => index % 2 === 1);
-        const left = Math.min(...xs);
-        const right = Math.max(...xs);
-        const top = Math.min(...ys);
-        const bottom = Math.max(...ys);
-        return { left, right, top, bottom, centerY: (top + bottom) / 2 };
-      };
-
       const result = await view.evaluate(`(() => {
         const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
         const textRects = (selector) => {
@@ -108,15 +113,10 @@ it("marker-start leads the title, follows the writing direction, and aligns the 
             parseFloat(wrapStyle.lineHeight) / 2,
         };
       })()`);
-      const openMarker = await pseudoRect("#marker-start details[open] summary");
-      const rtlMarker = await pseudoRect("#marker-start-rtl summary");
-      const mixedMarker = await pseudoRect("#marker-start-mixed summary");
-      const wrapMarker = await pseudoRect("#marker-start-wrap summary");
-      const angle = (matrix) => {
-        const [a, b] = matrix.match(/-?[\d.e-]+/g).map(Number);
-        return Math.round((Math.atan2(b, a) * 180) / Math.PI);
-      };
-
+      const openMarker = await pseudoRect(view, root.nodeId, "#marker-start details[open] summary");
+      const rtlMarker = await pseudoRect(view, root.nodeId, "#marker-start-rtl summary");
+      const mixedMarker = await pseudoRect(view, root.nodeId, "#marker-start-mixed summary");
+      const wrapMarker = await pseudoRect(view, root.nodeId, "#marker-start-wrap summary");
       expect(angle(result.openTransform)).toBe(0);
       expect(angle(result.closedTransform)).toBe(-90);
       expect(angle(result.rtlClosedTransform)).toBe(90);
@@ -134,5 +134,53 @@ it("marker-start leads the title, follows the writing direction, and aligns the 
       expect(Math.abs(wrapMarker.centerY - result.wrapFirstLineCenter)).toBeLessThanOrEqual(1);
     },
     { artifactName: "accordion-marker-start" },
+  );
+});
+
+it("marker-start composes with separated cards, RTL wrapping, and a custom icon", async () => {
+  await withBrowserPage(
+    fixtureUrl(FIXTURE),
+    async (view) => {
+      await view.cdp("DOM.enable");
+      const { root } = await view.cdp("DOM.getDocument", { depth: -1 });
+      const result = await view.evaluate(`(() => {
+        const textRects = (selector) => {
+          const range = document.createRange();
+          range.selectNodeContents(document.querySelector(selector));
+          return [...range.getClientRects()].filter((rect) => rect.width > 0);
+        };
+        const summary = document.querySelector("#marker-start-separated summary");
+        const summaryStyle = getComputedStyle(summary);
+        const summaryBox = summary.getBoundingClientRect();
+        const markerStyle = getComputedStyle(summary, "::after");
+        return {
+          summaryRight: textRects("#marker-start-separated summary")[0].right,
+          panelRight: textRects("#marker-start-separated p")[0].right,
+          lineCount: textRects("#marker-start-separated summary").length,
+          firstLineCenter:
+            summaryBox.top +
+            parseFloat(summaryStyle.borderTopWidth) +
+            parseFloat(summaryStyle.paddingTop) +
+            parseFloat(summaryStyle.lineHeight) / 2,
+          transform: markerStyle.transform,
+          closedTransform: getComputedStyle(
+            document.querySelector("#marker-start-separated details:not([open]) summary"),
+            "::after",
+          ).transform,
+          defaultMask: getComputedStyle(document.querySelector("#marker-start summary"), "::after").maskImage,
+          customMask: markerStyle.maskImage,
+        };
+      })()`);
+      const marker = await pseudoRect(view, root.nodeId, "#marker-start-separated summary");
+
+      expect(angle(result.transform)).toBe(45);
+      expect(angle(result.closedTransform)).toBe(90);
+      expect(result.customMask).not.toBe(result.defaultMask);
+      expect(marker.left).toBeGreaterThanOrEqual(result.summaryRight);
+      expect(Math.abs(result.panelRight - result.summaryRight)).toBeLessThanOrEqual(0.5);
+      expect(result.lineCount).toBeGreaterThan(1);
+      expect(Math.abs(marker.centerY - result.firstLineCenter)).toBeLessThanOrEqual(1);
+    },
+    { artifactName: "accordion-marker-start-composed" },
   );
 });

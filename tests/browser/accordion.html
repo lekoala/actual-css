@@ -11,6 +11,10 @@
       --accordion-marker-closed-rotate: 10deg;
       --accordion-marker-open-rotate: 45deg;
     }
+    .plus-theme {
+      --accordion-marker-icon: var(--icon-plus);
+      --accordion-marker-open-rotate: 45deg;
+    }
   </style>
 </head>
 <body>
@@ -61,6 +65,19 @@
       <summary>A marker-start title long enough to wrap over several lines</summary>
       <p>Panel text</p>
     </details>
+  </div>
+
+  <div dir="rtl" style="inline-size: 14rem">
+    <div id="marker-start-separated" class="accordion separated marker-start plus-theme">
+      <details open>
+        <summary>A separated RTL title long enough to wrap over several lines</summary>
+        <p>Aligned separated panel</p>
+      </details>
+      <details>
+        <summary>Closed plus marker</summary>
+        <p>Panel text</p>
+      </details>
+    </div>
   </div>
 </body>
 </html>
