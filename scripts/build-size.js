@@ -36,7 +36,7 @@ const DIST = join(ROOT, "dist");
  */
 const BUDGETS = {
   coreCssBrotli: 3100, // src/css/actual.css, minified in memory (current 3045; .dashed stroke axis and its @property)
-  fullCssBrotli: 24500, // actual.full.min.css (current 24370; .app-nav counters/sections/density, .nav-list-actions, .indicator overlap, badge/avatar/button fixes)
+  fullCssBrotli: 24700, // actual.full.min.css (current 24589; .accordion.marker-start)
   fullJsBrotli: 23950, // actual.full.js (current 23863; server-rendered status bar messages)
 };
 

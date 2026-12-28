@@ -25,6 +25,11 @@ it("accordion panel bleeds reach the item sides and corners, never the summary",
         const first = document.querySelector("#separated .first");
         const summary = document.querySelector("#separated summary");
         const item = document.querySelector("#separated details");
+        const markerItem = document.querySelector("#marker-start details");
+        const markerRect = (selector) => document.querySelector(selector).getBoundingClientRect();
+        const markerWidth = (selector) => Math.round(markerRect(selector).width);
+        const markerItemBox = markerItem.getBoundingClientRect();
+        const markerItemStart = markerItemBox.left + markerItem.clientLeft;
         return {
           firstBelowSummary: first.getBoundingClientRect().top >= summary.getBoundingClientRect().bottom,
           firstSpansItem:
@@ -33,6 +38,11 @@ it("accordion panel bleeds reach the item sides and corners, never the summary",
           separated: radius("#separated .last"),
           default: radius("#default .last"),
           flush: radius("#flush .last"),
+          markerStartItemWidth: Math.round(markerItem.clientWidth),
+          markerStartBandWidth: markerWidth("#marker-start .last"),
+          markerStartMediaWidth: markerWidth("#marker-start .media"),
+          markerStartBandOffset: Math.round(markerRect("#marker-start .last").left - markerItemStart),
+          markerStartMediaOffset: Math.round(markerRect("#marker-start .media").left - markerItemStart),
         };
       })()`);
 
@@ -42,6 +52,10 @@ it("accordion panel bleeds reach the item sides and corners, never the summary",
       expect(result.separated).toEqual(["12px", "12px"]);
       expect(result.default).toEqual(["0px", "12px"]);
       expect(result.flush).toEqual(["0px"]);
+      expect(result.markerStartBandWidth).toBe(result.markerStartItemWidth);
+      expect(result.markerStartMediaWidth).toBe(result.markerStartItemWidth);
+      expect(result.markerStartBandOffset).toBe(0);
+      expect(result.markerStartMediaOffset).toBe(0);
     },
     { artifactName: "bleed-accordion" },
   );

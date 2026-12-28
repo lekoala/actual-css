@@ -7,6 +7,14 @@
   <link rel="stylesheet" href="../../src/css/actual.full.css">
   <style>
     * { transition-duration: 0s !important; }
+    .custom-turn {
+      --accordion-marker-closed-rotate: 10deg;
+      --accordion-marker-open-rotate: 45deg;
+    }
+    .plus-theme {
+      --accordion-marker-icon: var(--icon-plus);
+      --accordion-marker-open-rotate: 45deg;
+    }
   </style>
 </head>
 <body>
@@ -25,6 +33,70 @@
   <div id="flush-rtl" class="accordion flush" dir="rtl">
     <details open><summary>Ul</summary><ul><li>Item</li></ul></details>
     <details open><summary>Ol</summary><ol><li>Item</li></ol></details>
+  </div>
+
+  <div id="marker-start" class="accordion marker-start">
+    <details open><summary>Open marker title</summary><p>Aligned panel text</p></details>
+    <details><summary>Closed marker title</summary><p>Panel text</p></details>
+  </div>
+
+  <div id="marker-start-rtl" class="accordion marker-start" dir="rtl">
+    <details><summary>Closed marker title</summary><p>Panel text</p></details>
+  </div>
+
+  <div id="marker-start-mixed" class="accordion marker-start">
+    <details><summary dir="rtl">Mixed direction title</summary><p>Panel text</p></details>
+  </div>
+
+  <div class="custom-turn">
+    <div id="marker-start-custom" class="accordion marker-start">
+      <details open><summary>Open custom turn</summary><p>Panel text</p></details>
+      <details><summary>Closed custom turn</summary><p>Panel text</p></details>
+    </div>
+  </div>
+
+  <div id="marker-start-flush" class="accordion flush marker-start">
+    <details open><summary>Flush marker title</summary><p>Aligned flush panel</p></details>
+    <details open><summary>Flush marker list</summary><ul><li>Item</li></ul></details>
+  </div>
+
+  <div id="marker-start-item-size" class="accordion marker-start">
+    <details open style="--accordion-marker-size: 2rem">
+      <summary>Large marker title</summary>
+      <p>Aligned large marker panel</p>
+    </details>
+  </div>
+
+  <div id="marker-start-nested" class="accordion marker-start">
+    <details open>
+      <summary>Outer marker title</summary>
+      <div>
+        <div class="accordion">
+          <details><summary>Nested closed title</summary><p>Nested closed panel</p></details>
+          <details open><summary>Nested open title</summary><p>Nested aligned panel</p></details>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div id="marker-start-wrap" class="accordion marker-start" style="inline-size: 14rem">
+    <details open>
+      <summary>A marker-start title long enough to wrap over several lines</summary>
+      <p>Panel text</p>
+    </details>
+  </div>
+
+  <div dir="rtl" style="inline-size: 14rem">
+    <div id="marker-start-separated" class="accordion separated marker-start plus-theme">
+      <details open>
+        <summary>A separated RTL title long enough to wrap over several lines</summary>
+        <p>Aligned separated panel</p>
+      </details>
+      <details>
+        <summary>Closed plus marker</summary>
+        <p>Panel text</p>
+      </details>
+    </div>
   </div>
 </body>
 </html>

@@ -42,7 +42,7 @@
 
 ## Variants
 
-The default builds one raised shell around the whole group. `.flush` and `.separated` only change that chrome — they are integration modes between the component and its container, not decorative skins.
+The default builds one raised shell around the whole group and keeps the disclosure marker at the end. `.flush` and `.separated` only change that chrome — they are integration modes between the component and its container, not decorative skins.
 
 - **`flush`** — the ambient box disappears and only the item separators remain, so the group sits edge to edge inside a surface that already exists: a card, a drawer, a page section. A FAQ list without a box inside a box.
 
@@ -80,6 +80,23 @@ The default builds one raised shell around the whole group. `.flush` and `.separ
   <details>
     <summary>Still native details</summary>
     <p>Exclusive <code>name</code> groups and per-item icons work exactly as in the base component.</p>
+  </details>
+</div>
+```
+
+- **`marker-start`** — the disclosure marker leads the summary and turns like a native triangle: toward the text when closed (right in LTR, left in RTL), down when open. The marker stays on the first line of a wrapping summary, and the panel starts under the summary text rather than under the marker.
+  Use it for full-width rows, long or uneven titles, and progressive disclosure in forms; keep the end marker in narrow or framed items (cards, boxed FAQs) or when a leading icon already opens the summary.
+
+```html demo
+<div class="accordion marker-start">
+  <details open>
+    <summary>Open: the marker points down</summary>
+    <p>The panel starts under the summary text.</p>
+  </details>
+
+  <details>
+    <summary>Closed: the marker points toward the text</summary>
+    <p>On a wrapping summary, the marker stays on the first line.</p>
   </details>
 </div>
 ```
@@ -125,9 +142,10 @@ minus, expand collapse, + / ×).
 
 - `--accordion-radius` — outer corner radius.
 - `--accordion-pad` — inset of the summary row and the panel. The panel relays it as `--surface-pad`, so a direct `.bleed` child of the panel reaches the item's sides and bottom corners (never the summary); `.flush` drops the inline half and the relay with it.
-- `--accordion-marker-color` — color of the end marker; it reinforces to the summary text color on hover. In forced-colors mode the marker is pinned to `CanvasText` on the property itself, so an application override of the hook cannot leave a `Canvas`-remapped fill.
-- `--accordion-marker-size` — edge length of the end marker.
+- `--accordion-marker-color` — color of the disclosure marker; it reinforces to the summary text color on hover. In forced-colors mode the marker is pinned to `CanvasText` on the property itself, so an application override of the hook cannot leave a `Canvas`-remapped fill.
+- `--accordion-marker-size` — edge length of the disclosure marker.
 - `--accordion-marker-icon` — the marker glyph, any mask image (`--icon-chevron`, `--icon-plus`, …).
+- `--accordion-marker-closed-rotate` — the marker's turn when closed.
 - `--accordion-marker-open-rotate` — the marker's turn when open.
 
 ### Replacing the marker
@@ -155,6 +173,7 @@ recipe repeats it on its own property:
   padding: var(--space-10);
   border-radius: 50%;
   background: var(--surface-subtle);
+  transform: rotate(var(--accordion-marker-closed-rotate, 0deg));
   transition: transform var(--duration);
 }
 
@@ -172,7 +191,7 @@ recipe repeats it on its own property:
 }
 
 .accordion.custom-marker details[open] .marker {
-  transform: rotate(var(--accordion-marker-open-rotate));
+  transform: rotate(var(--accordion-marker-open-rotate, 180deg));
 }
 
 @media (forced-colors: active) {

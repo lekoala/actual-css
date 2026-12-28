@@ -7,6 +7,7 @@
     "classes": [
       "accordion",
       "flush",
+      "marker-start",
       "separated"
     ],
     "publicHooks": [
@@ -15,7 +16,13 @@
       "--accordion-marker-color",
       "--accordion-marker-size",
       "--accordion-marker-icon",
+      "--accordion-marker-closed-rotate",
       "--accordion-marker-open-rotate"
+    ],
+    "internalHooks": [
+      "--accordion-marker-closed-default",
+      "--accordion-marker-open-default",
+      "--accordion-marker-column"
     ],
     "states": [
       "open"

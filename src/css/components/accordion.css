@@ -19,7 +19,13 @@
  * --accordion-marker-color
  * --accordion-marker-size
  * --accordion-marker-icon
+ * --accordion-marker-closed-rotate
  * --accordion-marker-open-rotate
+ *
+ * Internal:
+ * --accordion-marker-closed-default
+ * --accordion-marker-open-default
+ * --accordion-marker-column
  */
 .accordion {
   --accordion-radius: var(--radius);
@@ -27,7 +33,8 @@
   --accordion-marker-color: var(--text-muted);
   --accordion-marker-size: 1rem;
   --accordion-marker-icon: var(--icon-chevron);
-  --accordion-marker-open-rotate: 180deg;
+  --accordion-marker-closed-default: 0deg;
+  --accordion-marker-open-default: 180deg;
 
   border: var(--border-width) solid var(--border);
   border-radius: var(--accordion-radius);
@@ -50,9 +57,9 @@
 }
 
 .accordion summary:hover::after {
-  /* The whole row is one focus target; reinforcing only the end marker keeps
-     the affordance on the disclosure control instead of making the whole
-     label read as a link. */
+  /* The whole row is one focus target; reinforcing only the marker keeps the
+     affordance on the disclosure control instead of making the whole label
+     read as a link. */
   --accordion-marker-color: currentColor;
 }
 
@@ -74,11 +81,12 @@
   background-color: var(--accordion-marker-color);
   -webkit-mask: var(--accordion-marker-icon) center / contain no-repeat;
   mask: var(--accordion-marker-icon) center / contain no-repeat;
+  transform: rotate(var(--accordion-marker-closed-rotate, var(--accordion-marker-closed-default)));
   transition: transform var(--duration);
 }
 
-.accordion details[open] summary::after {
-  transform: rotate(var(--accordion-marker-open-rotate));
+.accordion details[open] > summary::after {
+  transform: rotate(var(--accordion-marker-open-rotate, var(--accordion-marker-open-default)));
 }
 
 /* The panel, not the item, owns the inset here — .separated paints a card on
@@ -88,7 +96,7 @@
   --surface-pad: var(--accordion-pad);
 
   padding-block: 0 var(--accordion-pad);
-  padding-inline: var(--accordion-pad);
+  padding-inline: var(--surface-pad);
   color: var(--text-muted);
   margin-block: 0;
 }
@@ -113,8 +121,7 @@
   background: transparent;
 }
 
-.accordion.flush summary,
-.accordion.flush details > summary + * {
+.accordion.flush summary {
   padding-inline: 0;
 }
 
@@ -124,12 +131,8 @@
   --surface-pad: 0px;
 }
 
-/* A list panel keeps its marker gutter in every treatment. The .flush
-   selector is required, not redundant: .flush zeroes the panel's inline
-   padding at higher specificity, which would push the bullets out of the
-   panel. */
-.accordion details > summary + :is(ul, ol),
-.accordion.flush details > summary + :is(ul, ol) {
+/* A list panel keeps its marker gutter in every treatment. */
+.accordion details > summary + :is(ul, ol) {
   margin: 0;
   padding-inline-start: 2rem;
 }
@@ -159,6 +162,66 @@
 .accordion:not(.flush) > details:last-child > summary + * {
   border-end-start-radius: var(--accordion-radius);
   border-end-end-radius: var(--accordion-radius);
+}
+
+/* Marker start — the native disclosure order. The rotate hooks stay
+   fallback-only so a theme or application rotation wins over these directional
+   defaults instead of losing to the variant's specificity. */
+.accordion.marker-start {
+  --accordion-marker-open-default: 0deg;
+}
+
+/* Resolve the column on the item so a per-item --accordion-marker-size keeps
+   the summary and panel aligned. */
+.accordion.marker-start > details {
+  --accordion-marker-column: calc(var(--accordion-marker-size) + var(--space-30));
+}
+
+/* Direction belongs to the summary, not the group: a mixed-direction title
+   keeps the marker pointing toward its own text. */
+.accordion.marker-start > details > summary {
+  --accordion-marker-closed-default: -90deg;
+}
+
+.accordion.marker-start > details > summary:dir(rtl) {
+  --accordion-marker-closed-default: 90deg;
+}
+
+.accordion.marker-start > details > summary::after {
+  order: -1;
+  align-self: flex-start;
+  margin-inline-start: 0;
+  margin-block-start: max(0px, calc((1.5em - var(--accordion-marker-size)) / 2));
+}
+
+@supports (margin-block-start: 1lh) {
+  .accordion.marker-start > details > summary::after {
+    margin-block-start: max(0px, calc((1lh - var(--accordion-marker-size)) / 2));
+  }
+}
+
+/* The panel grows by the marker column alone: summary and panel share the
+   same inline inset in every treatment, including .flush. */
+.accordion.marker-start > details > summary + * {
+  padding-inline-start: calc(var(--surface-pad) + var(--accordion-marker-column));
+}
+
+/* The alignment padding above is narrower than the list gutter in .flush;
+   keep the gutter while letting a padded panel grow past it. */
+.accordion.marker-start > details > summary + :is(ul, ol) {
+  padding-inline-start: max(2rem, calc(var(--surface-pad) + var(--accordion-marker-column)));
+}
+
+/* The inset is asymmetric here, while --surface-pad carries one inline inset.
+   Keep a bleed at the item edges by splitting the two sides; media also needs
+   the asymmetric total in its width. */
+.accordion.marker-start > details > summary + * > .bleed {
+  margin-inline-start: calc((var(--surface-pad) + var(--accordion-marker-column)) * -1);
+  margin-inline-end: calc(var(--surface-pad) * -1);
+}
+
+.accordion.marker-start > details > summary + * > :where(img, picture, video, canvas, svg).bleed {
+  inline-size: calc(100% + var(--surface-pad) * 2 + var(--accordion-marker-column));
 }
 
 @media (forced-colors: active) {
