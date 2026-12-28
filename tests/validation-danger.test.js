@@ -377,6 +377,31 @@ test("a reset does not clear a foreign custom error", async () => {
   expect(error.textContent).toBe("Choose a valid date.");
 });
 
+test("clearing a server error survives a foreign error taking over", async () => {
+  const { FormValidator } = await loadValidation(`
+    <form data-enhance="validation">
+      <input name="date" aria-describedby="date-error">
+      <span class="field-error" id="date-error"></span>
+    </form>
+  `);
+  const form = document.querySelector("form");
+  const input = form.querySelector("input");
+  let submitted = 0;
+  form.addEventListener("submit", (event) => {
+    submitted++;
+    event.preventDefault();
+  });
+
+  FormValidator.setFieldError(input, "Rejected by the server.");
+  input.setCustomValidity("Choose a valid date.");
+  FormValidator.clearFieldError(input);
+  input.setCustomValidity("");
+  input.removeAttribute("aria-invalid");
+
+  form.requestSubmit();
+  expect(submitted).toBe(1);
+});
+
 test("a foreign error can replace a validation-owned custom error", async () => {
   await loadValidation(`
     <form data-enhance="validation">
