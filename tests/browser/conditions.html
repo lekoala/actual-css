@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conditional form fixture</title>
+  <link rel="stylesheet" href="../../src/css/core/reset.css">
+</head>
+<body>
+  <form id="register" data-enhance="dirty validation">
+    <!-- Before its source on purpose: the result must not depend on order. -->
+    <div id="vat-part" data-visible-when="field: 'country', eq: 'BE'">
+      <label for="vat">VAT number</label>
+      <input id="vat" name="vat" required aria-describedby="vat-error">
+      <span id="vat-error" data-field-error>Enter the VAT number.</span>
+    </div>
+
+    <label><input type="radio" id="personal" name="registration[type]" value="personal" checked> Personal</label>
+    <label><input type="radio" id="company" name="registration[type]" value="company"> Company</label>
+
+    <fieldset id="company-part" data-visible-when="field: 'registration[type]', eq: 'company'" hidden>
+      <legend>Company</legend>
+      <label for="company-name">Name</label>
+      <input id="company-name" name="company" required>
+      <label for="country">Country</label>
+      <select id="country" name="country">
+        <option value="FR">France</option>
+        <option value="BE">Belgium</option>
+      </select>
+      <label for="plan">Plan</label>
+      <input id="plan" name="plan" value="team">
+      <label for="locked">Locked by the author</label>
+      <input id="locked" name="locked" value="1" disabled>
+      <label><input type="checkbox" id="billing" name="billing"> Other billing address</label>
+      <div id="billing-part" data-visible-when="field: 'billing', filled: true">
+        <label for="address">Address</label>
+        <input id="address" name="address">
+      </div>
+    </fieldset>
+
+    <button type="submit" id="submit">Send</button>
+    <button type="reset" id="reset">Reset</button>
+  </form>
+</body>
+</html>

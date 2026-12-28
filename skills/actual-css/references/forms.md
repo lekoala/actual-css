@@ -20,6 +20,10 @@ Use application code for locale-specific numeric rules, currency rules, signed i
 
 A value can match a shape and still be an impossible date, invalid account number, or otherwise invalid domain value.
 
+## Conditional fields
+
+`data-visible-when="field: 'account_type', eq: 'company'"` shows a part of a form when another field, referenced by `name`, matches (`eq`, `neq`, `filled`). A hidden part is disabled and reset, so it is neither submitted nor validated: keep a plain `required` on its fields and do not write toggle code. Render `hidden` when the condition does not hold on load.
+
 ## Telephone input
 
 Do not mask phone numbers by default. Preserve user input and normalize/validate authoritative number semantics on the server.

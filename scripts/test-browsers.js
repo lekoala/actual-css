@@ -11,6 +11,7 @@ if (engines.some((engine) => !supportedEngines.includes(engine))) {
 const files = [
   "./tests/browser/ajax-queue.test.js",
   "./tests/browser/app-nav-presentations.test.js",
+  "./tests/browser/conditions.test.js",
   "./tests/browser/control-geometry.test.js",
   "./tests/browser/cyberdeck.test.js",
   "./tests/browser/data-list.test.js",

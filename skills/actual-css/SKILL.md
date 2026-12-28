@@ -177,7 +177,7 @@ data-*         = feature configuration or leaf opt-in
 
 `data-enhance` is not a prefix for every JavaScript feature. Verify the installed enhancement vocabulary rather than inventing a token.
 
-Leaf behaviors can be self-describing through attributes such as `data-tooltip`, `data-mask`, `data-filter`, or `data-context-menu`. Native `<dialog>` is its own semantic opt-in.
+Leaf behaviors can be self-describing through attributes such as `data-tooltip`, `data-mask`, `data-filter`, `data-visible-when`, or `data-context-menu`. Native `<dialog>` is its own semantic opt-in.
 
 CSS must not depend on `data-enhance` or runtime transport markers.
 

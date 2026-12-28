@@ -114,6 +114,7 @@
         "otp",
         "password",
         "input-policy",
+        "conditions",
         "validation",
         "unsaved-changes",
         "ajax",

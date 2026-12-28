@@ -35,8 +35,8 @@ Presentation (`class`) and behavior are separate layers. `data-enhance` takes
 named tokens (`tabs`, `flyout`, `range`, `scrollspy`, `in-view`, `validation`,
 `dirty`, `ajax`, `dialog`).
 Leaf behaviors whose opt-in also carries configuration use their own attribute
-(`data-tooltip`, `data-mask`, `data-filter`, `data-context-menu`), and `<dialog>`
-needs none. See
+(`data-tooltip`, `data-mask`, `data-filter`, `data-visible-when`,
+`data-context-menu`), and `<dialog>` needs none. See
 [when a token, when a data-*](https://github.com/lekoala/actual-css/blob/master/docs/design-notes/enhancement-contract.md).
 
 Behaviour primitives are independently importable for building custom widgets,
