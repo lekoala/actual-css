@@ -355,7 +355,7 @@ test("a foreign custom error keeps its owner and message", async () => {
   expect(error.textContent).toBe("");
 });
 
-test("a reset does not clear a foreign custom error", async () => {
+test("a reset clears feedback without clearing a foreign custom error", async () => {
   await loadValidation(`
     <form data-enhance="validation">
       <input name="date" aria-describedby="date-error">
@@ -373,6 +373,10 @@ test("a reset does not clear a foreign custom error", async () => {
   form.reset();
   expect(input.validity.customError).toBe(true);
   expect(input.validationMessage).toBe("Choose a valid date.");
+  expect(input.hasAttribute("aria-invalid")).toBe(false);
+  expect(error.textContent).toBe("");
+
+  form.requestSubmit();
   expect(input.getAttribute("aria-invalid")).toBe("true");
   expect(error.textContent).toBe("Choose a valid date.");
 });

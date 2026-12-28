@@ -17,7 +17,7 @@
 - `--accordion-marker-open-rotate` is fallback-only, so a container can set it for every accordion.
 
 ### Fixed
-- `data-enhance="validation"` no longer clears or hides a custom validity error owned by another component, such as a date picker.
+- `data-enhance="validation"` no longer clears a custom validity error owned by another component, and an empty `.field-error` displays its message.
 
 ## [0.26.0] - 2026-12-26
 ### Added

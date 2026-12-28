@@ -327,22 +327,22 @@ function markInvalid(el) {
   }
 }
 
-function markValid(el) {
+function clearFeedback(el) {
   const error = errorEl(el);
   errorMessage(error);
   clearOwnedCustomValidity(el);
-  delete el.dataset.validationErrors;
-  // A foreign custom error is still the field's state; its owner clears it,
-  // then the next validation pass removes the feedback validation added.
-  if (hasForeignCustomError(el)) {
-    errors.set(el, null);
-    errorMessage(error, true);
-    return;
-  }
   errors.delete(el);
   el.removeAttribute("aria-invalid");
+  delete el.dataset.validationErrors;
   errorMessage(error, true);
   syncFieldDangerState(el);
+}
+
+function markValid(el) {
+  // A foreign custom error is still the field's state; its owner clears it,
+  // then the next validation pass removes the feedback validation added.
+  if (hasForeignCustomError(el)) return;
+  clearFeedback(el);
 }
 
 function hydrateServerErrors(form) {
@@ -414,7 +414,7 @@ function clearHidden(form) {
     if (!el.matches("[hidden] :disabled, [hidden]:disabled")) continue;
     // The attribute alone: an error the server rendered, never hydrated.
     if (!errors.has(el) && el.getAttribute("aria-invalid") !== "true") continue;
-    markValid(el);
+    clearFeedback(el);
   }
 }
 
@@ -477,7 +477,7 @@ function connectForm(form) {
       form.classList.remove(WAS_VALIDATED_CLASS);
       for (const el of formElements(form)) {
         if (ignoreField(el)) continue;
-        markValid(el);
+        clearFeedback(el);
       }
     },
     { signal: controller.signal },
