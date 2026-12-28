@@ -1,6 +1,8 @@
 # Actual CSS Changelog
 
 ## [Unreleased]
+
+## [0.27.0] - 2026-12-28
 ### Added
 - `.accordion.marker-start`: disclosure marker before the summary text, with the panel aligned under it.
 - `--accordion-marker-closed-rotate`: accordion marker rotation when closed.
