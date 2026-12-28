@@ -31,6 +31,9 @@ const DANGER_CLASS = CLASSES.danger;
 const MANAGED_NOVALIDATE_ATTR = "validationManagedNovalidate";
 const connectedForms = new WeakMap();
 const warnedRules = new WeakMap();
+const authorMessages = new WeakMap();
+const clientErrors = new WeakSet();
+const serverErrors = new WeakSet();
 
 function validDateParts(year, month, day) {
   if (month < 1 || month > 12 || day < 1) return false;
@@ -76,16 +79,27 @@ function warnUnknownRuleOnce(el, name) {
   console.warn(`Unknown validation rule "${name}" on ${el.name || el.id || "field"}`);
 }
 
+function sameTarget(el, selector) {
+  if (!selector || !el.form) return null;
+  try {
+    const target = el.form.querySelector(selector);
+    return target?.form && target.form !== el.form ? null : target;
+  } catch {
+    return null;
+  }
+}
+
+function* fieldRules(el) {
+  for (const entry of (el.dataset.validationRules || "").split(",")) {
+    const rule = entry.trim();
+    if (rule) yield rule.split(/\s+/);
+  }
+}
+
 const rules = {
   same(v, el, selector) {
-    if (!selector) return false;
-    try {
-      const target = el.form?.querySelector(selector);
-      if (!target) return false;
-      return v === target.value;
-    } catch {
-      return false;
-    }
+    const target = sameTarget(el, selector);
+    return !!target && v === target.value;
   },
   // A user-entered decimal: optional sign, digits with optional fraction,
   // optional exponent. Rejects JS-isms that Number() would accept (0x10,
@@ -184,49 +198,36 @@ function syncFieldDangerState(el) {
 }
 
 function checkRules(el) {
-  if (el.dataset.validationErrors === "server") {
-    return false;
-  }
+  if (serverErrors.has(el)) return false;
   el.setCustomValidity("");
   delete el.dataset.validationErrors;
 
-  let valid = el.checkValidity();
+  const nativeValid = el.checkValidity();
+  if (!el.dataset.validationRules || !el.value.trim()) return nativeValid;
 
-  const rulesAttr = el.dataset.validationRules;
-  if (rulesAttr) {
-    const hasValue = el.value.trim().length > 0;
-    const failed = [];
-    for (const entry of rulesAttr.split(",")) {
-      if (!hasValue) continue;
-      const trimmed = entry.trim();
-      if (!trimmed) continue;
-      const [name, ...opts] = trimmed.split(/\s+/);
-      const handler = rules[name];
-      if (!handler) {
-        warnUnknownRuleOnce(el, name);
-        failed.push(name);
-        continue;
-      }
-
-      let result = false;
-      try {
-        result = handler(el.value, el, ...opts);
-      } catch (error) {
-        console.warn(`Validation rule "${name}" failed on ${el.name || el.id || "field"}`, error);
-      }
-
-      if (!result) {
-        failed.push(name);
-      }
+  const failed = [];
+  for (const [name, ...opts] of fieldRules(el)) {
+    const handler = rules[name];
+    if (!handler) {
+      warnUnknownRuleOnce(el, name);
+      failed.push(name);
+      continue;
     }
-    if (failed.length > 0) {
-      valid = false;
-      el.setCustomValidity(failed.join(", "));
-      el.dataset.validationErrors = failed.join(",");
+
+    let result = false;
+    try {
+      result = handler(el.value, el, ...opts);
+    } catch (error) {
+      console.warn(`Validation rule "${name}" failed on ${el.name || el.id || "field"}`, error);
     }
+
+    if (!result) failed.push(name);
   }
 
-  return valid;
+  if (!failed.length) return nativeValid;
+  if (nativeValid) el.setCustomValidity(authorMessage(errorEl(el)).trim() || "Invalid value.");
+  el.dataset.validationErrors = failed.join(",");
+  return false;
 }
 
 function errorEl(el) {
@@ -241,7 +242,29 @@ function errorEl(el) {
   return null;
 }
 
+function authorMessage(error, serverRendered = false) {
+  if (!error) return "";
+  if (!authorMessages.has(error)) {
+    authorMessages.set(error, serverRendered ? "" : error.textContent);
+  }
+  return authorMessages.get(error);
+}
+
+function renderClientMessage(el, message = "") {
+  const error = errorEl(el);
+  if (!error) return;
+  if (radioGroup(el).some((member) => serverErrors.has(member) && errorEl(member) === error))
+    return;
+  const author = authorMessage(error);
+  const text = author.trim() ? author : message;
+  if (error.textContent !== text) error.textContent = text;
+}
+
 function markInvalid(el) {
+  if (!serverErrors.has(el)) {
+    clientErrors.add(el);
+    renderClientMessage(el, el.validity.customError ? "" : el.validationMessage);
+  }
   el.setAttribute("aria-invalid", "true");
   const field = fieldContainer(el);
   if (field) {
@@ -250,15 +273,21 @@ function markInvalid(el) {
 }
 
 function markValid(el) {
+  authorMessage(errorEl(el), el.getAttribute("aria-invalid") === "true" && !clientErrors.has(el));
+  clientErrors.delete(el);
+  if (serverErrors.delete(el)) el.setCustomValidity("");
   el.removeAttribute("aria-invalid");
   delete el.dataset.validationErrors;
+  renderClientMessage(el);
   syncFieldDangerState(el);
 }
 
 function hydrateServerErrors(form) {
   for (const el of formElements(form)) {
     if (ignoreField(el)) continue;
-    if (el.getAttribute("aria-invalid") === "true" && !el.dataset.validationErrors) {
+    if (el.getAttribute("aria-invalid") === "true" && !clientErrors.has(el)) {
+      authorMessage(errorEl(el), true);
+      serverErrors.add(el);
       el.dataset.validationErrors = "server";
     }
     syncFieldDangerState(el);
@@ -273,23 +302,35 @@ function releaseManagedNoValidate(form) {
 
 function validateField(el, trigger) {
   if (ignoreField(el)) return;
-
-  if (trigger === "input" && el.dataset.validationErrors === "server") {
-    delete el.dataset.validationErrors;
-    el.setCustomValidity("");
-  }
+  if (trigger === "dependency" && serverErrors.has(el)) return;
 
   const validationTrigger = el.dataset.validationTrigger || "";
   const alreadyInvalid = el.getAttribute("aria-invalid") === "true" || el.dataset.validationErrors;
   const wantsTrigger =
-    trigger === "blur" || (validationTrigger.includes(trigger) && el.value.length > 0);
+    trigger === "blur" ||
+    (trigger === "dependency"
+      ? el.value.length > 0 || el.form.classList.contains(WAS_VALIDATED_CLASS)
+      : validationTrigger.includes(trigger) && el.value.length > 0);
 
   if (!wantsTrigger && !alreadyInvalid) return;
 
+  if (trigger === "input") serverErrors.delete(el);
   const valid = checkRules(el);
   for (const member of radioGroup(el)) {
+    if (trigger === "dependency" && serverErrors.has(member)) continue;
     if (valid) markValid(member);
     else markInvalid(member);
+  }
+}
+
+function validateSameDependents(form, source) {
+  for (const el of formElements(form)) {
+    if (el === source || !el.dataset.validationRules || ignoreField(el)) continue;
+    for (const [rule, selector] of fieldRules(el)) {
+      if (rule !== "same" || sameTarget(el, selector) !== source) continue;
+      validateField(el, "dependency");
+      break;
+    }
   }
 }
 
@@ -333,6 +374,7 @@ function connectForm(form) {
       const el = event.target;
       if (el instanceof Element && el.form === form) {
         validateField(el, "input");
+        validateSameDependents(form, el);
       }
     },
     { signal: controller.signal },
@@ -427,11 +469,15 @@ export class FormValidator {
   }
 
   static setFieldError(el, message) {
-    el.setCustomValidity(message || "invalid");
-    el.dataset.validationErrors = "server";
-    markInvalid(el);
     const error = errorEl(el);
-    if (error && message) error.textContent = message;
+    const serverRendered = el.getAttribute("aria-invalid") === "true" && !clientErrors.has(el);
+    const author = authorMessage(error, serverRendered);
+    const text = message || (serverRendered || serverErrors.has(el) ? error?.textContent : author);
+    el.setCustomValidity(message || "invalid");
+    serverErrors.add(el);
+    el.dataset.validationErrors = "server";
+    if (error && error.textContent !== text) error.textContent = text;
+    markInvalid(el);
   }
 
   static clearFieldError(el) {
