@@ -54,6 +54,11 @@ the visible options; the selection count tells you when checked options are hidd
 Use `.tight` on the form to bring options and actions closer together without
 shrinking controls. Set `gap` on the panel for the space between sections.
 
+In Topics, the search and selection count stay in the header while the list
+scrolls. On short screens the whole panel scrolls so every option stays reachable.
+Use **Tint the Topics list** to compare the two list backgrounds and **Compare
+counter sizes** to see how a wrapper affects button height.
+
 ### Trigger states
 
 - **Open** — the panel matches `:popover-open`; a native invoker exposes its

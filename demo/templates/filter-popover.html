@@ -46,11 +46,33 @@
       margin: 0;
     }
 
-    .catalog-topic-options {
-      max-block-size: 8rem;
-      overflow: auto;
-      padding: var(--space-10);
-      overscroll-behavior: contain;
+    /* The border contains the focus ring, so the scrollable body's negative
+       margins and focus reserve can give way to regular inner padding. */
+    #topic-options {
+      /* Leave room for four complete choices at the default text size. */
+      max-block-size: 9.5rem;
+      margin: 0;
+      padding: var(--space-20);
+      scroll-padding-block: var(--space-20);
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .catalog-page:has(#tint-topics:checked) #topic-options {
+      background: var(--surface-subtle);
+    }
+
+    /* On short screens let the search scroll away before it crowds out the list. */
+    @media (max-height: 22rem) {
+      #topics {
+        overflow: auto;
+      }
+
+      #topic-options {
+        flex: none;
+        max-block-size: none;
+        overflow: visible;
+      }
     }
   </style>
 </head>
@@ -59,6 +81,7 @@
     <header class="stack">
       <h1>Workshop catalog</h1>
       <p>Choose a format or narrow the catalog by price, availability, and topic. Changes take effect when you select Apply.</p>
+      <label class="choice"><input class="check" type="checkbox" id="tint-topics"> Tint the Topics list</label>
     </header>
 
     <div class="cluster" id="catalog-filters">
@@ -128,28 +151,27 @@
         Topics <span class="badge primary count" hidden></span>
       </button>
       <form class="flyout scrollable tight catalog-filter" id="topics" popover="auto" aria-labelledby="topics-title">
-        <header>
-          <strong id="topics-title">Topics</strong>
-          <p class="muted" role="status" data-dirty></p>
+        <header class="stack tight">
+          <div class="cluster tight">
+            <strong id="topics-title">Topics</strong>
+            <span class="muted" role="status" data-dirty></span>
+          </div>
+          <label class="field">
+            <span class="field-label">Search topics</span>
+            <input class="input" type="search" id="topic-search">
+          </label>
+          <div class="muted" id="topic-selection" role="status">0 selected</div>
         </header>
-        <div>
-          <fieldset class="field-group flush stack">
-            <legend>Workshop topics</legend>
-            <label class="field">
-              <span class="field-label">Search topics</span>
-              <input class="input" type="search" id="topic-search">
-            </label>
-            <div class="muted" id="topic-selection" role="status">0 selected</div>
-            <div class="stack compact catalog-topic-options" id="topic-options">
-              <label class="choice"><input class="check" type="checkbox" name="topic" value="design"> Design</label>
-              <label class="choice"><input class="check" type="checkbox" name="topic" value="engineering"> Engineering</label>
-              <label class="choice"><input class="check" type="checkbox" name="topic" value="marketing"> Marketing</label>
-              <label class="choice"><input class="check" type="checkbox" name="topic" value="product"> Product</label>
-              <label class="choice"><input class="check" type="checkbox" name="topic" value="operations"> Operations</label>
-              <label class="choice"><input class="check" type="checkbox" name="topic" value="data"> Data</label>
-            </div>
-            <p class="muted" id="topic-empty" role="status"></p>
-          </fieldset>
+        <div id="topic-options" role="group" aria-label="Workshop topics">
+          <div class="stack">
+            <label class="choice"><input class="check" type="checkbox" name="topic" value="design"> Design</label>
+            <label class="choice"><input class="check" type="checkbox" name="topic" value="engineering"> Engineering</label>
+            <label class="choice"><input class="check" type="checkbox" name="topic" value="marketing"> Marketing</label>
+            <label class="choice"><input class="check" type="checkbox" name="topic" value="product"> Product</label>
+            <label class="choice"><input class="check" type="checkbox" name="topic" value="operations"> Operations</label>
+            <label class="choice"><input class="check" type="checkbox" name="topic" value="data"> Data</label>
+          </div>
+          <div class="muted" id="topic-empty" role="status"></div>
         </div>
         <footer class="cluster justify-content-end">
           <button class="btn ghost" type="reset">Clear</button>
@@ -182,6 +204,28 @@
         </li>
       </ul>
     </section>
+
+    <details>
+      <summary>Compare counter sizes</summary>
+      <div class="stack">
+        <div class="stack tight">
+          <strong>Standalone size inside a wrapper</strong>
+          <div class="cluster">
+            <span class="btn outline">Topics <span><span class="badge primary solid count">1</span></span></span>
+            <span class="btn outline">Topics <span><span class="badge primary solid count">12</span></span></span>
+            <span class="btn outline">Topics <span><span class="badge primary solid count">99+</span></span></span>
+          </div>
+        </div>
+        <div class="stack tight">
+          <strong>Inline count directly inside the button</strong>
+          <div class="cluster">
+            <span class="btn outline">Topics <span class="badge primary solid count">1</span></span>
+            <span class="btn outline">Topics <span class="badge primary solid count">12</span></span>
+            <span class="btn outline">Topics <span class="badge primary solid count">99+</span></span>
+          </div>
+        </div>
+      </div>
+    </details>
   </main>
 
   <script type="module">
@@ -191,7 +235,7 @@
     const count = document.querySelector("#catalog-count");
     const search = document.querySelector("#topic-search");
     const topicSelection = document.querySelector("#topic-selection");
-    const topicOptions = [...document.querySelector("#topic-options").children];
+    const topicOptions = document.querySelectorAll("#topic-options label");
     const topicEmpty = document.querySelector("#topic-empty");
     const budget = document.querySelector("#budget");
     const budgetOutput = document.querySelector('output[for="budget"]');

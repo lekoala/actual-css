@@ -136,6 +136,7 @@
     "docs": "https://lekoala.github.io/actual-css/site/components/badge.html",
     "classes": [
       "badge",
+      "btn",
       "count",
       "indicator-item"
     ],

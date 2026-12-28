@@ -44,6 +44,31 @@ it("a count badge is a disc for one digit and a pill for longer values", async (
   });
 });
 
+it("showing a count preserves the height of every button size", async () => {
+  await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
+    const sizes =
+      await view.evaluate(`Array.from(document.querySelectorAll("#buttons button"), button => {
+      const height = () => button.getBoundingClientRect().height;
+      const plain = height();
+      const badge = document.createElement("span");
+      badge.className = "badge count";
+      button.append(badge);
+      const counts = ["1", "12", "99+"].map(value => {
+        badge.textContent = value;
+        return height();
+      });
+      badge.classList.add("indicator-item");
+      const overlay = badge.getBoundingClientRect().height;
+      return { plain, counts, overlay, reference: document.getElementById("overlay-long").getBoundingClientRect().height };
+    })`);
+    expect(sizes).toHaveLength(3);
+    for (const { plain, counts, overlay, reference } of sizes) {
+      expect(counts).toEqual([plain, plain, plain]);
+      expect(overlay).toBe(reference);
+    }
+  });
+});
+
 it("an overlaid count is compact and never clamped to its indicator", async () => {
   await withBrowserPage(fixtureUrl(FIXTURE), async (view) => {
     const box = await view.evaluate(`(() => {

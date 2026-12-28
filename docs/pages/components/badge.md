@@ -87,8 +87,9 @@ cart): one or two digits fill a disc, and a longer value such as `99+` grows
 into a pill. It works with every variant and size. A count holds text only;
 put an icon in a plain badge.
 
-Overlaid on an [indicator](indicator.md#on-an-icon), a count is compact; a
-size class still applies.
+Place a count directly inside a `.btn` to keep the button height stable as the
+count appears. An [indicator](indicator.md#on-an-icon) keeps its compact overlay
+size. An explicit `.sm` or `.lg` on the badge overrides either sizing rule.
 
 ```html demo
 <span class="badge primary count">8</span>
@@ -96,6 +97,7 @@ size class still applies.
 <span class="badge primary count">99+</span>
 <span class="badge danger solid sm count">4</span>
 <span class="badge outline lg count">42</span>
+<button class="btn outline" type="button">Topics <span class="badge primary count">2</span></button>
 ```
 
 ## Status dot

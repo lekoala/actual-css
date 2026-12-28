@@ -131,6 +131,13 @@
   }
 }
 
+/* A button pads around a 1.25em line. Keep the disc inside that line even
+   at the small button's digit floor so revealing a count never lifts the row. */
+.badge:where(.btn > .count:not(.indicator-item)) {
+  --badge-font-size: max(0.6875rem, 0.8em);
+  --badge-size: 1.45em;
+}
+
 /* A counter overlaid on something is compact: it marks the thing rather than
    labelling it. Zero-specificity context, so .sm and .lg still apply. 11px
    sits below the type scale on purpose: a superscript, not a label. An

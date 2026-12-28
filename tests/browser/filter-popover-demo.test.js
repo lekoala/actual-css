@@ -130,6 +130,38 @@ it("opens from the keyboard and returns focus on Escape", async (view) => {
   expect(await view.evaluate(`document.activeElement === ${invoker}`)).toBe(true);
 });
 
+for (const [width, height] of [
+  [360, 640],
+  [640, 320],
+]) {
+  it(`keeps keyboard focus visible in one Topics scroll area at ${width}×${height}`, async (view) => {
+    await setViewport(view, { width, height });
+    expect(await tabUntil(view, `document.activeElement === ${query(trigger("topics"))}`)).toBe(
+      true,
+    );
+    await pressKey(view, "Enter");
+    await waitForBrowser(view, `${query("#topics")}.matches(":popover-open")`);
+    expect(await tabUntil(view, 'document.activeElement.value === "data"')).toBe(true);
+    const state = await view.evaluate(`(() => {
+      const input = document.activeElement;
+      const style = getComputedStyle(input);
+      const ring = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
+      const rect = input.getBoundingClientRect();
+      const scrollers = [document.querySelector("#topics"), document.querySelector("#topic-options")]
+        .filter(el => getComputedStyle(el).overflowY === "auto" && el.scrollHeight > el.clientHeight);
+      return {
+        scrollers: scrollers.map(el => el.id),
+        visible: scrollers.every(el => {
+          const box = el.getBoundingClientRect();
+          return rect.top - ring >= box.top && rect.bottom + ring <= box.bottom;
+        })
+      };
+    })()`);
+    expect(state.scrollers).toEqual([height === 320 ? "topics" : "topic-options"]);
+    expect(state.visible).toBe(true);
+  });
+}
+
 it("keeps the Topics panel inside a 360px viewport", async (view) => {
   await setViewport(view, { width: 360 });
   await open(view, "topics");
