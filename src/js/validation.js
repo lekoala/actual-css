@@ -47,6 +47,9 @@ function writeCustomValidity(el, message) {
 function clearOwnedCustomValidity(el) {
   const owned = ownedCustomValidity.get(el);
   if (owned === undefined) return;
+  // A disabled control reports an empty validationMessage even for the message
+  // this module wrote. Keep the ownership marker until it can be compared.
+  if (el.willValidate === false) return;
   ownedCustomValidity.delete(el);
   // Another component may have replaced the message since validation wrote it.
   if (el.validity?.customError && el.validationMessage === owned) el.setCustomValidity("");
@@ -55,6 +58,9 @@ function clearOwnedCustomValidity(el) {
 function hasForeignCustomError(el) {
   if (!el.validity?.customError) return false;
   const owned = ownedCustomValidity.get(el);
+  // While disabled, a control hides even the message validation wrote itself.
+  // Treat that write as still owned until re-enabling makes the message visible.
+  if (owned !== undefined && el.willValidate === false) return false;
   return owned === undefined || el.validationMessage !== owned;
 }
 
@@ -364,7 +370,10 @@ function validateField(el, trigger) {
 
   const validationTrigger = el.dataset.validationTrigger || "";
   const alreadyInvalid =
-    el.getAttribute("aria-invalid") === "true" || el.dataset.validationErrors || errors.has(el);
+    el.getAttribute("aria-invalid") === "true" ||
+    el.dataset.validationErrors ||
+    errors.has(el) ||
+    ownedCustomValidity.has(el);
   const wantsTrigger =
     trigger === "blur" ||
     (trigger === "dependency"
