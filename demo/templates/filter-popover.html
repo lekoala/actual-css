@@ -129,23 +129,25 @@
           <strong id="topics-title">Topics</strong>
           <p class="muted" role="status" data-dirty></p>
         </header>
-        <fieldset class="field-group flush stack">
-          <legend>Workshop topics</legend>
-          <label class="field">
-            <span class="field-label">Search topics</span>
-            <input class="input" type="search" id="topic-search">
-          </label>
-          <div class="muted" id="topic-selection" role="status">0 selected</div>
-          <div class="stack compact catalog-topic-options" id="topic-options">
-            <label class="choice"><input class="check" type="checkbox" name="topic" value="design"> Design</label>
-            <label class="choice"><input class="check" type="checkbox" name="topic" value="engineering"> Engineering</label>
-            <label class="choice"><input class="check" type="checkbox" name="topic" value="marketing"> Marketing</label>
-            <label class="choice"><input class="check" type="checkbox" name="topic" value="product"> Product</label>
-            <label class="choice"><input class="check" type="checkbox" name="topic" value="operations"> Operations</label>
-            <label class="choice"><input class="check" type="checkbox" name="topic" value="data"> Data</label>
-          </div>
-          <p class="muted" id="topic-empty" role="status"></p>
-        </fieldset>
+        <div>
+          <fieldset class="field-group flush stack">
+            <legend>Workshop topics</legend>
+            <label class="field">
+              <span class="field-label">Search topics</span>
+              <input class="input" type="search" id="topic-search">
+            </label>
+            <div class="muted" id="topic-selection" role="status">0 selected</div>
+            <div class="stack compact catalog-topic-options" id="topic-options">
+              <label class="choice"><input class="check" type="checkbox" name="topic" value="design"> Design</label>
+              <label class="choice"><input class="check" type="checkbox" name="topic" value="engineering"> Engineering</label>
+              <label class="choice"><input class="check" type="checkbox" name="topic" value="marketing"> Marketing</label>
+              <label class="choice"><input class="check" type="checkbox" name="topic" value="product"> Product</label>
+              <label class="choice"><input class="check" type="checkbox" name="topic" value="operations"> Operations</label>
+              <label class="choice"><input class="check" type="checkbox" name="topic" value="data"> Data</label>
+            </div>
+            <p class="muted" id="topic-empty" role="status"></p>
+          </fieldset>
+        </div>
         <footer class="cluster justify-content-end">
           <button class="btn ghost" type="reset">Clear</button>
           <button class="btn primary" type="submit">Apply</button>
