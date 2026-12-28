@@ -4,6 +4,8 @@ import {
   clickSelector,
   fixtureUrl,
   pressKey,
+  setViewport,
+  tabUntil,
   waitForBrowser,
   withBrowserPage,
 } from "../../scripts/utils/browser.js";
@@ -68,6 +70,31 @@ it("leaves applied criteria unchanged when a draft is dismissed", async (view) =
   expect(await view.evaluate(`${results}.textContent`)).toBe("6 workshops shown.");
 });
 
+it("opens from the keyboard and returns focus on Escape", async (view) => {
+  const invoker = query(trigger("format"));
+  const panel = query("#format");
+  expect(await tabUntil(view, `document.activeElement === ${invoker}`)).toBe(true);
+  await pressKey(view, "Enter");
+  await waitForBrowser(view, `${panel}.matches(":popover-open")`);
+  await pressKey(view, "Tab");
+  expect(await view.evaluate(`${panel}.contains(document.activeElement)`)).toBe(true);
+  await pressKey(view, "Escape");
+  await waitForBrowser(view, `!${panel}.matches(":popover-open")`);
+  expect(await view.evaluate(`document.activeElement === ${invoker}`)).toBe(true);
+});
+
+it("keeps the Topics panel inside a 360px viewport", async (view) => {
+  await setViewport(view, { width: 360 });
+  await open(view, "topics");
+  const { left, right, viewportWidth } = await view.evaluate(`(() => {
+    const { left, right } = ${query("#topics")}.getBoundingClientRect();
+    return { left, right, viewportWidth: document.documentElement.clientWidth };
+  })()`);
+  expect(viewportWidth).toBe(360);
+  expect(left).toBeGreaterThanOrEqual(0);
+  expect(right).toBeLessThanOrEqual(viewportWidth);
+});
+
 it("applies a maximum budget of zero and shows an empty catalog if nothing matches", async (view) => {
   await open(view, "price");
   await clickSelector(view, "#budget");
@@ -85,7 +112,10 @@ it("applies a maximum budget of zero and shows an empty catalog if nothing match
 
 it("keeps a topic selection in draft when Enter is pressed in search", async (view) => {
   await open(view, "topics");
+  const selection = query("#topic-selection");
+  expect(await view.evaluate(`${selection}.textContent`)).toBe("0 selected");
   await clickSelector(view, '#topics input[value="design"]');
+  expect(await view.evaluate(`${selection}.textContent`)).toBe("1 selected");
   await clickSelector(view, "#topic-search");
   await view.cdp("Input.insertText", { text: "no such topic" });
   await pressKey(view, "Enter");
@@ -93,6 +123,7 @@ it("keeps a topic selection in draft when Enter is pressed in search", async (vi
   expect(await view.evaluate(`${badge("topics")}.hidden`)).toBe(true);
   expect(await view.evaluate(`${results}.textContent`)).toBe("6 workshops shown.");
   expect(await view.evaluate(`${query("#topic-empty")}.textContent`)).toBe("No matching topics.");
+  expect(await view.evaluate(`${selection}.textContent`)).toBe("1 selected (1 hidden)");
   expect(
     await view.evaluate("document.querySelectorAll('#topic-options label:not([hidden])').length"),
   ).toBe(0);

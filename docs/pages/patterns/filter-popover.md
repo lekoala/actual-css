@@ -49,7 +49,7 @@ Copy the panel styles and the relevant form markup from the demo. The script
 keeps each draft separate from the applied criteria. Clear restores the draft
 defaults; Apply commits the draft and closes the panel. Dismissing the panel
 without applying leaves the results unchanged. Searching Topics only narrows
-the visible options, not the selection.
+the visible options; the selection count tells you when checked options are hidden.
 
 ### Trigger states
 
@@ -68,7 +68,9 @@ the visible options, not the selection.
 - A native [popover](../enhancements/flyout.md#native-popover-lifecycle) owns
   opening and dismissal. The demo uses CSS anchor positioning with a viewport
   fallback; no flyout JavaScript is needed.
-- Each panel is a named form with native controls. The applied count excludes
-  defaults: for example, the full budget and Anytime are not active filters.
+- Each panel is a named form. Checklist badges count selected options; budget
+  and availability each count as one only when their value is not the default.
+- The demo's `restoreDraft()` handles its checkboxes, radios and range input.
+  It is not a general form restoration utility.
 - Applying a filter updates a status region with the result count. Choices
   within a group match any selection; different groups must all match.

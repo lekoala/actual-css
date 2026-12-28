@@ -135,6 +135,7 @@
             <span class="field-label">Search topics</span>
             <input class="input" type="search" id="topic-search">
           </label>
+          <div class="muted" id="topic-selection" role="status">0 selected</div>
           <div class="stack compact catalog-topic-options" id="topic-options">
             <label class="choice"><input class="check" type="checkbox" name="topic" value="design"> Design</label>
             <label class="choice"><input class="check" type="checkbox" name="topic" value="engineering"> Engineering</label>
@@ -184,6 +185,7 @@
     const results = [...document.querySelector("#catalog-results").children];
     const count = document.querySelector("#catalog-count");
     const search = document.querySelector("#topic-search");
+    const topicSelection = document.querySelector("#topic-selection");
     const topicOptions = [...document.querySelector("#topic-options").children];
     const topicEmpty = document.querySelector("#topic-empty");
     const budget = document.querySelector("#budget");
@@ -192,10 +194,18 @@
     function filterTopics() {
       const query = search.value.trim().toLowerCase();
       let matches = 0;
+      let selected = 0;
+      let hiddenSelected = 0;
       for (const label of topicOptions) {
         label.hidden = !label.textContent.toLowerCase().includes(query);
         if (!label.hidden) matches += 1;
+        if (label.querySelector("input").checked) {
+          selected += 1;
+          if (label.hidden) hiddenSelected += 1;
+        }
       }
+      const selection = `${selected} selected${hiddenSelected ? ` (${hiddenSelected} hidden)` : ""}`;
+      if (topicSelection.textContent !== selection) topicSelection.textContent = selection;
       topicEmpty.textContent = matches === 0 ? "No matching topics." : "";
     }
 
@@ -231,6 +241,17 @@
       const defaults = read();
       applied.set(form.id, defaults);
 
+      function activeCount(values) {
+        switch (form.id) {
+          case "format":
+          case "topics":
+            return values.length;
+          case "price":
+          case "availability":
+            return values[0] === defaults[0] ? 0 : 1;
+        }
+      }
+
       function renderDraft() {
         const changed = JSON.stringify(read()) !== JSON.stringify(applied.get(form.id));
         dirty.textContent = changed ? "Unapplied changes" : "";
@@ -238,6 +259,7 @@
         if (form.id === "topics") filterTopics();
       }
 
+      // Only restores this recipe's checkbox, radio and range values.
       function restoreDraft(values) {
         for (const input of controls) {
           if (input.type === "range") input.value = values[0];
@@ -261,7 +283,7 @@
         event.preventDefault();
         const values = read();
         applied.set(form.id, values);
-        const total = JSON.stringify(values) === JSON.stringify(defaults) ? 0 : values.length;
+        const total = activeCount(values);
         badge.hidden = total === 0;
         badge.textContent = total ? String(total) : "";
         trigger.classList.toggle("outline", total === 0);
