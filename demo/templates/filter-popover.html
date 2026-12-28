@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Filter popover - Actual CSS</title>
+  <meta name="description" content="Filter a workshop catalog with a checkbox dropdown and popovers for budget, availability and searchable topics.">
+  <link rel="stylesheet" href="../../dist/actual.full.css">
+  <style>
+    .catalog-page {
+      --center-size: 52rem;
+      padding-block: clamp(2rem, 6vw, 5rem);
+    }
+
+    .catalog-filter {
+      --flyout-inline-size: 19rem;
+      --flyout-pad: var(--space-30);
+    }
+
+    .catalog-filter:popover-open {
+      inset: 0;
+      margin: auto;
+    }
+
+    @supports (position-area: block-end span-inline-end) {
+      .catalog-filter:popover-open {
+        inset: auto;
+        margin: var(--space-10) 0;
+        position-area: block-end span-inline-end;
+        position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline, --catalog-center;
+        justify-self: start;
+      }
+    }
+
+    @position-try --catalog-center {
+      position-area: none;
+      inset: 0;
+      margin: auto;
+      justify-self: normal;
+    }
+
+    .catalog-filter [data-dirty] {
+      margin: 0;
+    }
+
+    .catalog-topic-options {
+      max-block-size: 8rem;
+      overflow: auto;
+      padding: var(--space-10);
+      overscroll-behavior: contain;
+    }
+  </style>
+</head>
+<body>
+  <main class="center stack loose catalog-page">
+    <header class="stack">
+      <h1>Workshop catalog</h1>
+      <p>Choose a format or narrow the catalog by price, availability, and topic. Changes take effect when you select Apply.</p>
+    </header>
+
+    <div class="cluster" id="catalog-filters">
+      <button class="btn outline" type="button" popovertarget="format">
+        Format <span class="badge primary count" hidden></span>
+      </button>
+      <form class="flyout scrollable catalog-filter" id="format" popover="auto" aria-labelledby="format-title">
+        <header class="stack compact">
+          <strong id="format-title">Format</strong>
+          <p class="muted" role="status" data-dirty></p>
+        </header>
+        <fieldset class="field-group flush stack">
+          <legend>Workshop format</legend>
+          <label class="choice"><input class="check" type="checkbox" name="format" value="in-person"> In-person</label>
+          <label class="choice"><input class="check" type="checkbox" name="format" value="online"> Online</label>
+          <label class="choice"><input class="check" type="checkbox" name="format" value="hybrid"> Hybrid</label>
+        </fieldset>
+        <footer class="cluster justify-content-end">
+          <button class="btn ghost" type="reset">Clear</button>
+          <button class="btn primary" type="submit">Apply</button>
+        </footer>
+      </form>
+
+      <button class="btn outline" type="button" popovertarget="price">
+        Price <span class="badge primary count" hidden></span>
+      </button>
+      <form class="flyout scrollable catalog-filter" id="price" popover="auto" aria-labelledby="price-title">
+        <header class="stack compact">
+          <strong id="price-title">Price</strong>
+          <p class="muted" role="status" data-dirty></p>
+        </header>
+        <fieldset class="field-group flush stack">
+          <legend>Budget</legend>
+          <label class="field" for="budget">
+            <span class="field-label">Maximum budget</span>
+          </label>
+          <input class="range" id="budget" type="range" name="budget" min="0" max="150" value="150">
+          <output for="budget">$150</output>
+        </fieldset>
+        <footer class="cluster justify-content-end">
+          <button class="btn ghost" type="reset">Clear</button>
+          <button class="btn primary" type="submit">Apply</button>
+        </footer>
+      </form>
+
+      <button class="btn outline" type="button" popovertarget="availability">
+        Availability <span class="badge primary count" hidden></span>
+      </button>
+      <form class="flyout scrollable catalog-filter" id="availability" popover="auto" aria-labelledby="availability-title">
+        <header class="stack compact">
+          <strong id="availability-title">Availability</strong>
+          <p class="muted" role="status" data-dirty></p>
+        </header>
+        <fieldset class="field-group flush stack">
+          <legend>Workshop dates</legend>
+          <label class="choice"><input class="radio" type="radio" name="availability" value="anytime" checked> Anytime</label>
+          <label class="choice"><input class="radio" type="radio" name="availability" value="week"> This week</label>
+          <label class="choice"><input class="radio" type="radio" name="availability" value="month"> This month</label>
+        </fieldset>
+        <footer class="cluster justify-content-end">
+          <button class="btn ghost" type="reset">Clear</button>
+          <button class="btn primary" type="submit">Apply</button>
+        </footer>
+      </form>
+
+      <button class="btn outline" type="button" popovertarget="topics">
+        Topics <span class="badge primary count" hidden></span>
+      </button>
+      <form class="flyout scrollable catalog-filter" id="topics" popover="auto" aria-labelledby="topics-title">
+        <header class="stack compact">
+          <strong id="topics-title">Topics</strong>
+          <p class="muted" role="status" data-dirty></p>
+        </header>
+        <fieldset class="field-group flush stack">
+          <legend>Workshop topics</legend>
+          <label class="field">
+            <span class="field-label">Search topics</span>
+            <input class="input" type="search" id="topic-search">
+          </label>
+          <div class="stack compact catalog-topic-options" id="topic-options">
+            <label class="choice"><input class="check" type="checkbox" name="topic" value="design"> Design</label>
+            <label class="choice"><input class="check" type="checkbox" name="topic" value="engineering"> Engineering</label>
+            <label class="choice"><input class="check" type="checkbox" name="topic" value="marketing"> Marketing</label>
+            <label class="choice"><input class="check" type="checkbox" name="topic" value="product"> Product</label>
+            <label class="choice"><input class="check" type="checkbox" name="topic" value="operations"> Operations</label>
+            <label class="choice"><input class="check" type="checkbox" name="topic" value="data"> Data</label>
+          </div>
+          <p class="muted" id="topic-empty" role="status"></p>
+        </fieldset>
+        <footer class="cluster justify-content-end">
+          <button class="btn ghost" type="reset">Clear</button>
+          <button class="btn primary" type="submit">Apply</button>
+        </footer>
+      </form>
+    </div>
+
+    <section class="stack" aria-labelledby="results-title">
+      <h2 id="results-title">Workshops</h2>
+      <p class="muted" id="catalog-count" role="status">6 workshops shown.</p>
+      <ul class="stack compact" id="catalog-results">
+        <li data-format="online" data-price="35" data-availability="week" data-topic="design">
+          <strong>Design fundamentals</strong> <span class="muted">Online · $35 · This week</span>
+        </li>
+        <li data-format="in-person" data-price="75" data-availability="month" data-topic="data">
+          <strong>Data storytelling</strong> <span class="muted">In-person · $75 · This month</span>
+        </li>
+        <li data-format="hybrid" data-price="95" data-availability="week" data-topic="engineering">
+          <strong>Engineering habits</strong> <span class="muted">Hybrid · $95 · This week</span>
+        </li>
+        <li data-format="online" data-price="50" data-availability="month" data-topic="marketing">
+          <strong>Marketing basics</strong> <span class="muted">Online · $50 · This month</span>
+        </li>
+        <li data-format="in-person" data-price="120" data-availability="month" data-topic="product">
+          <strong>Product discovery</strong> <span class="muted">In-person · $120 · This month</span>
+        </li>
+        <li data-format="hybrid" data-price="0" data-availability="week" data-topic="operations">
+          <strong>Operations planning</strong> <span class="muted">Hybrid · Free · This week</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <script type="module">
+    const filters = document.querySelector("#catalog-filters");
+    const applied = new Map();
+    const results = [...document.querySelector("#catalog-results").children];
+    const count = document.querySelector("#catalog-count");
+    const search = document.querySelector("#topic-search");
+    const topicOptions = [...document.querySelector("#topic-options").children];
+    const topicEmpty = document.querySelector("#topic-empty");
+    const budget = document.querySelector("#budget");
+    const budgetOutput = document.querySelector('output[for="budget"]');
+
+    function filterTopics() {
+      const query = search.value.trim().toLowerCase();
+      let matches = 0;
+      for (const label of topicOptions) {
+        label.hidden = !label.textContent.toLowerCase().includes(query);
+        if (!label.hidden) matches += 1;
+      }
+      topicEmpty.textContent = matches === 0 ? "No matching topics." : "";
+    }
+
+    function renderResults() {
+      let matches = 0;
+      for (const result of results) {
+        const { format, price, availability, topic } = result.dataset;
+        const formats = applied.get("format");
+        const dates = applied.get("availability")[0];
+        const topics = applied.get("topics");
+        result.hidden = !(
+          (!formats.length || formats.includes(format)) &&
+          Number(price) <= Number(applied.get("price")[0]) &&
+          (dates === "anytime" || dates === availability || (dates === "month" && availability === "week")) &&
+          (!topics.length || topics.includes(topic))
+        );
+        if (!result.hidden) matches += 1;
+      }
+      count.textContent = `${matches} ${matches === 1 ? "workshop" : "workshops"} shown.`;
+    }
+
+    search.addEventListener("input", filterTopics);
+
+    for (const form of filters.querySelectorAll("form")) {
+      const trigger = filters.querySelector(`[popovertarget="${form.id}"]`);
+      const badge = trigger.querySelector(".badge");
+      const dirty = form.querySelector("[data-dirty]");
+      const controls = [...form.querySelectorAll("input[name]")];
+      const read = () => [...new FormData(form).values()];
+      const defaults = read();
+      applied.set(form.id, defaults);
+
+      function renderDraft() {
+        const changed = JSON.stringify(read()) !== JSON.stringify(applied.get(form.id));
+        dirty.textContent = changed ? "Unapplied changes" : "";
+        if (form.id === "price") budgetOutput.value = `$${budget.value}`;
+        if (form.id === "topics") filterTopics();
+      }
+
+      function restoreDraft(values) {
+        for (const input of controls) {
+          if (input.type === "range") input.value = values[0];
+          else input.checked = values.includes(input.value);
+        }
+        if (form.id === "topics") search.value = "";
+        renderDraft();
+      }
+
+      form.addEventListener("beforetoggle", (event) => {
+        if (event.newState === "open") restoreDraft(applied.get(form.id));
+      });
+      form.addEventListener("input", (event) => {
+        if (event.target !== search) renderDraft();
+      });
+      form.addEventListener("reset", (event) => {
+        event.preventDefault();
+        restoreDraft(defaults);
+      });
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const values = read();
+        applied.set(form.id, values);
+        const total = JSON.stringify(values) === JSON.stringify(defaults) ? 0 : values.length;
+        badge.hidden = total === 0;
+        badge.textContent = total ? String(total) : "";
+        trigger.classList.toggle("outline", total === 0);
+        trigger.classList.toggle("soft", total > 0);
+        trigger.classList.toggle("primary", total > 0);
+        renderDraft();
+        renderResults();
+        form.hidePopover();
+        trigger.focus();
+      });
+    }
+  </script>
+</body>
+</html>
