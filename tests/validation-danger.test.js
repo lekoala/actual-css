@@ -392,7 +392,7 @@ test("clearing a server error survives a foreign error taking over", async () =>
   const input = form.querySelector("input");
   let submitted = 0;
   form.addEventListener("submit", (event) => {
-    submitted++;
+    if (!event.defaultPrevented) submitted++;
     event.preventDefault();
   });
 

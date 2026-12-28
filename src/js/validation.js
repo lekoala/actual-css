@@ -567,8 +567,7 @@ export class FormValidator {
   }
 
   static clearFieldError(el) {
-    delete el.dataset.validationErrors;
-    markValid(el);
+    clearFeedback(el);
   }
 
   static setErrors(form, errors) {
