@@ -33,7 +33,7 @@ const connectedForms = new WeakMap();
 const warnedRules = new WeakMap();
 const authorMessages = new WeakMap();
 const clientErrors = new WeakSet();
-const serverErrors = new WeakSet();
+const serverErrors = new WeakMap();
 
 function validDateParts(year, month, day) {
   if (month < 1 || month > 12 || day < 1) return false;
@@ -250,21 +250,32 @@ function authorMessage(error, serverRendered = false) {
   return authorMessages.get(error);
 }
 
-function renderClientMessage(el, message = "") {
+function nativeMessage(el) {
+  return clientErrors.has(el) && !el.validity.customError ? el.validationMessage : "";
+}
+
+function renderMessage(el) {
   const error = errorEl(el);
   if (!error) return;
-  if (radioGroup(el).some((member) => serverErrors.has(member) && errorEl(member) === error))
-    return;
   const author = authorMessage(error);
-  const text = author.trim() ? author : message;
+  let server = serverErrors.get(el);
+  let native = nativeMessage(el);
+  if (server === undefined && el.form) {
+    for (const peer of formElements(el.form)) {
+      if (peer === el || (!clientErrors.has(peer) && !serverErrors.has(peer))) continue;
+      if (ignoreField(peer) || errorEl(peer) !== error) continue;
+      server = serverErrors.get(peer);
+      if (server !== undefined) break;
+      native ||= nativeMessage(peer);
+    }
+  }
+  const text = server || (author.trim() ? author : native);
   if (error.textContent !== text) error.textContent = text;
 }
 
 function markInvalid(el) {
-  if (!serverErrors.has(el)) {
-    clientErrors.add(el);
-    renderClientMessage(el, el.validity.customError ? "" : el.validationMessage);
-  }
+  if (!serverErrors.has(el)) clientErrors.add(el);
+  renderMessage(el);
   el.setAttribute("aria-invalid", "true");
   const field = fieldContainer(el);
   if (field) {
@@ -278,7 +289,7 @@ function markValid(el) {
   if (serverErrors.delete(el)) el.setCustomValidity("");
   el.removeAttribute("aria-invalid");
   delete el.dataset.validationErrors;
-  renderClientMessage(el);
+  renderMessage(el);
   syncFieldDangerState(el);
 }
 
@@ -286,8 +297,9 @@ function hydrateServerErrors(form) {
   for (const el of formElements(form)) {
     if (ignoreField(el)) continue;
     if (el.getAttribute("aria-invalid") === "true" && !clientErrors.has(el)) {
-      authorMessage(errorEl(el), true);
-      serverErrors.add(el);
+      const error = errorEl(el);
+      authorMessage(error, true);
+      if (!serverErrors.has(el)) serverErrors.set(el, error?.textContent ?? "");
       el.dataset.validationErrors = "server";
     }
     syncFieldDangerState(el);
@@ -471,12 +483,13 @@ export class FormValidator {
   static setFieldError(el, message) {
     const error = errorEl(el);
     const serverRendered = el.getAttribute("aria-invalid") === "true" && !clientErrors.has(el);
-    const author = authorMessage(error, serverRendered);
-    const text = message || (serverRendered || serverErrors.has(el) ? error?.textContent : author);
+    authorMessage(error, serverRendered);
     el.setCustomValidity(message || "invalid");
-    serverErrors.add(el);
+    serverErrors.set(
+      el,
+      message || (serverRendered ? error?.textContent : serverErrors.get(el)) || "",
+    );
     el.dataset.validationErrors = "server";
-    if (error && error.textContent !== text) error.textContent = text;
     markInvalid(el);
   }
 

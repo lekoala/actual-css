@@ -184,6 +184,33 @@ test("an empty described error shows the native message and clears on correction
   expect(form.classList.contains("was-validated")).toBe(false);
 });
 
+test("a valid control does not clear a shared error while another control is invalid", async () => {
+  const { FormValidator } = await loadValidation(`
+    <form data-enhance="validation">
+      <input required aria-describedby="shared-error">
+      <input type="email" aria-describedby="shared-error">
+      <span class="field-error" id="shared-error"></span>
+    </form>
+  `);
+  const form = document.querySelector("form");
+  const [first, second] = form.querySelectorAll("input");
+  const error = document.querySelector("#shared-error");
+
+  form.requestSubmit();
+  expect(first.getAttribute("aria-invalid")).toBe("true");
+  expect(second.hasAttribute("aria-invalid")).toBe(false);
+  expect(error.textContent).not.toBe("");
+  expect(error.textContent).toBe(first.validationMessage);
+
+  FormValidator.setFieldError(second, "This address is unavailable.");
+  form.requestSubmit();
+  expect(error.textContent).toBe("This address is unavailable.");
+  FormValidator.clearFieldError(second);
+  expect(error.textContent).toBe(first.validationMessage);
+  inputValue(first, "A value");
+  expect(error.textContent).toBe("");
+});
+
 test("server API messages take precedence without replacing the author's fallback", async () => {
   const { FormValidator } = await loadValidation(`
     <form data-enhance="validation">
