@@ -85,7 +85,7 @@
   transition: transform var(--duration);
 }
 
-.accordion details[open] summary::after {
+.accordion details[open] > summary::after {
   transform: rotate(var(--accordion-marker-open-rotate, var(--accordion-marker-open-default)));
 }
 
@@ -169,20 +169,25 @@
    defaults instead of losing to the variant's specificity. */
 .accordion.marker-start {
   --accordion-marker-open-default: 0deg;
+}
+
+/* Resolve the column on the item so a per-item --accordion-marker-size keeps
+   the summary and panel aligned. */
+.accordion.marker-start > details {
   --accordion-marker-column: calc(var(--accordion-marker-size) + var(--space-30));
 }
 
 /* Direction belongs to the summary, not the group: a mixed-direction title
    keeps the marker pointing toward its own text. */
-.accordion.marker-start summary {
+.accordion.marker-start > details > summary {
   --accordion-marker-closed-default: -90deg;
 }
 
-.accordion.marker-start summary:dir(rtl) {
+.accordion.marker-start > details > summary:dir(rtl) {
   --accordion-marker-closed-default: 90deg;
 }
 
-.accordion.marker-start summary::after {
+.accordion.marker-start > details > summary::after {
   order: -1;
   align-self: flex-start;
   margin-inline-start: 0;
@@ -190,32 +195,32 @@
 }
 
 @supports (margin-block-start: 1lh) {
-  .accordion.marker-start summary::after {
+  .accordion.marker-start > details > summary::after {
     margin-block-start: max(0px, calc((1lh - var(--accordion-marker-size)) / 2));
   }
 }
 
 /* The panel grows by the marker column alone: summary and panel share the
    same inline inset in every treatment, including .flush. */
-.accordion.marker-start details > summary + * {
+.accordion.marker-start > details > summary + * {
   padding-inline-start: calc(var(--surface-pad) + var(--accordion-marker-column));
 }
 
 /* The alignment padding above is narrower than the list gutter in .flush;
    keep the gutter while letting a padded panel grow past it. */
-.accordion.marker-start details > summary + :is(ul, ol) {
+.accordion.marker-start > details > summary + :is(ul, ol) {
   padding-inline-start: max(2rem, calc(var(--surface-pad) + var(--accordion-marker-column)));
 }
 
 /* The inset is asymmetric here, while --surface-pad carries one inline inset.
    Keep a bleed at the item edges by splitting the two sides; media also needs
    the asymmetric total in its width. */
-.accordion.marker-start details > summary + * > .bleed {
+.accordion.marker-start > details > summary + * > .bleed {
   margin-inline-start: calc((var(--surface-pad) + var(--accordion-marker-column)) * -1);
   margin-inline-end: calc(var(--surface-pad) * -1);
 }
 
-.accordion.marker-start details > summary + * > :where(img, picture, video, canvas, svg).bleed {
+.accordion.marker-start > details > summary + * > :where(img, picture, video, canvas, svg).bleed {
   inline-size: calc(100% + var(--surface-pad) * 2 + var(--accordion-marker-column));
 }
 

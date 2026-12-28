@@ -60,6 +60,25 @@
     <details open><summary>Flush marker list</summary><ul><li>Item</li></ul></details>
   </div>
 
+  <div id="marker-start-item-size" class="accordion marker-start">
+    <details open style="--accordion-marker-size: 2rem">
+      <summary>Large marker title</summary>
+      <p>Aligned large marker panel</p>
+    </details>
+  </div>
+
+  <div id="marker-start-nested" class="accordion marker-start">
+    <details open>
+      <summary>Outer marker title</summary>
+      <div>
+        <div class="accordion">
+          <details><summary>Nested closed title</summary><p>Nested closed panel</p></details>
+          <details open><summary>Nested open title</summary><p>Nested aligned panel</p></details>
+        </div>
+      </div>
+    </details>
+  </div>
+
   <div id="marker-start-wrap" class="accordion marker-start" style="inline-size: 14rem">
     <details open>
       <summary>A marker-start title long enough to wrap over several lines</summary>

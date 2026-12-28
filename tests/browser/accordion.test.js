@@ -137,6 +137,51 @@ it("marker-start leads the title, follows the writing direction, and aligns the 
   );
 });
 
+it("marker-start follows per-item marker size without leaking into nested accordions", async () => {
+  await withBrowserPage(
+    fixtureUrl(FIXTURE),
+    async (view) => {
+      await view.cdp("DOM.enable");
+      const { root } = await view.cdp("DOM.getDocument", { depth: -1 });
+      const result = await view.evaluate(`(() => {
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const textRects = (selector) => {
+          const range = document.createRange();
+          range.selectNodeContents(document.querySelector(selector));
+          return [...range.getClientRects()].filter((rect) => rect.width > 0);
+        };
+        const nestedPanel = document.querySelector("#marker-start-nested .accordion details[open] > summary + *");
+        const nestedPanelStyle = getComputedStyle(nestedPanel);
+        return {
+          itemSummaryLeft: textRects("#marker-start-item-size summary")[0].left,
+          itemPanelLeft: textRects("#marker-start-item-size p")[0].left,
+          nestedClosedSummaryRight: textRects("#marker-start-nested .accordion details:not([open]) summary")[0].right,
+          nestedClosedTransform: getComputedStyle(
+            document.querySelector("#marker-start-nested .accordion details:not([open]) summary"),
+            "::after",
+          ).transform,
+          nestedPanelStart: parseFloat(nestedPanelStyle.paddingInlineStart) / rem,
+          nestedPanelEnd: parseFloat(nestedPanelStyle.paddingInlineEnd) / rem,
+        };
+      })()`);
+      const itemMarker = await pseudoRect(view, root.nodeId, "#marker-start-item-size summary");
+      const nestedClosedMarker = await pseudoRect(
+        view,
+        root.nodeId,
+        "#marker-start-nested .accordion details:not([open]) summary",
+      );
+
+      expect(Math.abs(result.itemPanelLeft - result.itemSummaryLeft)).toBeLessThanOrEqual(0.5);
+      expect(itemMarker.right - itemMarker.left).toBeGreaterThan(31);
+      expect(itemMarker.right - itemMarker.left).toBeLessThan(33);
+      expect(angle(result.nestedClosedTransform)).toBe(0);
+      expect(nestedClosedMarker.left).toBeGreaterThanOrEqual(result.nestedClosedSummaryRight);
+      expect(result.nestedPanelStart).toBe(result.nestedPanelEnd);
+    },
+    { artifactName: "accordion-marker-start-scope" },
+  );
+});
+
 it("marker-start composes with separated cards, RTL wrapping, and a custom icon", async () => {
   await withBrowserPage(
     fixtureUrl(FIXTURE),
