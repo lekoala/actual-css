@@ -15,7 +15,10 @@ const it = (name, run) =>
   baseTest(
     name,
     () =>
-      withBrowserPage(fixtureUrl("demo/templates/filter-popover.html"), run, { sourceCss: true }),
+      withBrowserPage(fixtureUrl("demo/templates/filter-popover.html"), run, {
+        sourceCss: true,
+        mediaFeatures: [{ name: "prefers-reduced-motion", value: "no-preference" }],
+      }),
     60_000,
   );
 
@@ -28,6 +31,50 @@ async function open(view, id) {
   await clickSelector(view, trigger(id));
   await waitForBrowser(view, `${query(`#${id}`)}.matches(":popover-open")`);
 }
+
+it("groups choices and actions more tightly than panel sections", async (view) => {
+  await open(view, "availability");
+  const { section, choices, actions, withStatus, withoutStatus } = await view.evaluate(`(() => {
+    const panel = ${query("#availability")};
+    const gap = el => parseFloat(getComputedStyle(el).gap);
+    const header = panel.querySelector("header");
+    const withStatus = header.offsetHeight;
+    header.querySelector("[data-dirty]").remove();
+    return {
+      section: gap(panel),
+      choices: gap(panel.querySelector("fieldset")),
+      actions: gap(panel.querySelector("footer")),
+      withStatus,
+      withoutStatus: header.offsetHeight,
+    };
+  })()`);
+  expect(choices).toBeLessThan(section);
+  expect(actions).toBeLessThan(section);
+  expect(withStatus).toBe(withoutStatus);
+});
+
+it("keeps the panel anchored throughout the exit fade", async (view) => {
+  await open(view, "availability");
+  const panel = query("#availability");
+  await waitForBrowser(view, `getComputedStyle(${panel}).opacity === "1"`);
+  const { before, closing, opacity } = await view.evaluate(`(() => {
+    const panel = ${panel};
+    const position = () => {
+      const { x, y } = panel.getBoundingClientRect();
+      return [x, y];
+    };
+    const before = position();
+    panel.hidePopover();
+    // Sample all three transitions together while the panel is still painted.
+    for (const animation of panel.getAnimations()) {
+      animation.currentTime = animation.effect.getComputedTiming().duration / 2;
+    }
+    return { before, closing: position(), opacity: Number(getComputedStyle(panel).opacity) };
+  })()`);
+  expect(opacity).toBeGreaterThan(0);
+  expect(opacity).toBeLessThan(1);
+  expect(closing).toEqual(before);
+});
 
 it("applies a draft and clears it without changing the applied count until Apply", async (view) => {
   const panel = query("#format");

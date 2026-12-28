@@ -85,6 +85,10 @@ with document coordinates (and may write `--available-height` and
 fallback when Actual owns the lifecycle too. A bare `[popover]` without
 `.flyout` or `.tooltip` keeps its platform appearance.
 
+For CSS anchor positioning, put placement rules on the panel itself, as in the
+[filter popover](../patterns/filter-popover.md). The panel stays visible during
+the exit fade after `:popover-open` stops matching.
+
 Native `popover="auto"` supports Escape and outside clicks. For control over
 inside clicks or focus leaving the panel, use [Actual’s dismissal options](#automatic-closing).
 Both paths keep the panel in its original DOM location, so it inherits the

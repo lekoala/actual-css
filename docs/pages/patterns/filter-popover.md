@@ -29,7 +29,7 @@ options needing remote search or virtualization, use a dedicated headless
   Format <span class="badge count" hidden></span>
 </button>
 
-<form class="flyout scrollable" id="format" popover aria-labelledby="format-title">
+<form class="flyout scrollable tight catalog-filter" id="format" popover aria-labelledby="format-title">
   <header><strong id="format-title">Format</strong></header>
   <fieldset class="field-group flush stack">
     <legend>Workshop format</legend>
@@ -50,6 +50,9 @@ keeps each draft separate from the applied criteria. Clear restores the draft
 defaults; Apply commits the draft and closes the panel. Dismissing the panel
 without applying leaves the results unchanged. Searching Topics only narrows
 the visible options; the selection count tells you when checked options are hidden.
+
+Use `.tight` on the form to bring options and actions closer together without
+shrinking controls. Set `gap` on the panel for the space between sections.
 
 ### Trigger states
 

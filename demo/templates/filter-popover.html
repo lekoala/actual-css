@@ -12,18 +12,17 @@
       padding-block: clamp(2rem, 6vw, 5rem);
     }
 
-    .catalog-filter {
+    /* Keep placement through the exit fade, after :popover-open stops matching. */
+    .catalog-filter[popover] {
       --flyout-inline-size: 19rem;
       --flyout-pad: var(--space-30);
-    }
-
-    .catalog-filter:popover-open {
+      gap: var(--flyout-pad);
       inset: 0;
       margin: auto;
     }
 
     @supports (position-area: block-end span-inline-end) {
-      .catalog-filter:popover-open {
+      .catalog-filter[popover] {
         inset: auto;
         margin: var(--space-10) 0;
         position-area: block-end span-inline-end;
@@ -37,6 +36,10 @@
       inset: 0;
       margin: auto;
       justify-self: normal;
+    }
+
+    .catalog-filter > footer {
+      padding: 0;
     }
 
     .catalog-filter [data-dirty] {
@@ -62,8 +65,8 @@
       <button class="btn outline" type="button" popovertarget="format">
         Format <span class="badge primary count" hidden></span>
       </button>
-      <form class="flyout scrollable catalog-filter" id="format" popover="auto" aria-labelledby="format-title">
-        <header class="stack compact">
+      <form class="flyout scrollable tight catalog-filter" id="format" popover="auto" aria-labelledby="format-title">
+        <header>
           <strong id="format-title">Format</strong>
           <p class="muted" role="status" data-dirty></p>
         </header>
@@ -82,8 +85,8 @@
       <button class="btn outline" type="button" popovertarget="price">
         Price <span class="badge primary count" hidden></span>
       </button>
-      <form class="flyout scrollable catalog-filter" id="price" popover="auto" aria-labelledby="price-title">
-        <header class="stack compact">
+      <form class="flyout scrollable tight catalog-filter" id="price" popover="auto" aria-labelledby="price-title">
+        <header>
           <strong id="price-title">Price</strong>
           <p class="muted" role="status" data-dirty></p>
         </header>
@@ -104,8 +107,8 @@
       <button class="btn outline" type="button" popovertarget="availability">
         Availability <span class="badge primary count" hidden></span>
       </button>
-      <form class="flyout scrollable catalog-filter" id="availability" popover="auto" aria-labelledby="availability-title">
-        <header class="stack compact">
+      <form class="flyout scrollable tight catalog-filter" id="availability" popover="auto" aria-labelledby="availability-title">
+        <header>
           <strong id="availability-title">Availability</strong>
           <p class="muted" role="status" data-dirty></p>
         </header>
@@ -124,8 +127,8 @@
       <button class="btn outline" type="button" popovertarget="topics">
         Topics <span class="badge primary count" hidden></span>
       </button>
-      <form class="flyout scrollable catalog-filter" id="topics" popover="auto" aria-labelledby="topics-title">
-        <header class="stack compact">
+      <form class="flyout scrollable tight catalog-filter" id="topics" popover="auto" aria-labelledby="topics-title">
+        <header>
           <strong id="topics-title">Topics</strong>
           <p class="muted" role="status" data-dirty></p>
         </header>
