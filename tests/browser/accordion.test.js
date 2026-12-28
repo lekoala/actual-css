@@ -89,6 +89,7 @@ it("marker-start leads the title, follows the writing direction, and aligns the 
           panelLeft: textRects("#marker-start details[open] p")[0].left,
           rtlSummaryRight: textRects("#marker-start-rtl summary")[0].right,
           rtlPanelRight: textRects("#marker-start-rtl p")[0].right,
+          mixedSummaryRight: textRects("#marker-start-mixed summary")[0].right,
           flushSummaryLeft: textRects("#marker-start-flush summary")[0].left,
           flushPanelLeft: textRects("#marker-start-flush p")[0].left,
           flushListStart:
@@ -96,6 +97,7 @@ it("marker-start leads the title, follows the writing direction, and aligns the 
           openTransform: transformOf("#marker-start details[open] summary"),
           closedTransform: transformOf("#marker-start details:not([open]) summary"),
           rtlClosedTransform: transformOf("#marker-start-rtl summary"),
+          mixedClosedTransform: transformOf("#marker-start-mixed summary"),
           customOpenTransform: transformOf("#marker-start-custom details[open] summary"),
           customClosedTransform: transformOf("#marker-start-custom details:not([open]) summary"),
           wrapLineCount: textRects("#marker-start-wrap summary").length,
@@ -108,6 +110,7 @@ it("marker-start leads the title, follows the writing direction, and aligns the 
       })()`);
       const openMarker = await pseudoRect("#marker-start details[open] summary");
       const rtlMarker = await pseudoRect("#marker-start-rtl summary");
+      const mixedMarker = await pseudoRect("#marker-start-mixed summary");
       const wrapMarker = await pseudoRect("#marker-start-wrap summary");
       const angle = (matrix) => {
         const [a, b] = matrix.match(/-?[\d.e-]+/g).map(Number);
@@ -117,10 +120,12 @@ it("marker-start leads the title, follows the writing direction, and aligns the 
       expect(angle(result.openTransform)).toBe(0);
       expect(angle(result.closedTransform)).toBe(-90);
       expect(angle(result.rtlClosedTransform)).toBe(90);
+      expect(angle(result.mixedClosedTransform)).toBe(90);
       expect(angle(result.customOpenTransform)).toBe(45);
       expect(angle(result.customClosedTransform)).toBe(10);
       expect(openMarker.right).toBeLessThanOrEqual(result.summaryLeft);
       expect(rtlMarker.left).toBeGreaterThanOrEqual(result.rtlSummaryRight);
+      expect(mixedMarker.left).toBeGreaterThanOrEqual(result.mixedSummaryRight);
       expect(Math.abs(result.panelLeft - result.summaryLeft)).toBeLessThanOrEqual(0.5);
       expect(Math.abs(result.rtlPanelRight - result.rtlSummaryRight)).toBeLessThanOrEqual(0.5);
       expect(Math.abs(result.flushPanelLeft - result.flushSummaryLeft)).toBeLessThanOrEqual(0.5);

@@ -168,12 +168,17 @@
    fallback-only so a theme or application rotation wins over these directional
    defaults instead of losing to the variant's specificity. */
 .accordion.marker-start {
-  --accordion-marker-closed-default: -90deg;
   --accordion-marker-open-default: 0deg;
   --accordion-marker-column: calc(var(--accordion-marker-size) + var(--space-30));
 }
 
-.accordion.marker-start:dir(rtl) {
+/* Direction belongs to the summary, not the group: a mixed-direction title
+   keeps the marker pointing toward its own text. */
+.accordion.marker-start summary {
+  --accordion-marker-closed-default: -90deg;
+}
+
+.accordion.marker-start summary:dir(rtl) {
   --accordion-marker-closed-default: 90deg;
 }
 
