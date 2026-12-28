@@ -13,9 +13,12 @@
  * empty. A malformed condition, or a field the form does not have, warns and
  * leaves the element visible.
  *
- * The form dispatches actual:visible-change ({ form }) after controls were
- * enabled or disabled. The module owns `hidden` on the element. It reacts to input and change:
- * code that sets a value dispatches one of them.
+ * The module owns `hidden` on the element. It reacts to input and change: code
+ * that sets a value dispatches one of them. The form dispatches
+ * actual:visible-change ({ form }) after controls were enabled or disabled.
+ *
+ * Accepted limit: the form structure is stable. Insertions are followed, moved
+ * controls and removed sources are not.
  */
 
 import enhance from "./enhance.js";

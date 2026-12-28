@@ -60,8 +60,12 @@ code, dispatch `change` on the control. The form dispatches
 `actual:visible-change` with `{ form }` after controls were enabled or
 disabled.
 
-Inserted fields are picked up on their own. After moving or removing a field
-from code, dispatch `change` on a control of the form.
+## Limits
+
+The module expects the structure of the form to be stable. Inserted fields and
+replaced forms are picked up, but moving a field in or out of a part, removing
+the field a condition reads, or editing `data-visible-when` afterwards is not
+supported. Render the form again instead.
 
 ## First render
 
