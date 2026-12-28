@@ -27,11 +27,34 @@ const harness = `
       reject(new DOMException("Aborted", "AbortError"));
     });
   });
+  const responseInit = {
+    status: 200,
+    headers: { "Content-Type": "text/html; charset=utf-8" },
+  };
   window.replyAt = (index, body) => {
-    calls[index].resolve(new Response(body, {
-      status: 200,
-      headers: { "Content-Type": "text/html; charset=utf-8" },
-    }));
+    calls[index].resolve(new Response(body, responseInit));
+  };
+  // A held body starts when the response reader asks for it and finishes only
+  // when the test closes it, making overlapping reads deterministic.
+  window.replyHeldAt = (index, body, key) => {
+    let controller;
+    let read = false;
+    const stream = new ReadableStream({
+      start(next) {
+        controller = next;
+      },
+      pull() {
+        if (read) return;
+        read = true;
+        window[key + "Read"] = true;
+        controller.enqueue(new TextEncoder().encode(body));
+      },
+    });
+    window[key] = () => {
+      controller.close();
+      delete window[key];
+    };
+    calls[index].resolve(new Response(stream, responseInit));
   };
   window.events = [];
   for (const name of ["actual:ajax-start", "actual:ajax-response", "actual:ajax-error"]) {
@@ -191,9 +214,15 @@ it("resolves the target again when an ancestor changes while reading the body", 
     expect(await view.evaluate("calls.length")).toBe(2);
 
     await view.evaluate(`(() => {
-      replyAt(1, ${JSON.stringify(panelAnswer("a open", "b open"))});
-      replyAt(0, ${JSON.stringify(sheetAnswer("a done", "b open"))});
+      window.originalA = document.getElementById("tick-a");
+      replyHeldAt(1, ${JSON.stringify(panelAnswer("a open", "b open"))}, "panelBody");
+      replyHeldAt(0, ${JSON.stringify(sheetAnswer("a done", "b open"))}, "tickBody");
     })()`);
+    await waitForBrowser(view, `panelBodyRead === true && tickBodyRead === true`);
+
+    await view.evaluate("panelBody()");
+    await waitForBrowser(view, `document.getElementById("tick-a") !== originalA`);
+    await view.evaluate("tickBody()");
     await waitForBrowser(view, `document.getElementById("tick-a-save")?.textContent === "a done"`);
   });
 });
