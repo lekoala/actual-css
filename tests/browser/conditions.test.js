@@ -90,6 +90,48 @@ it("a hidden field drops its validation error", async () => {
   });
 });
 
+it("a hidden custom-rule error does not block the corrected reopened field", async () => {
+  await withForm(async (view) => {
+    await clickSelector(view, "#company");
+    await view.evaluate(`byId("plan").dataset.validationRules = "digits", write("plan", "abc")`);
+    await clickSelector(view, "#submit");
+    expect(await view.evaluate(`byId("plan").validity.customError`)).toBe(true);
+
+    await clickSelector(view, "#personal");
+    expect(await view.evaluate(`byId("plan").hasAttribute("aria-invalid")`)).toBe(false);
+
+    await clickSelector(view, "#company");
+    await view.evaluate(`write("company-name", "ACME"), write("plan", "123")`);
+    expect(await view.evaluate(`byId("plan").validity.customError`)).toBe(false);
+    await clickSelector(view, "#submit");
+    expect(await view.evaluate("sent")).toEqual([
+      { "registration[type]": "company", company: "ACME", country: "FR", plan: "123" },
+    ]);
+  });
+});
+
+it("a hidden foreign error keeps its cause but not its feedback", async () => {
+  await withForm(async (view) => {
+    await clickSelector(view, "#company");
+    await view.evaluate(`byId("plan").setAttribute("aria-describedby", "plan-error"),
+      byId("plan").insertAdjacentHTML("afterend", '<span id="plan-error" data-field-error></span>'),
+      byId("plan").setCustomValidity("Choose a valid date.")`);
+    await clickSelector(view, "#submit");
+    expect(await view.evaluate(`byId("plan-error").textContent`)).toBe("Choose a valid date.");
+
+    await clickSelector(view, "#personal");
+    expect(await view.evaluate(`byId("plan").validity.customError`)).toBe(true);
+    expect(await view.evaluate(`byId("plan").hasAttribute("aria-invalid")`)).toBe(false);
+    expect(await view.evaluate(`byId("plan-error").textContent`)).toBe("");
+
+    await clickSelector(view, "#company");
+    await view.evaluate(`write("company-name", "ACME")`);
+    await clickSelector(view, "#submit");
+    expect(await view.evaluate("sent")).toEqual([]);
+    expect(await view.evaluate(`byId("plan-error").textContent`)).toBe("Choose a valid date.");
+  });
+});
+
 // The parts can also change without an input event reaching validation.
 for (const [path, act] of [
   ["change", `byId("company").dispatchEvent(new Event("change", { bubbles: true }))`],

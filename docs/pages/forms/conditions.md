@@ -67,6 +67,10 @@ replaced forms are picked up, but moving a field in or out of a part, removing
 the field a condition reads, or editing `data-visible-when` afterwards is not
 supported. Render the form again instead.
 
+A control placed in a conditional part must belong to the form that contains
+the part. Do not point its `form` attribute at another form: later visibility
+changes do not synchronize that other form.
+
 ## First render
 
 Render `hidden` on a part whose condition does not hold yet, so it does not
