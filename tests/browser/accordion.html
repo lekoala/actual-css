@@ -7,6 +7,10 @@
   <link rel="stylesheet" href="../../src/css/actual.full.css">
   <style>
     * { transition-duration: 0s !important; }
+    .custom-turn {
+      --accordion-marker-closed-rotate: 10deg;
+      --accordion-marker-open-rotate: 45deg;
+    }
   </style>
 </head>
 <body>
@@ -25,6 +29,34 @@
   <div id="flush-rtl" class="accordion flush" dir="rtl">
     <details open><summary>Ul</summary><ul><li>Item</li></ul></details>
     <details open><summary>Ol</summary><ol><li>Item</li></ol></details>
+  </div>
+
+  <div id="marker-start" class="accordion marker-start">
+    <details open><summary>Open marker title</summary><p>Aligned panel text</p></details>
+    <details><summary>Closed marker title</summary><p>Panel text</p></details>
+  </div>
+
+  <div id="marker-start-rtl" class="accordion marker-start" dir="rtl">
+    <details><summary>Closed marker title</summary><p>Panel text</p></details>
+  </div>
+
+  <div class="custom-turn">
+    <div id="marker-start-custom" class="accordion marker-start">
+      <details open><summary>Open custom turn</summary><p>Panel text</p></details>
+      <details><summary>Closed custom turn</summary><p>Panel text</p></details>
+    </div>
+  </div>
+
+  <div id="marker-start-flush" class="accordion flush marker-start">
+    <details open><summary>Flush marker title</summary><p>Aligned flush panel</p></details>
+    <details open><summary>Flush marker list</summary><ul><li>Item</li></ul></details>
+  </div>
+
+  <div id="marker-start-wrap" class="accordion marker-start" style="inline-size: 14rem">
+    <details open>
+      <summary>A marker-start title long enough to wrap over several lines</summary>
+      <p>Panel text</p>
+    </details>
   </div>
 </body>
 </html>

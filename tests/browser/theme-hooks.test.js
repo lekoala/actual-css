@@ -2,7 +2,7 @@
  * Hooks a theme sets to change component behaviour: --btn-shadow (a resting
  * elevation the solid hover overlay must compose with, not replace),
  * --finish, --shadow-control and --shadow-inset, and the accordion marker
- * glyph and open turn.
+ * glyph and closed/open turns.
  */
 import { expect } from "bun:test";
 import { fixtureUrl, waitForBrowser } from "../../scripts/utils/browser.js";
@@ -254,7 +254,7 @@ it("turns the accordion marker by its hook and swaps its glyph", async () => {
 
     expect(Math.abs(angle(marker.chevronOpen.transform))).toBe(180);
     expect(angle(marker.plusOpen.transform)).toBe(45);
-    expect(marker.plusClosed.transform).toBe("none");
+    expect(angle(marker.plusClosed.transform)).toBe(10);
     expect(marker.plusOpen.mask).not.toBe(marker.chevronOpen.mask);
     expect(marker.plusOpen.mask).toBe(marker.plusClosed.mask);
   });

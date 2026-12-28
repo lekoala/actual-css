@@ -1,9 +1,11 @@
 /*
  * Real-browser accordion panel contract, driven over Bun.WebView.
  *
- * .flush zeroes the panel's inline padding at a higher specificity than the
- * list gutter, so a list panel lost its gutter and its markers hung outside
- * the panel. Only computed padding in a real cascade shows the clash.
+ * .flush zeroes the panel's inline inset, but a list panel still needs its
+ * marker gutter in every treatment and writing direction. Only computed
+ * padding in a real cascade shows that clash.
+ * marker-start also reads pseudo-element geometry through CDP: rotation,
+ * first-line alignment, and the panel's alignment under the summary text.
  */
 import { expect, test } from "bun:test";
 import { browserAvailable, fixtureUrl, withBrowserPage } from "../../scripts/utils/browser.js";
@@ -47,5 +49,85 @@ it("a list panel keeps its marker gutter in default, flush and RTL flush", async
       }
     },
     { artifactName: "accordion-list-gutter" },
+  );
+});
+
+it("marker-start leads the title, follows the writing direction, and aligns the panel", async () => {
+  await withBrowserPage(
+    fixtureUrl(FIXTURE),
+    async (view) => {
+      await view.cdp("DOM.enable");
+      const { root } = await view.cdp("DOM.getDocument", { depth: -1 });
+      const pseudoRect = async (selector) => {
+        const { nodeId } = await view.cdp("DOM.querySelector", { nodeId: root.nodeId, selector });
+        const { node } = await view.cdp("DOM.describeNode", { nodeId, depth: 1 });
+        const pseudo = node.pseudoElements?.find((child) => child.pseudoType === "after");
+        const { quads } = await view.cdp("DOM.getContentQuads", { nodeId: pseudo.nodeId });
+        const quad = quads[0];
+        const xs = quad.filter((_, index) => index % 2 === 0);
+        const ys = quad.filter((_, index) => index % 2 === 1);
+        const left = Math.min(...xs);
+        const right = Math.max(...xs);
+        const top = Math.min(...ys);
+        const bottom = Math.max(...ys);
+        return { left, right, top, bottom, centerY: (top + bottom) / 2 };
+      };
+
+      const result = await view.evaluate(`(() => {
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const textRects = (selector) => {
+          const range = document.createRange();
+          range.selectNodeContents(document.querySelector(selector));
+          return [...range.getClientRects()].filter((rect) => rect.width > 0);
+        };
+        const transformOf = (selector) => getComputedStyle(document.querySelector(selector), "::after").transform;
+        const wrapSummary = document.querySelector("#marker-start-wrap summary");
+        const wrapStyle = getComputedStyle(wrapSummary);
+        const wrapBox = wrapSummary.getBoundingClientRect();
+        return {
+          summaryLeft: textRects("#marker-start details[open] summary")[0].left,
+          panelLeft: textRects("#marker-start details[open] p")[0].left,
+          rtlSummaryRight: textRects("#marker-start-rtl summary")[0].right,
+          rtlPanelRight: textRects("#marker-start-rtl p")[0].right,
+          flushSummaryLeft: textRects("#marker-start-flush summary")[0].left,
+          flushPanelLeft: textRects("#marker-start-flush p")[0].left,
+          flushListStart:
+            parseFloat(getComputedStyle(document.querySelector("#marker-start-flush ul")).paddingInlineStart) / rem,
+          openTransform: transformOf("#marker-start details[open] summary"),
+          closedTransform: transformOf("#marker-start details:not([open]) summary"),
+          rtlClosedTransform: transformOf("#marker-start-rtl summary"),
+          customOpenTransform: transformOf("#marker-start-custom details[open] summary"),
+          customClosedTransform: transformOf("#marker-start-custom details:not([open]) summary"),
+          wrapLineCount: textRects("#marker-start-wrap summary").length,
+          wrapFirstLineCenter:
+            wrapBox.top +
+            parseFloat(wrapStyle.borderTopWidth) +
+            parseFloat(wrapStyle.paddingTop) +
+            parseFloat(wrapStyle.lineHeight) / 2,
+        };
+      })()`);
+      const openMarker = await pseudoRect("#marker-start details[open] summary");
+      const rtlMarker = await pseudoRect("#marker-start-rtl summary");
+      const wrapMarker = await pseudoRect("#marker-start-wrap summary");
+      const angle = (matrix) => {
+        const [a, b] = matrix.match(/-?[\d.e-]+/g).map(Number);
+        return Math.round((Math.atan2(b, a) * 180) / Math.PI);
+      };
+
+      expect(angle(result.openTransform)).toBe(0);
+      expect(angle(result.closedTransform)).toBe(-90);
+      expect(angle(result.rtlClosedTransform)).toBe(90);
+      expect(angle(result.customOpenTransform)).toBe(45);
+      expect(angle(result.customClosedTransform)).toBe(10);
+      expect(openMarker.right).toBeLessThanOrEqual(result.summaryLeft);
+      expect(rtlMarker.left).toBeGreaterThanOrEqual(result.rtlSummaryRight);
+      expect(Math.abs(result.panelLeft - result.summaryLeft)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(result.rtlPanelRight - result.rtlSummaryRight)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(result.flushPanelLeft - result.flushSummaryLeft)).toBeLessThanOrEqual(0.5);
+      expect(result.flushListStart).toBe(2);
+      expect(result.wrapLineCount).toBeGreaterThan(1);
+      expect(Math.abs(wrapMarker.centerY - result.wrapFirstLineCenter)).toBeLessThanOrEqual(1);
+    },
+    { artifactName: "accordion-marker-start" },
   );
 });

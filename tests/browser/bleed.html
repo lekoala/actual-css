@@ -49,6 +49,18 @@
     </details>
   </div>
 
+  <!-- Marker start pads asymmetrically; both structural and media bleeds
+       still reach the item edges. -->
+  <div id="marker-start" class="accordion marker-start">
+    <details open>
+      <summary>Only</summary>
+      <div>
+        <svg class="bleed media" viewBox="0 0 10 1" aria-hidden="true"></svg>
+        <div class="bleed last">Bottom band</div>
+      </div>
+    </details>
+  </div>
+
   <!-- A band that is not header/footer/figure pads itself from --bleed-pad. -->
   <article id="card" class="card" style="--card-pad: 24px">
     <p>Body.</p>

@@ -2,8 +2,13 @@
 
 ## [Unreleased]
 ### Added
+- `.accordion.marker-start`: disclosure marker before the summary text, with the panel aligned under it.
+- `--accordion-marker-closed-rotate`: accordion marker rotation when closed.
 - Docs: Lightbox pattern, a recipe with its demo that opens links to images full screen from `.modal` and `.scroll-snap`.
 - Docs: Tour pattern, a recipe with its demo that points at elements of a page step by step from `.modal` and CSS anchor positioning.
+
+### Changed
+- `--accordion-marker-open-rotate` is fallback-only, so a container can set it for every accordion.
 
 ## [0.26.0] - 2026-12-26
 ### Added
