@@ -323,6 +323,81 @@ test("clearing a server-rendered error before enhancement does not keep its text
   expect(document.querySelector("#error").textContent).toBe("");
 });
 
+test("a foreign custom error keeps its owner and message", async () => {
+  await loadValidation(`
+    <form data-enhance="validation">
+      <input name="date" aria-describedby="date-error">
+      <span class="field-error" id="date-error"></span>
+    </form>
+  `);
+  const form = document.querySelector("form");
+  const input = form.querySelector("input");
+  const error = document.querySelector("#date-error");
+
+  input.setCustomValidity("Choose a valid date.");
+  input.setAttribute("aria-invalid", "true");
+  inputValue(input, "31/02/1990");
+
+  expect(input.validity.customError).toBe(true);
+  expect(input.validationMessage).toBe("Choose a valid date.");
+  expect(input.getAttribute("aria-invalid")).toBe("true");
+  expect(error.textContent).toBe("Choose a valid date.");
+
+  form.requestSubmit();
+  expect(input.validationMessage).toBe("Choose a valid date.");
+  expect(error.textContent).toBe("Choose a valid date.");
+
+  input.setCustomValidity("");
+  input.removeAttribute("aria-invalid");
+  inputValue(input, "1990-02-28");
+  expect(input.validity.customError).toBe(false);
+  expect(input.hasAttribute("aria-invalid")).toBe(false);
+  expect(error.textContent).toBe("");
+});
+
+test("a reset does not clear a foreign custom error", async () => {
+  await loadValidation(`
+    <form data-enhance="validation">
+      <input name="date" aria-describedby="date-error">
+      <span class="field-error" id="date-error"></span>
+    </form>
+  `);
+  const form = document.querySelector("form");
+  const input = form.querySelector("input");
+  const error = document.querySelector("#date-error");
+
+  input.setCustomValidity("Choose a valid date.");
+  form.requestSubmit();
+  expect(error.textContent).toBe("Choose a valid date.");
+
+  form.reset();
+  expect(input.validity.customError).toBe(true);
+  expect(input.validationMessage).toBe("Choose a valid date.");
+  expect(input.getAttribute("aria-invalid")).toBe("true");
+  expect(error.textContent).toBe("Choose a valid date.");
+});
+
+test("a foreign error can replace a validation-owned custom error", async () => {
+  await loadValidation(`
+    <form data-enhance="validation">
+      <input name="code" value="abc" data-validation-rules="digits" aria-describedby="code-error">
+      <span class="field-error" id="code-error"></span>
+    </form>
+  `);
+  const form = document.querySelector("form");
+  const input = form.querySelector("input");
+  const error = document.querySelector("#code-error");
+
+  form.requestSubmit();
+  expect(input.validity.customError).toBe(true);
+  expect(error.textContent).toBe("");
+
+  input.setCustomValidity("Choose a valid date.");
+  inputValue(input, "abcd");
+  expect(input.validationMessage).toBe("Choose a valid date.");
+  expect(error.textContent).toBe("Choose a valid date.");
+});
+
 test("custom rule identifiers do not become error messages", async () => {
   await loadValidation(`
     <form data-enhance="validation">

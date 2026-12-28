@@ -34,6 +34,29 @@ const warnedRules = new WeakMap();
 const authorMessages = new WeakMap();
 // An invalid control has null for client feedback or a string for server feedback.
 const errors = new WeakMap();
+// The last custom validity message written by this module. Native validity has
+// no owner marker, so a foreign component's message is recognized by mismatch.
+const ownedCustomValidity = new WeakMap();
+
+function writeCustomValidity(el, message) {
+  el.setCustomValidity(message);
+  if (message) ownedCustomValidity.set(el, message);
+  else ownedCustomValidity.delete(el);
+}
+
+function clearOwnedCustomValidity(el) {
+  const owned = ownedCustomValidity.get(el);
+  if (owned === undefined) return;
+  ownedCustomValidity.delete(el);
+  // Another component may have replaced the message since validation wrote it.
+  if (el.validity?.customError && el.validationMessage === owned) el.setCustomValidity("");
+}
+
+function hasForeignCustomError(el) {
+  if (!el.validity?.customError) return false;
+  const owned = ownedCustomValidity.get(el);
+  return owned === undefined || el.validationMessage !== owned;
+}
 
 function validDateParts(year, month, day) {
   if (month < 1 || month > 12 || day < 1) return false;
@@ -199,7 +222,14 @@ function syncFieldDangerState(el) {
 
 function checkRules(el) {
   if (hasServerError(el)) return false;
-  el.setCustomValidity("");
+  if (hasForeignCustomError(el)) {
+    // The foreign error is the cause now; validation-owned markers from an
+    // earlier failure are stale and must not outlive it.
+    ownedCustomValidity.delete(el);
+    delete el.dataset.validationErrors;
+    return false;
+  }
+  clearOwnedCustomValidity(el);
   delete el.dataset.validationErrors;
 
   const nativeValid = el.checkValidity();
@@ -225,7 +255,7 @@ function checkRules(el) {
   }
 
   if (!failed.length) return nativeValid;
-  if (nativeValid) el.setCustomValidity(errorMessage(errorEl(el)).trim() || "Invalid value.");
+  if (nativeValid) writeCustomValidity(el, errorMessage(errorEl(el)).trim() || "Invalid value.");
   el.dataset.validationErrors = failed.join(",");
   return false;
 }
@@ -253,7 +283,7 @@ function errorMessage(error, render) {
     '[aria-invalid="true"][aria-describedby]',
   )) {
     if (errorEl(peer) !== error) continue;
-    if (!errors.has(peer) && author === undefined) {
+    if (!errors.has(peer) && author === undefined && !hasForeignCustomError(peer)) {
       errors.set(peer, error.textContent);
       hydrated = true;
     }
@@ -275,7 +305,8 @@ function errorMessage(error, render) {
 const hasServerError = (el) => errors.get(el) != null;
 
 function nativeMessage(el) {
-  return el.validity?.customError ? "" : el.validationMessage || "";
+  if (!el.validity?.customError) return el.validationMessage || "";
+  return hasForeignCustomError(el) ? el.validationMessage || "" : "";
 }
 
 function markInvalid(el) {
@@ -291,9 +322,12 @@ function markInvalid(el) {
 }
 
 function markValid(el) {
+  // A foreign custom error is still the field's state; its owner clears it,
+  // then the next validation pass removes the feedback validation added.
+  if (hasForeignCustomError(el)) return;
   const error = errorEl(el);
   errorMessage(error);
-  if (hasServerError(el)) el.setCustomValidity("");
+  clearOwnedCustomValidity(el);
   errors.delete(el);
   el.removeAttribute("aria-invalid");
   delete el.dataset.validationErrors;
@@ -304,7 +338,11 @@ function markValid(el) {
 function hydrateServerErrors(form) {
   for (const el of formElements(form)) {
     if (ignoreField(el)) continue;
-    if (el.getAttribute("aria-invalid") === "true" && errors.get(el) !== null) {
+    if (
+      el.getAttribute("aria-invalid") === "true" &&
+      errors.get(el) !== null &&
+      !hasForeignCustomError(el)
+    ) {
       const error = errorEl(el);
       errorMessage(error);
       if (!errors.has(el)) errors.set(el, error?.textContent ?? "");
@@ -325,7 +363,8 @@ function validateField(el, trigger) {
   if (trigger === "dependency" && hasServerError(el)) return;
 
   const validationTrigger = el.dataset.validationTrigger || "";
-  const alreadyInvalid = el.getAttribute("aria-invalid") === "true" || el.dataset.validationErrors;
+  const alreadyInvalid =
+    el.getAttribute("aria-invalid") === "true" || el.dataset.validationErrors || errors.has(el);
   const wantsTrigger =
     trigger === "blur" ||
     (trigger === "dependency"
@@ -363,7 +402,6 @@ function clearHidden(form) {
     // The attribute alone: an error the server rendered, never hydrated.
     if (!errors.has(el) && el.getAttribute("aria-invalid") !== "true") continue;
     markValid(el);
-    el.setCustomValidity("");
   }
 }
 
@@ -426,7 +464,6 @@ function connectForm(form) {
       form.classList.remove(WAS_VALIDATED_CLASS);
       for (const el of formElements(form)) {
         if (ignoreField(el)) continue;
-        el.setCustomValidity("");
         markValid(el);
       }
     },
@@ -511,7 +548,7 @@ export class FormValidator {
   static setFieldError(el, message) {
     errorMessage(errorEl(el));
     errors.set(el, message || errors.get(el) || "");
-    el.setCustomValidity(message || "invalid");
+    writeCustomValidity(el, message || "invalid");
     el.dataset.validationErrors = "server";
     markInvalid(el);
   }
@@ -519,7 +556,6 @@ export class FormValidator {
   static clearFieldError(el) {
     delete el.dataset.validationErrors;
     markValid(el);
-    el.setCustomValidity("");
   }
 
   static setErrors(form, errors) {

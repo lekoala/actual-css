@@ -119,6 +119,10 @@ If the server renders `aria-invalid="true"`, the linked text is treated as
 a server error, not as a reusable fallback. Editing the field clears that
 server error and lets native or custom validation take over.
 
+A component that owns `setCustomValidity()`, such as a date picker, keeps its
+error and message. The enhancer does not clear it. An empty error container
+displays that message; author-provided text still takes precedence.
+
 ### Form-level status
 
 The status bar (`actual-css/js/status`) auto-wires to that event: import it and add one status element, and the form's `data-validation-message` appears automatically on invalid submit — no manual listener.
