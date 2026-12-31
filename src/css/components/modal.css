@@ -204,8 +204,8 @@
   flex: none;
 }
 
-:where(dialog).modal.scrollable > form > :not(:is(header, footer)),
-:where(dialog).modal.scrollable > .stack > :not(:is(header, footer)) {
+:where(dialog).modal.scrollable > form > :not(header, footer),
+:where(dialog).modal.scrollable > .stack > :not(header, footer) {
   /* Declared here, not as a :root alias: an inherited alias arrives already
      computed, so a --focus-ring-width override on the dialog would not reach
      it. */

@@ -195,7 +195,7 @@
   flex: none;
 }
 
-.flyout.scrollable > :not(:is(header, footer)) {
+.flyout.scrollable > :not(header, footer) {
   /* Declared here, not as a :root alias: an inherited alias arrives already
      computed, so a --focus-ring-width override on the panel would not reach
      it. */

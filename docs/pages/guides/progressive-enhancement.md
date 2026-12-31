@@ -16,7 +16,7 @@ across Minimal and ships no compatibility layer or polyfill.
 
 | Tier        | Firefox  | Safari  | Chromium |
 | ----------- | -------- | ------- | -------- |
-| Degraded    | 78+      | 15.4+   | 88+      |
+| Degraded    | 84+      | 15.4+   | 88+      |
 | **Minimal** | **125+** | **17+** | **120+** |
 | Recommended | 129+     | 17.5+   | 123+     |
 

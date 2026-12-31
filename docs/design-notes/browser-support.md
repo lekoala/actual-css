@@ -7,7 +7,7 @@ edition labels. Each tier is defined by what it guarantees.
 
 | Actual tier |  Firefox |  Safari | Chromium | Contract                                       |
 | ----------- | -------: | ------: | -------: | ---------------------------------------------- |
-| Degraded    |      78+ |   15.4+ |      88+ | Semantic HTML + core CSS; JS unsupported       |
+| Degraded    |      84+ |   15.4+ |      88+ | Semantic HTML + core CSS; JS unsupported       |
 | **Minimal** | **125+** | **17+** | **120+** | Full supported Actual experience, including JS |
 | Recommended |     129+ |   17.5+ |     123+ | Target experience                              |
 
@@ -27,8 +27,13 @@ dropping Safari versions before March 2022. On those devices WebKit is tied to
 the operating system; desktop Firefox and Chromium update independently, so
 their floors do not follow Safari automatically.
 
+Firefox 84 is the same kind of raise: Firefox 78 is obsolete, and 84 makes
+unprefixed `appearance` and selector lists in `:not()` baseline. Those removals
+delete framework workarounds rather than merely aligning versions. Chromium 88
+remains until a concrete simplification justifies raising it.
+
 Safari 15.4 does not make `:has()`, `@layer`, dynamic viewport units, or native
-`<dialog>` baseline across Degraded: each remains missing from Firefox 78,
+`<dialog>` baseline across Degraded: each remains missing from Firefox 84,
 Chromium 88, or both.
 A capability stays above the floor until every engine in the tier guarantees it.
 

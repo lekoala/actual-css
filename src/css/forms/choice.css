@@ -162,7 +162,6 @@
   background: var(--choice-bg);
   color: var(--choice-mark);
   appearance: none;
-  -webkit-appearance: none;
   cursor: pointer;
 }
 
@@ -228,8 +227,6 @@
   transform: scale(1);
 }
 
-/* Progressive: without :not() selector lists, the normal unchecked border
-   remains visible and the control stays usable. */
 .check:hover:not(:checked, :indeterminate, :disabled),
 .radio:hover:not(:checked, :indeterminate, :disabled) {
   --choice-border: var(--text-subtle);

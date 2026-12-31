@@ -81,7 +81,6 @@
   letter-spacing: calc(var(--otp-cell-size) + var(--otp-gap) - 1ch);
   text-align: start;
   appearance: none;
-  -webkit-appearance: none;
 }
 
 /* iOS paints the native caret outside the clip and can leave it visible

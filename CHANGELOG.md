@@ -3,7 +3,8 @@
 ## [Unreleased]
 
 ### Changed
-- The Degraded browser floor is now Safari 15.4+; the Firefox and Chromium floors are unchanged.
+- The Degraded browser floor is now Firefox 84+ and Safari 15.4+; the Chromium floor is unchanged.
+- Redundant `-webkit-appearance` declarations and `:not(:is(...))` workarounds are removed with the Firefox 84 floor.
 
 ## [0.27.0] - 2026-12-28
 ### Added
