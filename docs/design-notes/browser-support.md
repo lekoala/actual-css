@@ -7,7 +7,7 @@ edition labels. Each tier is defined by what it guarantees.
 
 | Actual tier |  Firefox |  Safari | Chromium | Contract                                       |
 | ----------- | -------: | ------: | -------: | ---------------------------------------------- |
-| Degraded    |      78+ |     14+ |      88+ | Semantic HTML + core CSS; JS unsupported       |
+| Degraded    |      78+ |   15.4+ |      88+ | Semantic HTML + core CSS; JS unsupported       |
 | **Minimal** | **125+** | **17+** | **120+** | Full supported Actual experience, including JS |
 | Recommended |     129+ |   17.5+ |     123+ | Target experience                              |
 
@@ -17,6 +17,20 @@ edition labels. Each tier is defined by what it guarantees.
   including the runtime, is supported from this tier up. The runtime assumes
   modern platform primitives available across the whole tier and ships no
   legacy compatibility layer or polyfill.
+
+A floor is raised case by case, never merely to align versions across engines.
+Two reasons justify it: the old version is obsolete and unmaintained, or the
+higher floor removes a fallback or architectural constraint.
+
+Safari 15.4 keeps devices limited to iOS 15 in the Degraded contract while
+dropping Safari versions before March 2022. On those devices WebKit is tied to
+the operating system; desktop Firefox and Chromium update independently, so
+their floors do not follow Safari automatically.
+
+Safari 15.4 does not make `:has()`, `@layer`, dynamic viewport units, or native
+`<dialog>` baseline across Degraded: each remains missing from Firefox 78,
+Chromium 88, or both.
+A capability stays above the floor until every engine in the tier guarantees it.
 
 Only the JavaScript floor is expressed by Minimal. CSS degradation is owed to
 Degraded, so a capability being available across Minimal does not make it CSS

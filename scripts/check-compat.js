@@ -47,7 +47,7 @@
  * isJustified() would wave through a rule whose @supports had been deleted.
  * Mark it `supportsOnly`: only an enclosing @supports excuses it.
  *
- * CSS floor (Degraded): Firefox 78 / Safari 14 / Chromium 88.
+ * CSS floor (Degraded): Firefox 78 / Safari 15.4 / Chromium 88.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
@@ -364,10 +364,10 @@ export function mixedVendorSelectorLists(css) {
 }
 
 /*
- * Unprefixed appearance is Safari 15.4: below it a rating radio kept its native
- * blue ring under the star mask. The prefix is the only fix, so neither a
- * comment nor @supports excuses a declaration block that lacks it. Only none
- * and auto have a prefixed twin; base-select exists unprefixed only.
+ * Firefox 78, inside the Degraded floor, supports the prefixed form but not
+ * unprefixed appearance. The prefix is the only fix, so neither a comment nor
+ * @supports excuses a declaration block that lacks it. Only none and auto have
+ * a prefixed twin; base-select exists unprefixed only.
  */
 export function unprefixedAppearance(css) {
   const masked = css.replace(/\/\*[\s\S]*?\*\//g, (comment) => " ".repeat(comment.length));
@@ -451,7 +451,7 @@ function main() {
 
   console.log("CSS compatibility audit");
   console.log("────────────────────────────────────────────");
-  console.log("CSS floor (Degraded): Firefox 78 / Safari 14 / Chromium 88");
+  console.log("CSS floor (Degraded): Firefox 78 / Safari 15.4 / Chromium 88");
   console.log(`Progressive/safe-drop: ${progressive.length}`);
   console.log(`Optional enhancements: ${optional.length}`);
   console.log(`Unguarded structural above floor: ${violations.length}`);
