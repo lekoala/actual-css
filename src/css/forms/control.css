@@ -50,7 +50,6 @@
   --control-cursor: auto;
 
   appearance: none;
-  -webkit-appearance: none;
   inline-size: 100%;
   min-block-size: var(--control-size);
   padding-inline: var(--control-pad-x);

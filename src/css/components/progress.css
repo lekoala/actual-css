@@ -28,7 +28,6 @@
   --progress-value: var(--intent, var(--primary));
 
   appearance: none;
-  -webkit-appearance: none;
   display: block;
   inline-size: 100%;
   block-size: var(--bar-height);

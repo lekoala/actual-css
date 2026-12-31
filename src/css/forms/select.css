@@ -29,7 +29,6 @@
      Background: whatwg/html#12069. */
 .select:is([size="1"], :not([multiple]):not([size])) {
   appearance: auto;
-  -webkit-appearance: auto;
 }
 
 @supports selector(:dir(rtl)) {
@@ -46,7 +45,6 @@
     --select-icon-inset: calc(var(--control-pad-x) - var(--select-icon-size) * 0.25);
 
     appearance: none;
-    -webkit-appearance: none;
     padding-inline-end: calc(var(--control-pad-x) * 2 + var(--select-icon-size));
     background-image: var(--icon-chevron);
     background-position: center right var(--select-icon-inset);
@@ -66,7 +64,6 @@
 @media (forced-colors: active), (prefers-contrast: more) {
   .select:is([size="1"], :not([size])):not([multiple]) {
     appearance: auto;
-    -webkit-appearance: auto;
     background-image: none;
     padding-inline-end: var(--control-pad-x);
   }

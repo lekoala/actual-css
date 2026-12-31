@@ -59,7 +59,7 @@ The default target (Chrome 111, Firefox 114, Safari 16.4) and `esnext` upgrade
 Safari 16.4, so below that the query silently stops matching: the trap that
 breaks a support floor. `target: "browser"` uses the same default.
 
-An explicit floor (`cssTarget: "chrome88,safari14,firefox78"`) keeps media
+An explicit floor (`cssTarget: "chrome88,safari15.4,firefox84"`) keeps media
 queries matching, and also lowers:
 
 - `oklch()` gains hex and `lab()` fallbacks;

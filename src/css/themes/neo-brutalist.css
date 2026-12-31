@@ -10,9 +10,9 @@
  * surface nested in another does not (shadow on shadow reads as noise).
  *
  * A demo theme targets current engines, not the CSS floor: its component
- * rules use :has() and :not() selector lists freely. Below the floor those
- * rules drop and only the theme's tokens remain, which still render a usable
- * flat palette — a deliberate degradation, not a fallback to maintain.
+ * rules use :has() freely. Below the floor those rules drop and only the
+ * theme's tokens remain, which still render a usable flat palette — a
+ * deliberate degradation, not a fallback to maintain.
  * This skin is invasive: descendant rules and inherited hooks cross nested
  * data-theme boundaries. Apply it to a whole page, not around other themes. */
 [data-theme="neo-brutalist"] {

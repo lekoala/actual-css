@@ -47,7 +47,7 @@
  * isJustified() would wave through a rule whose @supports had been deleted.
  * Mark it `supportsOnly`: only an enclosing @supports excuses it.
  *
- * CSS floor (Degraded): Firefox 78 / Safari 14 / Chromium 88.
+ * CSS floor (Degraded): Firefox 84 / Safari 15.4 / Chromium 88.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
@@ -104,16 +104,6 @@ const FEATURES = [
      never needs their fallbacks — Degraded does, which is why they stay
      tracked as structural rather than being dropped when Minimal rose. */
   { name: ":has()", pattern: /:has\(/gi, kind: "structural", tier: "minimal" },
-  /* Firefox 78 supports :is()/ :where(), but direct :not() lists need 84.
-     Inspect argument depth so compatible :not(:is(...)) stays baseline. */
-  {
-    name: ":not() selector lists",
-    pattern: /:not\(/gi,
-    matches: (css, match) =>
-      splitSelectorList(css.slice(match.index + match[0].length), true).length > 1,
-    kind: "structural",
-    tier: "minimal",
-  },
   {
     name: "@container queries",
     pattern: /@container\b/gi,
@@ -166,7 +156,7 @@ const JUSTIFIED =
  * the same commit as the source comment that documents the fallback.
  */
 const PROGRESSIVE = {
-  "src/css/components/alert.css": [":has()", ":not() selector lists"],
+  "src/css/components/alert.css": [":has()"],
   "src/css/forms/validation.css": [":has()"],
   "src/css/components/join.css": [":has()"],
   "src/css/effects/aura.css": [":has()"],
@@ -234,7 +224,7 @@ function rel(file) {
   return relative(ROOT, file).replaceAll(sep, "/");
 }
 
-function splitSelectorList(prelude, stopAtClosingParen = false) {
+function splitSelectorList(prelude) {
   const selectors = [];
   let start = 0;
   let depth = 0;
@@ -258,10 +248,6 @@ function splitSelectorList(prelude, stopAtClosingParen = false) {
     if (char === '"' || char === "'") {
       quote = char;
       continue;
-    }
-    if (stopAtClosingParen && char === ")" && depth === 0) {
-      selectors.push(prelude.slice(start, index).trim());
-      return selectors.filter(Boolean);
     }
     if (char === "(" || char === "[") depth++;
     else if (char === ")" || char === "]") depth--;
@@ -364,22 +350,6 @@ export function mixedVendorSelectorLists(css) {
 }
 
 /*
- * Unprefixed appearance is Safari 15.4: below it a rating radio kept its native
- * blue ring under the star mask. The prefix is the only fix, so neither a
- * comment nor @supports excuses a declaration block that lacks it. Only none
- * and auto have a prefixed twin; base-select exists unprefixed only.
- */
-export function unprefixedAppearance(css) {
-  const masked = css.replace(/\/\*[\s\S]*?\*\//g, (comment) => " ".repeat(comment.length));
-  const found = [];
-  for (const m of masked.matchAll(/(?<![-\w])appearance\s*:\s*(?:none|auto)\b/gi)) {
-    const block = masked.slice(masked.lastIndexOf("{", m.index) + 1, masked.indexOf("}", m.index));
-    if (!/-webkit-appearance\s*:/i.test(block)) found.push({ line: lineNo(css, m.index) });
-  }
-  return found;
-}
-
-/*
  * Classify every above-floor capability in one stylesheet. Exported so the
  * guard's own rules can be tested on a CSS string instead of on the tree.
  * `name` only feeds the entry labels and the PROGRESSIVE ledger lookup.
@@ -397,7 +367,6 @@ export function auditCss(css, name = "test.css") {
   for (const feature of FEATURES) {
     const grandfathered = (PROGRESSIVE[name] ?? []).includes(feature.name);
     for (const m of masked.matchAll(feature.pattern)) {
-      if (feature.matches && !feature.matches(masked, m)) continue;
       const entry = `${name}:${lineNo(css, m.index)}  ${feature.name}`;
       // Excuse on kind and guarding only; tier then decides which bucket an
       // excused use is reported in.
@@ -421,7 +390,6 @@ function main() {
   const optional = [];
   const vendorViolations = [];
   const breakingViolations = [];
-  const appearanceViolations = [];
 
   for (const file of files) {
     const css = readFileSync(file, "utf8");
@@ -437,12 +405,6 @@ function main() {
       ),
     );
 
-    appearanceViolations.push(
-      ...unprefixedAppearance(css).map(
-        ({ line }) => `${rel(file)}:${line}  appearance without -webkit-appearance`,
-      ),
-    );
-
     const audit = auditCss(css, rel(file));
     violations.push(...audit.violations);
     progressive.push(...audit.progressive);
@@ -451,7 +413,7 @@ function main() {
 
   console.log("CSS compatibility audit");
   console.log("────────────────────────────────────────────");
-  console.log("CSS floor (Degraded): Firefox 78 / Safari 14 / Chromium 88");
+  console.log("CSS floor (Degraded): Firefox 84 / Safari 15.4 / Chromium 88");
   console.log(`Progressive/safe-drop: ${progressive.length}`);
   console.log(`Optional enhancements: ${optional.length}`);
   console.log(`Unguarded structural above floor: ${violations.length}`);
@@ -462,19 +424,11 @@ function main() {
     `Selector lists mixing above-floor and baseline pseudos: ${breakingViolations.length}`,
   );
   for (const line of breakingViolations) console.log(`  ✗ ${line}`);
-  console.log(`Unprefixed appearance: ${appearanceViolations.length}`);
-  for (const line of appearanceViolations) console.log(`  ✗ ${line}`);
 
-  if (
-    violations.length > 0 ||
-    vendorViolations.length > 0 ||
-    breakingViolations.length > 0 ||
-    appearanceViolations.length > 0
-  ) {
+  if (violations.length > 0 || vendorViolations.length > 0 || breakingViolations.length > 0) {
     console.error("\ncheck:compat failed — structural capabilities need a guarded fallback, and");
     console.error("selector lists must not mix browser-specific pseudo-elements or let an");
     console.error("above-floor pseudo-class share a rule with baseline selectors.");
-    console.error("appearance needs its -webkit-appearance twin in the same rule.");
     process.exit(1);
   }
   console.log("\ncheck:compat passed.");

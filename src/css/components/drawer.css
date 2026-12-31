@@ -196,8 +196,8 @@
    modal, which sizes to its content and opts in with .scrollable. Header and
    footer keep their own tracks; .close is named because a generic
    exclusion list is easier to trust than its `position: absolute`. */
-:where(dialog).drawer > :not(:is(header, footer, form, .close)),
-:where(dialog).drawer > form > :not(:is(header, footer, .close)) {
+:where(dialog).drawer > :not(header, footer, form, .close),
+:where(dialog).drawer > form > :not(header, footer, .close) {
   /* Declared here, not as a :root alias: an inherited alias arrives already
      computed, so a --focus-ring-width override on the drawer would not reach
      it. */

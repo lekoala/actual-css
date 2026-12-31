@@ -80,7 +80,6 @@
   /* A rail, recessed with the fields when a theme sets --shadow-inset. */
   box-shadow: var(--shadow-inset, none);
   appearance: none;
-  -webkit-appearance: none;
   cursor: pointer;
 }
 

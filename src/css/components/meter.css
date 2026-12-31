@@ -21,7 +21,6 @@
   --meter-track: var(--surface-subtle);
 
   appearance: none;
-  -webkit-appearance: none;
   display: block;
   inline-size: 100%;
   block-size: var(--bar-height);
@@ -53,7 +52,7 @@
 }
 
 .meter::-webkit-meter-bar {
-  -webkit-appearance: none;
+  appearance: none;
   block-size: var(--bar-height);
   border: 0;
   border-radius: var(--bar-radius);
