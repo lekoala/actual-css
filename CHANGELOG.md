@@ -9,6 +9,7 @@
 
 ### Fixed
 - Flyouts and context menus clear `--available-height` on each opening, so a reused panel is measured against the space available now.
+- Demos: the Tasks activity log keeps its rhythm; the split panes now remove only their own gap.
 
 ## [0.27.0] - 2026-12-28
 ### Added
