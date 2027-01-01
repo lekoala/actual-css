@@ -5,6 +5,10 @@
 ### Changed
 - The Degraded browser floor is now Firefox 84+ and Safari 15.4+; the Chromium floor is unchanged.
 - Redundant `-webkit-appearance` declarations and `:not(:is(...))` workarounds are removed with the Firefox 84 floor.
+- `@lekoala/floating` is updated to 0.3.2, with exact-fit and resize-tracking positioning fixes.
+
+### Fixed
+- Flyouts and context menus clear `--available-height` on each opening, so a reused panel is measured against the space available now.
 
 ## [0.27.0] - 2026-12-28
 ### Added

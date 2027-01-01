@@ -5,7 +5,7 @@
     "": {
       "name": "actual-css",
       "dependencies": {
-        "@lekoala/floating": "^0.3.1",
+        "@lekoala/floating": "^0.3.2",
         "@lekoala/web-utils": "^0.5.0",
       },
       "devDependencies": {
@@ -39,7 +39,7 @@
 
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.6.11", "", { "os": "win32", "cpu": "x64" }, "sha512-437Nx3EftvyX0c6HwOPmtehmgjLR5sROsNEilp7sb+6rUmYPTjItsC6AG+Cuhp/xbgi0deMQ9+lyo1CKvxwHJQ=="],
 
-    "@lekoala/floating": ["@lekoala/floating@0.3.1", "", {}, "sha512-Ec1Ba5Xy0zLOy3S2uhtrJv7mmdvSK8tlLwy279qOQScZXMFT2EnhIuQpdMRX+tzB8ZLglOoEZix4mzq1zo8uNA=="],
+    "@lekoala/floating": ["@lekoala/floating@0.3.2", "", {}, "sha512-NTeHwdtTTQspCuMoCdHdPdnk2h/XYO/8caBlu+eFo48E1istoZljkUvZNmoTK5XkmMalVXOwY3qrFXQQZMqEvA=="],
 
     "@lekoala/web-utils": ["@lekoala/web-utils@0.5.0", "", {}, "sha512-ZdhEaYZFV7L6TH2Cp8W0JBFmEutsyfFaHAqB/oQZ+wiTydXeTpSgUS+3eTuZijJVG41e6d2Bo8ztSLUX91MuFg=="],
 
