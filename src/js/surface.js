@@ -293,6 +293,7 @@ export function openSurface(menu, opts = {}) {
   const mode = positionModeFor(positionAnchor);
   state.coordinateSpace = mode.space;
   menu.style.position = mode.position;
+  menu.style.removeProperty("--available-height");
 
   // Register before promoting: a position failure below closes the surface
   // again, and that close must observe the open state to tear down.

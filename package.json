@@ -177,7 +177,7 @@
     "playwright": "1.66.0"
   },
   "dependencies": {
-    "@lekoala/floating": "^0.3.1",
+    "@lekoala/floating": "^0.3.2",
     "@lekoala/web-utils": "^0.5.0"
   }
 }
