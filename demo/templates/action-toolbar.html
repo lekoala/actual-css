@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Action toolbar - Actual CSS</title>
+  <meta name="description" content="A responsive application toolbar recipe with search, filter popover, secondary actions, primary creation and an overflow menu driven by container queries.">
+  <link rel="stylesheet" href="../../dist/actual.full.css">
+  <link rel="stylesheet" href="../assets/actual-themes.min.css">
+  <link rel="stylesheet" href="../shared/action-toolbar.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.46.0/dist/tabler-icons.min.css">
+  <script src="../scripts/theme-picker.js"></script>
+  <style>
+    .page {
+      --center-size: 66rem;
+      padding-block: var(--space-50) var(--space-60);
+    }
+
+    .page-note {
+      gap: var(--space-20) var(--space-30);
+      padding-block-start: var(--space-30);
+      border-block-start: var(--border-width) solid var(--border);
+      color: var(--text-muted);
+      font-size: var(--font-size-sm);
+    }
+
+    .narrow-demo {
+      max-inline-size: 24rem;
+    }
+
+    .toolbar-demo-meta {
+      font-size: var(--font-size-sm);
+    }
+
+    .toolbar-action-status:empty {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="center stack loose page">
+    <header class="cluster items-start justify-content-space-between">
+      <hgroup>
+        <p class="overline">Application recipe</p>
+        <h1>Adaptive action toolbar</h1>
+        <p class="muted">
+          Search, filters, secondary actions and one primary action compose as
+          a wide page toolbar or inside a narrow application panel. A container
+          query decides when secondary actions move into overflow; the same
+          button nodes move, so handlers and application state are never copied.
+        </p>
+      </hgroup>
+      <theme-picker><select class="select sm fit" aria-label="Switch theme"></select></theme-picker>
+    </header>
+
+    <section class="card stack container-query" data-toolbar-demo aria-labelledby="page-projects-title">
+      <header class="cluster items-baseline justify-content-space-between">
+        <hgroup>
+          <h2 id="page-projects-title">Team projects</h2>
+          <p class="muted">Wide page context: the secondary actions stay visible.</p>
+        </hgroup>
+        <span class="badge neutral">page</span>
+      </header>
+
+      <div class="cluster action-toolbar" data-action-toolbar>
+        <div class="cluster tight action-toolbar-main">
+          <label class="input-icon action-toolbar-search">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input class="input" type="search" placeholder="Search projects"
+                   aria-label="Search projects" autocomplete="off" data-toolbar-search>
+          </label>
+
+          <div class="flyout-trigger">
+            <button class="btn outline" type="button" id="page-filter-trigger"
+                    data-enhance="flyout" aria-expanded="false" aria-controls="page-filter-panel">
+              <i class="ti ti-filter" aria-hidden="true"></i>
+              Filters <span class="badge primary count" hidden data-filter-count></span>
+            </button>
+            <form class="flyout scrollable tight action-toolbar-filter" id="page-filter-panel"
+                  aria-labelledby="page-filter-title" data-flyout-auto-close="false" hidden>
+              <header>
+                <strong id="page-filter-title">Filter projects</strong>
+                <p class="muted" role="status" data-filter-draft></p>
+              </header>
+
+              <fieldset class="field-group flush stack">
+                <legend>Status</legend>
+                <label class="choice"><input class="check" type="checkbox" name="status" value="active"> Active</label>
+                <label class="choice"><input class="check" type="checkbox" name="status" value="paused"> Paused</label>
+                <label class="choice"><input class="check" type="checkbox" name="status" value="done"> Done</label>
+              </fieldset>
+
+              <label class="field">
+                <span class="field-label">Owner</span>
+                <select class="select" name="owner">
+                  <option value="any">Any owner</option>
+                  <option value="design">Design</option>
+                  <option value="engineering">Engineering</option>
+                  <option value="operations">Operations</option>
+                </select>
+              </label>
+
+              <footer class="cluster justify-content-end">
+                <button class="btn ghost" type="reset">Clear</button>
+                <button class="btn primary" type="button" data-apply-filters data-flyout-close>Apply</button>
+              </footer>
+            </form>
+          </div>
+        </div>
+
+        <div class="cluster tight action-toolbar-actions">
+          <div class="cluster tight action-toolbar-secondary" data-toolbar-secondary>
+            <button class="btn outline" type="button" data-action="export">Export</button>
+            <button class="btn outline" type="button" data-action="import">Import</button>
+          </div>
+
+          <div class="flyout-trigger" data-toolbar-overflow hidden>
+            <button class="btn outline icon-only" type="button" id="page-overflow-trigger"
+                    data-enhance="flyout" aria-expanded="false" aria-controls="page-overflow-menu"
+                    aria-label="More project actions">
+              <i class="ti ti-dots" aria-hidden="true"></i>
+            </button>
+            <menu class="flyout menu" role="menu" id="page-overflow-menu"
+                  aria-labelledby="page-overflow-trigger" data-toolbar-overflow-menu hidden></menu>
+          </div>
+
+          <button class="btn primary" type="button" data-action="create">New project</button>
+        </div>
+      </div>
+
+      <div class="cluster items-baseline justify-content-space-between toolbar-demo-meta">
+        <p class="muted" role="status" data-summary></p>
+        <output class="muted toolbar-action-status" role="status" data-action-status></output>
+      </div>
+
+      <ul class="list grouped" data-results>
+        <li data-status="active" data-owner="design">
+          <div class="list-item">
+            <span class="list-item-content"><strong class="list-item-title">Website refresh</strong><span class="list-item-text">Design · public site</span></span>
+            <span class="list-item-trailing"><span class="badge success soft">Active</span></span>
+          </div>
+        </li>
+        <li data-status="active" data-owner="engineering">
+          <div class="list-item">
+            <span class="list-item-content"><strong class="list-item-title">Billing API migration</strong><span class="list-item-text">Engineering · platform</span></span>
+            <span class="list-item-trailing"><span class="badge success soft">Active</span></span>
+          </div>
+        </li>
+        <li data-status="paused" data-owner="operations">
+          <div class="list-item">
+            <span class="list-item-content"><strong class="list-item-title">Warehouse audit</strong><span class="list-item-text">Operations · logistics</span></span>
+            <span class="list-item-trailing"><span class="badge warning soft">Paused</span></span>
+          </div>
+        </li>
+        <li data-status="done" data-owner="design">
+          <div class="list-item">
+            <span class="list-item-content"><strong class="list-item-title">Design tokens audit</strong><span class="list-item-text">Design · foundations</span></span>
+            <span class="list-item-trailing"><span class="badge neutral soft">Done</span></span>
+          </div>
+        </li>
+        <li data-status="active" data-owner="operations">
+          <div class="list-item">
+            <span class="list-item-content"><strong class="list-item-title">Support rollout</strong><span class="list-item-text">Operations · customer care</span></span>
+            <span class="list-item-trailing"><span class="badge success soft">Active</span></span>
+          </div>
+        </li>
+        <li data-status="paused" data-owner="engineering">
+          <div class="list-item">
+            <span class="list-item-content"><strong class="list-item-title">Mobile offline mode</strong><span class="list-item-text">Engineering · applications</span></span>
+            <span class="list-item-trailing"><span class="badge warning soft">Paused</span></span>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <div class="grid items-start" style="--grid-min: 24rem;">
+      <section class="card stack container-query narrow-demo" data-toolbar-demo aria-labelledby="panel-projects-title">
+        <header class="cluster items-baseline justify-content-space-between">
+          <hgroup>
+            <h2 id="panel-projects-title">Panel projects</h2>
+            <p class="muted">Narrow panel context: Export and Import move behind the overflow button.</p>
+          </hgroup>
+          <span class="badge neutral">panel</span>
+        </header>
+
+        <div class="cluster action-toolbar" data-action-toolbar>
+          <div class="cluster tight action-toolbar-main">
+            <label class="input-icon action-toolbar-search">
+              <i class="ti ti-search" aria-hidden="true"></i>
+              <input class="input" type="search" placeholder="Search projects"
+                     aria-label="Search panel projects" autocomplete="off" data-toolbar-search>
+            </label>
+
+            <div class="flyout-trigger">
+              <button class="btn outline" type="button" id="panel-filter-trigger"
+                      data-enhance="flyout" aria-expanded="false" aria-controls="panel-filter-panel">
+                <i class="ti ti-filter" aria-hidden="true"></i>
+                Filters <span class="badge primary count" hidden data-filter-count></span>
+              </button>
+              <form class="flyout scrollable tight action-toolbar-filter" id="panel-filter-panel"
+                    aria-labelledby="panel-filter-title" data-flyout-auto-close="false" hidden>
+                <header>
+                  <strong id="panel-filter-title">Filter projects</strong>
+                  <p class="muted" role="status" data-filter-draft></p>
+                </header>
+
+                <fieldset class="field-group flush stack">
+                  <legend>Status</legend>
+                  <label class="choice"><input class="check" type="checkbox" name="status" value="active"> Active</label>
+                  <label class="choice"><input class="check" type="checkbox" name="status" value="paused"> Paused</label>
+                  <label class="choice"><input class="check" type="checkbox" name="status" value="done"> Done</label>
+                </fieldset>
+
+                <label class="field">
+                  <span class="field-label">Owner</span>
+                  <select class="select" name="owner">
+                    <option value="any">Any owner</option>
+                    <option value="design">Design</option>
+                    <option value="engineering">Engineering</option>
+                    <option value="operations">Operations</option>
+                  </select>
+                </label>
+
+                <footer class="cluster justify-content-end">
+                  <button class="btn ghost" type="reset">Clear</button>
+                  <button class="btn primary" type="button" data-apply-filters data-flyout-close>Apply</button>
+                </footer>
+              </form>
+            </div>
+          </div>
+
+          <div class="cluster tight action-toolbar-actions">
+            <div class="cluster tight action-toolbar-secondary" data-toolbar-secondary>
+              <button class="btn outline" type="button" data-action="export">Export</button>
+              <button class="btn outline" type="button" data-action="import">Import</button>
+            </div>
+
+            <div class="flyout-trigger" data-toolbar-overflow hidden>
+              <button class="btn outline icon-only" type="button" id="panel-overflow-trigger"
+                      data-enhance="flyout" aria-expanded="false" aria-controls="panel-overflow-menu"
+                      aria-label="More project actions">
+                <i class="ti ti-dots" aria-hidden="true"></i>
+              </button>
+              <menu class="flyout menu" role="menu" id="panel-overflow-menu"
+                    aria-labelledby="panel-overflow-trigger" data-toolbar-overflow-menu hidden></menu>
+            </div>
+
+            <button class="btn primary" type="button" data-action="create">New project</button>
+          </div>
+        </div>
+
+        <div class="cluster items-baseline justify-content-space-between toolbar-demo-meta">
+          <p class="muted" role="status" data-summary></p>
+          <output class="muted toolbar-action-status" role="status" data-action-status></output>
+        </div>
+
+        <ul class="list grouped" data-results>
+          <li data-status="active" data-owner="design">
+            <div class="list-item">
+              <span class="list-item-content"><strong class="list-item-title">Checkout redesign</strong><span class="list-item-text">Design · conversion</span></span>
+              <span class="list-item-trailing"><span class="badge success soft">Active</span></span>
+            </div>
+          </li>
+          <li data-status="paused" data-owner="engineering">
+            <div class="list-item">
+              <span class="list-item-content"><strong class="list-item-title">Webhook retry</strong><span class="list-item-text">Engineering · integrations</span></span>
+              <span class="list-item-trailing"><span class="badge warning soft">Paused</span></span>
+            </div>
+          </li>
+          <li data-status="active" data-owner="operations">
+            <div class="list-item">
+              <span class="list-item-content"><strong class="list-item-title">Partner onboarding</strong><span class="list-item-text">Operations · growth</span></span>
+              <span class="list-item-trailing"><span class="badge success soft">Active</span></span>
+            </div>
+          </li>
+          <li data-status="done" data-owner="engineering">
+            <div class="list-item">
+              <span class="list-item-content"><strong class="list-item-title">Access review</strong><span class="list-item-text">Engineering · security</span></span>
+              <span class="list-item-trailing"><span class="badge neutral soft">Done</span></span>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card stack">
+        <hgroup>
+          <h2>Recipe contract</h2>
+          <p class="muted">
+            The toolbar is application composition, not a new core component.
+          </p>
+        </hgroup>
+        <ul class="list">
+          <li class="list-item"><span class="list-item-content"><strong class="list-item-title">Existing primitives</strong><span class="list-item-text">.cluster, .input-icon, .flyout, .menu, .badge.count and .container-query carry the layout and interactions.</span></span></li>
+          <li class="list-item"><span class="list-item-content"><strong class="list-item-title">One state owner</strong><span class="list-item-text">Applied filters live in one object; the badge, result count and rows render from it. Draft controls are restored when the panel reopens.</span></span></li>
+          <li class="list-item"><span class="list-item-content"><strong class="list-item-title">One action instance</strong><span class="list-item-text">Overflow moves the original buttons into the menu and back. Their click handlers, disabled state and dataset survive because nothing is cloned.</span></span></li>
+          <li class="list-item"><span class="list-item-content"><strong class="list-item-title">Readable fallback</strong><span class="list-item-text">Without the recipe script, secondary actions stay visible and the toolbar wraps instead of hiding functionality.</span></span></li>
+        </ul>
+        <p>
+          The shared stylesheet is
+          <a href="../shared/action-toolbar.css"><code>demo/shared/action-toolbar.css</code></a>;
+          the small state and overflow script below is part of the recipe.
+        </p>
+      </section>
+    </div>
+
+    <footer class="cluster items-baseline justify-content-space-between page-note">
+      <span>Standalone recipe: no core CSS or public API added.</span>
+      <span>Resize the page or compare the two cards.</span>
+    </footer>
+  </main>
+
+  <script src="../../dist/actual.full.js"></script>
+  <script type="module">
+    function setupOverflow(toolbar) {
+      const secondary = toolbar.querySelector("[data-toolbar-secondary]");
+      const overflow = toolbar.querySelector("[data-toolbar-overflow]");
+      const menu = toolbar.querySelector("[data-toolbar-overflow-menu]");
+      const trigger = overflow.querySelector('[data-enhance~="flyout"]');
+      const actions = [...secondary.children];
+      const originalClasses = new Map(actions.map((action) => [action, action.className]));
+      const originalTabIndex = new Map(actions.map((action) => [action, action.getAttribute("tabindex")]));
+      let overflowed = false;
+
+      function setOverflowed(next) {
+        if (next === overflowed) return;
+        const focusedAction = actions.find((action) => action.contains(document.activeElement));
+        // The trigger owns the managed close lifecycle; hiding the group
+        // alone only hides the panel.
+        if (!next && menu.matches(":popover-open")) trigger?.click();
+        overflowed = next;
+        if (next) {
+          for (const action of actions) {
+            const item = document.createElement("li");
+            item.setAttribute("role", "none");
+            originalClasses.set(action, action.className);
+            originalTabIndex.set(action, action.getAttribute("tabindex"));
+            action.className = "menu-item";
+            action.setAttribute("role", "menuitem");
+            item.append(action);
+            menu.append(item);
+          }
+        } else {
+          for (const action of actions) {
+            action.className = originalClasses.get(action) || "";
+            action.removeAttribute("role");
+            const tabIndex = originalTabIndex.get(action);
+            if (tabIndex == null) action.removeAttribute("tabindex");
+            else action.setAttribute("tabindex", tabIndex);
+            secondary.append(action);
+          }
+          menu.replaceChildren();
+        }
+        secondary.hidden = next;
+        overflow.hidden = !next;
+        if (focusedAction) {
+          const focusTarget = next ? trigger : focusedAction;
+          focusTarget?.focus({ preventScroll: true });
+        }
+      }
+
+      const sync = () => {
+        const narrow = getComputedStyle(toolbar).getPropertyValue("--toolbar-overflow").trim() === "1";
+        setOverflowed(narrow);
+      };
+      new ResizeObserver(sync).observe(toolbar.closest(".container-query") || toolbar);
+      sync();
+    }
+
+    function setupToolbarDemo(region) {
+      const toolbar = region.querySelector("[data-action-toolbar]");
+      const search = toolbar.querySelector("[data-toolbar-search]");
+      const form = toolbar.querySelector(".action-toolbar-filter");
+      const trigger = toolbar.querySelector("[aria-controls='" + form.id + "']");
+      const badge = toolbar.querySelector("[data-filter-count]");
+      const draft = form.querySelector("[data-filter-draft]");
+      const rows = [...region.querySelectorAll("[data-results] > li")];
+      const summary = region.querySelector("[data-summary]");
+      const actionStatus = region.querySelector("[data-action-status]");
+      const controls = [...form.querySelectorAll("[name]")];
+
+      const read = () => {
+        const data = new FormData(form);
+        return { status: data.getAll("status"), owner: data.get("owner") };
+      };
+      let applied = read();
+
+      const activeCount = (values) => values.status.length + (values.owner === "any" ? 0 : 1);
+      const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+      function renderDraft() {
+        draft.textContent = same(read(), applied) ? "" : "Unapplied changes";
+      }
+
+      function render() {
+        const query = search.value.trim().toLowerCase();
+        let visible = 0;
+        for (const row of rows) {
+          const statusMatch = applied.status.length === 0 || applied.status.includes(row.dataset.status);
+          const ownerMatch = applied.owner === "any" || applied.owner === row.dataset.owner;
+          const queryMatch = query === "" || row.textContent.toLowerCase().includes(query);
+          row.hidden = !(statusMatch && ownerMatch && queryMatch);
+          if (!row.hidden) visible += 1;
+        }
+        summary.textContent = `${visible} ${visible === 1 ? "project" : "projects"} shown.`;
+        const total = activeCount(applied);
+        badge.hidden = total === 0;
+        badge.textContent = total ? String(total) : "";
+        trigger.classList.toggle("outline", total === 0);
+        trigger.classList.toggle("soft", total > 0);
+        trigger.classList.toggle("primary", total > 0);
+      }
+
+      form.addEventListener("toggle", (event) => {
+        if (event.newState !== "open") return;
+        for (const control of controls) {
+          if (control.type === "checkbox") control.checked = applied.status.includes(control.value);
+          else control.value = applied.owner;
+        }
+        renderDraft();
+      });
+      form.addEventListener("input", renderDraft);
+      form.addEventListener("reset", () => setTimeout(renderDraft));
+      form.querySelector("[data-apply-filters]").addEventListener("click", () => {
+        applied = read();
+        renderDraft();
+        render();
+      });
+      search.addEventListener("input", render);
+
+      toolbar.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-action]");
+        if (!button || !toolbar.contains(button)) return;
+        actionStatus.textContent = `${button.textContent.trim()} selected — the demo leaves the operation to the application.`;
+      });
+
+      setupOverflow(toolbar);
+      render();
+    }
+
+    for (const region of document.querySelectorAll("[data-toolbar-demo]")) setupToolbarDemo(region);
+  </script>
+</body>
+
+</html>

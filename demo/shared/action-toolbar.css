@@ -1,0 +1,44 @@
+/*
+ * Action toolbar recipe — shared demo composition, not package API.
+ *
+ * Canonical contract: docs/pages/patterns/action-toolbar.md. The recipe is a
+ * cluster composition plus one container-query state hook. The small script in
+ * the demo reads that hook and moves the same secondary-action nodes into the
+ * overflow menu; it never copies them or synchronizes a second state.
+ */
+
+.action-toolbar {
+  --toolbar-overflow: 0;
+  --cluster-justify: space-between;
+}
+
+/* Search + filter form the flexible region. The action row stays intrinsic,
+   so a wide toolbar puts free space into search instead of stretching buttons. */
+.action-toolbar-main {
+  flex: 1 1 18rem;
+  min-inline-size: min(100%, 18rem);
+}
+
+.action-toolbar-search {
+  flex: 1 1 8rem;
+  min-inline-size: min(100%, 8rem);
+}
+
+.action-toolbar-actions {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+}
+
+.action-toolbar-filter {
+  --flyout-inline-size: 20rem;
+}
+
+/* The named container is the existing .container-query contract. Keep the
+   threshold here: JavaScript reads the custom property instead of duplicating
+   the breakpoint. Without the recipe script this only wraps more eagerly —
+   the secondary buttons remain present as the no-JS baseline. */
+@container actual-container (width < 40rem) {
+  .action-toolbar {
+    --toolbar-overflow: 1;
+  }
+}

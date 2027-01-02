@@ -4,6 +4,7 @@
 
 ### Added
 - Docs: Widget form demo combines the external widgets with validation, conditions, dirty tracking, drafts, ajax and dialogs.
+- Docs: Action toolbar pattern, a standalone recipe and demo composing search, counted filters, secondary actions and one-instance overflow with container queries.
 
 ### Changed
 - The Degraded browser floor is now Firefox 84+ and Safari 15.4+; the Chromium floor is unchanged.
