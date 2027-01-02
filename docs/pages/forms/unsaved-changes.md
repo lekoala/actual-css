@@ -64,10 +64,12 @@ Passing the snapshot keeps edits made during the request dirty. Without one,
 `markClean()` accepts the current data. A failed or rejected save should not
 call it.
 
-Edits through events update the state on their own. After setting values or
-adding controls from code, call `FormDirty.refresh(form)`. A widget with no
-form control of its own (a canvas, a sortable list) marks the form dirty by
-writing its state to a hidden input, then calling `refresh()`.
+Edits through events update the state on their own. So do visibility changes
+of [Conditional fields](conditions.md), which alter what the form submits even
+when no control value changed. After setting values or adding controls from
+code, call `FormDirty.refresh(form)`. A widget with no form control of its own
+(a canvas, a sortable list) marks the form dirty by writing its state to a
+hidden input, then calling `refresh()`.
 
 Reset restores the HTML default values, which are the baseline only until the
 first `markClean()`. A removed and reinserted form keeps its baseline. A form

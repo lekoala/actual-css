@@ -293,6 +293,11 @@ conversation, not the page: field ids repeat from one thread to the next.
   last value a 2xx answer saved. Any other value, such as a message edited
   elsewhere, drops it. Typing one of those values back, or resetting the
   form, removes it too.
+- A disabled field is not part of the form, so no draft is written back into
+  it. The stored draft remains available to a later rendering where the field
+  is active. `hidden` alone does not disable form participation: an active
+  field in a hidden tab panel can receive its draft, while `conditions`
+  disables the conditional controls it removes from the form.
 - One key belongs to one field: two fields with the same key overwrite each
   other's draft.
 - It applies to a `textarea`, including one behind a

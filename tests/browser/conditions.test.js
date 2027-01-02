@@ -288,6 +288,16 @@ it("values restored by the browser are read at pageshow", async () => {
   });
 });
 
+it("dirty follows a visibility change restored without an input event", async () => {
+  await withForm(async (view) => {
+    expect(await view.evaluate(`form.hasAttribute("data-dirty")`)).toBe(false);
+    await view.evaluate(`byId("company").checked = true`);
+    await view.evaluate(`window.dispatchEvent(new PageTransitionEvent("pageshow"))`);
+    expect(await view.evaluate(`shown("company-part")`)).toBe(true);
+    expect(await view.evaluate(`form.hasAttribute("data-dirty")`)).toBe(true);
+  });
+});
+
 it("eq and neq read a group as a selection", async () => {
   await withForm(
     async (view) => {
