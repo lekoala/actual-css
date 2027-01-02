@@ -127,6 +127,63 @@ it("moves one action instance into overflow and restores it", async (view) => {
   ).toBe(true);
 });
 
+it("closes the overflow lifecycle when the container widens", async (view) => {
+  await view.evaluate(
+    `document.querySelectorAll("[data-toolbar-demo]")[0].closest(".container-query").style.maxInlineSize = "24rem"`,
+  );
+  await waitForBrowser(view, `${toolbarState(0)}.exportInMenu`);
+  await scrollTo(view, "#page-overflow-trigger");
+  await clickSelector(view, "#page-overflow-trigger");
+  await waitForBrowser(view, `${q("#page-overflow-menu")}.matches(":popover-open")`);
+  await view.evaluate(`${q('#page-overflow-menu [data-action="export"]')}.focus()`);
+
+  await view.evaluate(
+    `document.querySelectorAll("[data-toolbar-demo]")[0].closest(".container-query").style.maxInlineSize = ""`,
+  );
+  await waitForBrowser(view, `!${toolbarState(0)}.exportInMenu`);
+  expect(await view.evaluate(`${q("#page-overflow-menu")}.matches(":popover-open")`)).toBe(false);
+  expect(await view.evaluate(`${q("#page-overflow-trigger")}.getAttribute("aria-expanded")`)).toBe(
+    "false",
+  );
+  expect(
+    await view.evaluate(`${q("#page-overflow-trigger")}.closest("[data-toolbar-overflow]").hidden`),
+  ).toBe(true);
+  expect(
+    await view.evaluate(
+      `document.activeElement === document.querySelectorAll("[data-toolbar-demo]")[0].querySelector("[data-toolbar-secondary] [data-action='export']")`,
+    ),
+  ).toBe(true);
+
+  await view.evaluate(
+    `document.querySelectorAll("[data-toolbar-demo]")[0].closest(".container-query").style.maxInlineSize = "24rem"`,
+  );
+  await waitForBrowser(view, `${toolbarState(0)}.exportInMenu`);
+  expect(await view.evaluate(`${q("#page-overflow-menu")}.matches(":popover-open")`)).toBe(false);
+  expect(await view.evaluate(`${q("#page-overflow-trigger")}.getAttribute("aria-expanded")`)).toBe(
+    "false",
+  );
+});
+
+it("moves keyboard focus to the overflow trigger when its action leaves the toolbar", async (view) => {
+  await view.evaluate(
+    `document.querySelectorAll("[data-toolbar-demo]")[0].querySelector("[data-toolbar-secondary] [data-action='export']").focus()`,
+  );
+  expect(
+    await view.evaluate(
+      `document.activeElement === document.querySelectorAll("[data-toolbar-demo]")[0].querySelector("[data-toolbar-secondary] [data-action='export']")`,
+    ),
+  ).toBe(true);
+
+  await view.evaluate(
+    `document.querySelectorAll("[data-toolbar-demo]")[0].closest(".container-query").style.maxInlineSize = "24rem"`,
+  );
+  await waitForBrowser(view, `${toolbarState(0)}.exportInMenu`);
+  expect(await view.evaluate(`document.activeElement === ${q("#page-overflow-trigger")}`)).toBe(
+    true,
+  );
+  expect(await view.evaluate(`${q("#page-overflow-menu")}.matches(":popover-open")`)).toBe(false);
+});
+
 it("keeps filter drafts separate from applied state and filters search results", async (view) => {
   const rows = `[...document.querySelectorAll("[data-toolbar-demo]")[0].querySelectorAll("[data-results] > li")].filter((row) => !row.hidden).length`;
   await scrollTo(view, "#page-filter-trigger");

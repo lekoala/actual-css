@@ -317,6 +317,7 @@
       const secondary = toolbar.querySelector("[data-toolbar-secondary]");
       const overflow = toolbar.querySelector("[data-toolbar-overflow]");
       const menu = toolbar.querySelector("[data-toolbar-overflow-menu]");
+      const trigger = overflow.querySelector('[data-enhance~="flyout"]');
       const actions = [...secondary.children];
       const originalClasses = new Map(actions.map((action) => [action, action.className]));
       const originalTabIndex = new Map(actions.map((action) => [action, action.getAttribute("tabindex")]));
@@ -324,6 +325,10 @@
 
       function setOverflowed(next) {
         if (next === overflowed) return;
+        const focusedAction = actions.find((action) => action.contains(document.activeElement));
+        // The trigger owns the managed close lifecycle; hiding the group
+        // alone only hides the panel.
+        if (!next && menu.matches(":popover-open")) trigger?.click();
         overflowed = next;
         if (next) {
           for (const action of actions) {
@@ -349,6 +354,10 @@
         }
         secondary.hidden = next;
         overflow.hidden = !next;
+        if (focusedAction) {
+          const focusTarget = next ? trigger : focusedAction;
+          focusTarget?.focus({ preventScroll: true });
+        }
       }
 
       const sync = () => {

@@ -124,6 +124,13 @@ does not decide whether the actions exist.
 - Moving nodes preserves click handlers and application state. Restoring
   `tabindex` matters because menu keyboard wiring may give an item a roving
   tab stop while it is inside the menu.
+- A resize can move the focused action. Focus cannot remain inside a closed
+  overflow menu: when the toolbar narrows it moves to the overflow trigger,
+  and when the toolbar widens it returns to the same action in the toolbar.
+- If the overflow menu is open when the toolbar widens, close it through its
+  trigger before hiding the overflow group. That finishes the managed-flyout
+  cycle (`aria-expanded`, focus restoration and open resources) instead of
+  relying on the panel becoming invisible.
 
 ## When to modify this recipe
 
