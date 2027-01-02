@@ -913,6 +913,24 @@ it("a draft does not restore into a conditionally hidden field", async () => {
   });
 }, 60_000);
 
+it("a draft still restores into the hidden source textarea of an editor", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      sessionStorage.setItem("actual-css:draft:answer:editor", JSON.stringify({
+        base: "",
+        value: "Editor draft",
+      }));
+      document.getElementById("out").innerHTML =
+        '<form data-enhance="ajax"><textarea id="editor-source" name="body" data-draft="answer:editor" hidden></textarea></form>';
+    })()`);
+    await waitForBrowser(
+      view,
+      `document.getElementById("editor-source")?.value === "Editor draft"`,
+    );
+    expect(await view.evaluate(`restored`)).toContain("answer:editor");
+  });
+}, 60_000);
+
 it("a 422 re-render composes conditions, drafts, validation, dirty and reset", async () => {
   await withAjax(async (view) => {
     const answer = [
