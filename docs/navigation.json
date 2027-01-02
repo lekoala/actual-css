@@ -136,6 +136,7 @@
         "exclusive-accordion",
         "lightbox",
         "filter-popover",
+        "action-toolbar",
         "tour",
         "intent-nesting",
         "empty-state",

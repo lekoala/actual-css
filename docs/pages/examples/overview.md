@@ -74,6 +74,7 @@ and extension points.
 - [Carousel](../../demo/templates/carousel.html) - a hero carousel from one scroll-snap list: full-width slides, native scroll buttons for previous and next, and scroll markers as dots, with a swipe fallback
 - [Lightbox](../../demo/templates/lightbox.html) - links to images opened full screen in one `.modal` whose `.scroll-snap` rail gives the swipe, with arrow keys, captions, a zoom from the thumbnail and a plain-link fallback
 - [Filter popover](../../demo/templates/filter-popover.html) - a workshop catalog with a checkbox dropdown and popovers for budget, availability and searchable topics
+- [Action toolbar](../../demo/templates/action-toolbar.html) - a responsive application toolbar with search, counted filters, secondary actions and one-instance overflow in a full page and a narrow panel
 - [Tour](../../demo/templates/tour.html) - a guided tour written as one `.modal`, its panel and spotlight placed on each target by CSS anchor positioning, with skipped steps and a finished or skipped result
 - [Playful FAQ](../../demo/templates/playful-faq.html) - the separated accordion with an application palette, a pill plus/close marker and an animated open/close through `::details-content`, no JavaScript
 - [Tooltips](../../demo/templates/tooltips.html) - generated text is a snapshot at show time: what updates, what stays, and the explicit-tip way for dynamic content

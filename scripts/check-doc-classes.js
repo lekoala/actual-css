@@ -29,6 +29,12 @@ const RESERVED = loadReservedClasses(join(ROOT, "reserved-classes.json"));
 const DOC_DEMO_CLASSES = new Set([
   "actual-combobox",
   "actual-rich-text",
+  "action-toolbar",
+  "action-toolbar-actions",
+  "action-toolbar-filter",
+  "action-toolbar-main",
+  "action-toolbar-search",
+  "action-toolbar-secondary",
   "brand",
   "card-rail",
   "catalog-filter",
