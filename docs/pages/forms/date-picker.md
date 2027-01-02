@@ -108,8 +108,10 @@ An instance's `controlClasses` overrides only the supplied roles; omitted roles
 follow the current defaults. Day cells and the field trigger stay on the
 `--dp-*` tokens.
 
-As with the combobox, the bridge stays in docs/demo — it is a recipe, not package
-API, and pins no widget version.
+The complete token map lives once in [the shared demo recipe](../../demo/shared/actual-date-picker.css),
+loaded by the date-fields, contrast-contexts and themed demos. As with the
+combobox, the bridge stays in docs/demo — it is a recipe, not package API, and
+pins no widget version.
 
 ## Which one?
 

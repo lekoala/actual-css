@@ -14,7 +14,7 @@ package's `--rt-*` tokens. No adapter, no compatibility layer.
 
 ## Theme bridge
 
-The template loads the package JS and CSS from a CDN (`@0.2` caret range) and
+The template loads a pinned release of the package JS and CSS from a CDN and
 declares one editor per field — Actual never builds toolbar buttons or calls
 into the editing engine:
 
@@ -29,9 +29,9 @@ into the editing engine:
 ```
 
 ```js
-editor.options = {
+element.options = {
   buttons, // Tabler icons as Nodes, never HTML strings
-  requestLink, // an Actual <dialog> replacing window.prompt()
+  requestLink, // an Actual <dialog> replacing the built-in link panel
   suggestions, // static @people and /snippets providers
 };
 ```
@@ -53,11 +53,11 @@ The bridge maps tokens; it does not restyle the editor's internals:
 }
 ```
 
-The card in the template documents the full token map of this recipe. The
-suggestion popover is a child of `.rt-shell`, so it inherits the tokens like
-the rest of the editor. `--rt-border` paints only the field frame, so the
-invalid and hover hooks never reach the toolbar separators or the quote bar,
-which follow `--rt-divider`.
+The complete token map lives once in [the shared demo recipe](../../demo/shared/actual-rich-text.css),
+loaded by the rich-text and widget-form demos. The suggestion popover is a
+child of `.rt-shell`, so it inherits the tokens like the rest of the editor.
+`--rt-border` paints only the field frame, so the invalid and hover hooks never
+reach the toolbar separators or the quote bar, which follow `--rt-divider`.
 
 ## Bridge contract
 

@@ -8,35 +8,14 @@
   <link rel="stylesheet" href="../../dist/actual.full.css">
   <link rel="stylesheet" href="../assets/actual-themes.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.46.0/dist/tabler-icons.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/date-picker@0.7.0/dist/date-picker.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/date-picker@0.8.1/dist/date-picker.css">
+  <link rel="stylesheet" href="../shared/actual-date-picker.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/data-grid-component@3.10.3/dist/data-grid.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/data-grid-component@3.10.3/themes/actual.css">
   <script src="../scripts/theme-picker.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/@lekoala/date-picker@0.7.0/dist/date-picker.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@lekoala/date-picker@0.8.1/dist/date-picker.min.js"></script>
   <style>
-    /* Date picker bridge: the --dp-* hooks mapped to tokens, as on any page
-       (docs: Date picker · theme bridge). The deck's look rides on top. */
-    date-picker,
-    date-calendar {
-      --dp-bg: var(--surface-raised);
-      --dp-fg: var(--text);
-      --dp-muted: var(--text-muted);
-      --dp-border: var(--border);
-      --dp-hover: var(--surface-subtle);
-      --dp-accent: var(--primary);
-      --dp-accent-fg: var(--primary-fg);
-      --dp-radius: var(--radius);
-      --dp-focus: var(--focus);
-      --dp-focus-width: var(--focus-ring-width);
-      --dp-picker-button-size: calc(var(--control-pad-x) * 2 + 1em + var(--border-width) * 2);
-    }
-
-    .dp-picker-panel[popover] {
-      border-width: var(--border-width);
-      box-shadow: var(--shadow-popout);
-    }
-
-    /* The deck's look on the picker. A third-party component is the page's
+    /* The deck's look rides on the shared date-picker bridge. A third-party component is the page's
        integration, next to its bridge, never the theme's: a theme names only
        Actual's vocabulary. The calendar renders in the light DOM and states
        its days in data attributes. Days are cells cut on the bottom-right;

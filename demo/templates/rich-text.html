@@ -9,7 +9,8 @@
   <link rel="stylesheet" href="../../dist/actual.full.css">
   <link rel="stylesheet" href="../assets/actual-themes.min.css">
   <link rel="stylesheet" href="../shared/composer.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/rich-text@0.2/dist/rich-text.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/rich-text@0.5.0/dist/rich-text.min.css">
+  <link rel="stylesheet" href="../shared/actual-rich-text.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.46.0/dist/tabler-icons.min.css">
   <script src="../scripts/theme-picker.js"></script>
   <style>
@@ -38,86 +39,9 @@
       color: var(--text);
     }
 
-    /* ================================================================== */
-    /* THEME BRIDGE — the whole skin in one block                          */
-    /*                                                                     */
-    /* @lekoala/rich-text owns the editor UI semantics (editing,           */
-    /* sanitization, toolbar behaviour, mentions, suggestions); Actual     */
-    /* owns the visual language. The bridge maps Actual tokens onto the    */
-    /* package's --rt-* hooks and never depends on its inner structure    */
-    /* beyond the documented classes and state hooks. Caret range @0.2     */
-    /* follows 0.2.x patches; keep this bridge a tolerant subset so a     */
-    /* patch adding tokens cannot break the skin.                          */
-    /* ================================================================== */
+    /* The editor skin is the shared recipe in demo/shared/actual-rich-text.css. */
 
-    /* 1. Tokens — fed from Actual, inherited by the editor and by the
-       suggestion popover (a child of .rt-shell, so it follows for free). */
-    .actual-rich-text .rt-shell {
-      --rt-bg: var(--surface);
-      --rt-fg: var(--text);
-      --rt-border: var(--form-invalid-border, var(--control-border, var(--border)));
-      --rt-divider: var(--border);
-      --rt-muted: var(--text-muted);
-      --rt-focus: var(--form-invalid-border, var(--focus));
-      --rt-focus-width: var(--focus-ring-width);
-      --rt-radius: var(--radius);
-      --rt-font-size: var(--control-font-size);
-      --rt-min-height: 10rem;
-      --rt-toolbar-bg: var(--surface-subtle);
-      --rt-button-hover: var(--hover-overlay);
-      --rt-button-pressed-bg: var(--state-selected);
-      --rt-button-pressed-fg: var(--state-selected-fg);
-      --rt-disabled-bg: var(--surface-subtle);
-      --rt-disabled-fg: var(--state-disabled);
-      --rt-link: var(--primary);
-      --rt-mention-bg: color-mix(in oklab, var(--surface) var(--soft-bg-mix), var(--primary));
-      --rt-mention-fg: color-mix(in oklab, var(--primary) var(--soft-fg-mix), var(--text));
-      --rt-suggestion-bg: var(--surface-raised);
-      --rt-suggestion-active: var(--hover-overlay);
-      --rt-suggestion-shadow: var(--shadow-popout);
-    }
-
-    /* 2. Surface — hover like .textarea, transitions like every control. */
-    .actual-rich-text .rt-shell {
-      transition:
-        border-color var(--duration),
-        background-color var(--duration),
-        color var(--duration);
-    }
-
-    .actual-rich-text .rt-shell:hover:not([data-disabled], [data-readonly]) {
-      --control-border: var(--control-hover-border, var(--text-subtle));
-    }
-
-    .actual-rich-text .rt-button {
-      border-radius: var(--radius-sm);
-    }
-
-    /* 3. Invalid — the hidden textarea owns validity; the wrapper re-owns
-       Actual's invalid hook so the editor surface turns danger with it. */
-    .actual-rich-text:has(textarea[aria-invalid="true"]),
-    .needs-validation.was-validated .actual-rich-text:has(textarea:invalid) {
-      --form-invalid-border: var(--danger);
-    }
-
-    /* 4. Content — rhythm and link affordance stay Actual's. */
-    .actual-rich-text .rt-editor :is(p, ul, ol, blockquote) {
-      margin-block: 0 var(--space-20);
-    }
-
-    .actual-rich-text .rt-editor > :last-child {
-      margin-block-end: 0;
-    }
-
-    .actual-rich-text .rt-editor [data-rt-mention] {
-      border-radius: var(--radius-full);
-    }
-
-    .actual-rich-text .rt-suggestion {
-      font-size: var(--control-font-size);
-    }
-
-    /* 5. Rich composer — Actual .composer owns the outer surface and the
+    /* Rich composer — Actual .composer owns the outer surface and the
        actions chrome; the bridge only lifts the editor and toolbar into the
        composer grid. composer.css itself never knows about .rt-*. */
     .rt-composer.composer {
@@ -296,55 +220,17 @@
             <p class="muted">
               Actual maps tokens, it does not restyle the editor's internals.
               The bridge CSS stays in docs/demo — it is a recipe, not package API,
-              so no <code>actual-richtext.css</code> ships with the framework and no
-              widget version is pinned by it.
+              so the shared file remains a demo asset and no widget version is
+              pinned by the framework.
             </p>
           </hgroup>
         </header>
-        <pre><code>.actual-rich-text .rt-shell {
-  --rt-bg: var(--surface);
-  --rt-fg: var(--text);
-  --rt-border: var(--form-invalid-border, var(--control-border, var(--border)));
-  --rt-divider: var(--border);
-  --rt-muted: var(--text-muted);
-  --rt-focus: var(--form-invalid-border, var(--focus));
-  --rt-focus-width: var(--focus-ring-width);
-  --rt-radius: var(--radius);
-  --rt-font-size: var(--control-font-size);
-  --rt-min-height: 10rem;
-  --rt-toolbar-bg: var(--surface-subtle);
-  --rt-button-hover: var(--hover-overlay);
-  --rt-button-pressed-bg: var(--state-selected);
-  --rt-button-pressed-fg: var(--state-selected-fg);
-  --rt-disabled-bg: var(--surface-subtle);
-  --rt-disabled-fg: var(--state-disabled);
-  --rt-link: var(--primary);
-  --rt-mention-bg: color-mix(in oklab, var(--surface) var(--soft-bg-mix), var(--primary));
-  --rt-mention-fg: color-mix(in oklab, var(--primary) var(--soft-fg-mix), var(--text));
-  --rt-suggestion-bg: var(--surface-raised);
-  --rt-suggestion-active: var(--hover-overlay);
-  --rt-suggestion-shadow: var(--shadow-popout);
-}
-
-/* The hidden textarea owns validity: the wrapper re-owns the hook. */
-.actual-rich-text:has(textarea[aria-invalid="true"]),
-.needs-validation.was-validated .actual-rich-text:has(textarea:invalid) {
-  --form-invalid-border: var(--danger);
-}
-
-/* Rich composer: lift the editor and toolbar into the composer grid. */
-.rt-composer rich-text,
-.rt-composer .rt-shell {
-  display: contents;
-}
-
-.rt-composer .rt-editor {
-  grid-area: editor;
-}
-
-.rt-composer .rt-toolbar {
-  grid-area: toolbar;
-}</code></pre>
+        <p>
+          The complete token bridge is the shared
+          <a href="../shared/actual-rich-text.css"><code>demo/shared/actual-rich-text.css</code></a>
+          recipe loaded by this page. The composer grid above stays page CSS:
+          it owns the outer surface and actions, never the editing behaviour.
+        </p>
       </section>
     </div>
 
@@ -368,18 +254,17 @@
 
     <footer class="cluster items-baseline justify-content-space-between page-note">
       <span>
-        Integration: <code>@lekoala/rich-text@0.2</code> (JS + CSS from jsDelivr,
-        caret range follows 0.2.x patches).
+        Integration: <code>@lekoala/rich-text@0.5.0</code> (JS + CSS pinned on jsDelivr).
       </span>
       <span>The textarea owns the form value; the package owns the editor; Actual owns the look.</span>
     </footer>
   </main>
 
   <script type="module">
-    // Caret range: the demo follows 0.2.x patches. +esm bundles the package's
-    // own dependencies (Squire, DOMPurify, floating) into one ESM file, so no
+    // +esm bundles the package's own dependencies (Squire, DOMPurify,
+    // floating) into one ESM file, so no
     // import map is needed; the CSS travels as a plain stylesheet above.
-    const RICH_TEXT_URL = "https://cdn.jsdelivr.net/npm/@lekoala/rich-text@0.2/+esm";
+    const RICH_TEXT_URL = "https://cdn.jsdelivr.net/npm/@lekoala/rich-text@0.5.0/+esm";
 
     const stage = document.getElementById("support-status");
 

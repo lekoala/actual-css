@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Widget form - Actual CSS</title>
+  <meta name="description" content="A realistic form combining @lekoala/combobox, @lekoala/date-picker and @lekoala/rich-text with Actual CSS validation, conditional fields, dirty tracking, drafts, ajax replacement, theme islands and dialogs.">
+  <link rel="stylesheet" href="../../dist/actual.full.css">
+  <link rel="stylesheet" href="../assets/actual-themes.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/combobox@0.10.1/dist/combobox.css">
+  <link rel="stylesheet" href="../shared/actual-combobox.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/date-picker@0.8.1/dist/date-picker.css">
+  <link rel="stylesheet" href="../shared/actual-date-picker.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/rich-text@0.5.0/dist/rich-text.min.css">
+  <link rel="stylesheet" href="../shared/actual-rich-text.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.46.0/dist/tabler-icons.min.css">
+  <script src="../scripts/theme-picker.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@lekoala/combobox@0.10.1/dist/combobox.js"></script>
+  <script>
+    customElements.get("combo-box").setDefaultChipClass("badge primary");
+  </script>
+  <!-- defer: the element reads its <input> on connect, so it must be defined
+       after parsing — a head-time definition upgrades it before its child. -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@lekoala/date-picker@0.8.1/dist/date-picker.min.js"></script>
+  <style>
+    .page {
+      --center-size: 64rem;
+      padding-block: var(--space-50) var(--space-60);
+    }
+
+    .page-header {
+      align-items: flex-start;
+    }
+
+    .page-cards {
+      gap: var(--space-50);
+    }
+
+    .page-note {
+      gap: var(--space-20) var(--space-30);
+      padding-block-start: var(--space-30);
+      border-block-start: var(--border-width) solid var(--border);
+      color: var(--text-muted);
+      font-size: var(--font-size-sm);
+    }
+
+    .page-note code {
+      color: var(--text);
+    }
+
+    .conditional-panel {
+      padding: var(--space-30);
+      border: var(--border-width) dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .alignment-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-30);
+      align-items: start;
+    }
+
+    .island {
+      padding: var(--space-30);
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .island .rt-shell {
+      --rt-min-height: 6rem;
+    }
+
+    .dialog-widgets .rt-shell {
+      --rt-min-height: 7rem;
+    }
+
+    .demo-status {
+      margin: 0;
+    }
+
+    @media (max-width: 42rem) {
+      .alignment-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="center stack page">
+    <header class="cluster page-header">
+      <hgroup>
+        <p class="overline">Integration</p>
+        <h1>Widgets in one form</h1>
+        <p class="muted">
+          <code>@lekoala/combobox</code>, <code>@lekoala/date-picker</code> and
+          <code>@lekoala/rich-text</code> in the form states an application
+          actually combines: validation, conditional visibility, dirty tracking,
+          drafts, reset, ajax replacement, local theme islands and a modal.
+          The widgets own behaviour; Actual owns the form language through the
+          shared token bridges.
+        </p>
+      </hgroup>
+
+      <div class="cluster" style="gap: var(--space-20);">
+        <theme-picker><select class="select sm fit" aria-label="Switch theme"></select></theme-picker>
+        <a class="btn neutral outline sm" href="combobox.html">combobox</a>
+        <a class="btn neutral outline sm" href="date-fields.html">date picker</a>
+        <a class="btn neutral outline sm" href="rich-text.html">rich text</a>
+      </div>
+    </header>
+
+    <p class="demo-status" id="support-status" role="status">Loading the rich-text integration…</p>
+
+    <div class="stack page-cards">
+      <section class="card stack" id="widget-demo">
+        <header class="cluster items-baseline justify-content-space-between">
+          <hgroup>
+            <h2>Project brief</h2>
+            <p class="muted">
+              Save uses ajax against a static answer and replaces this card.
+              Type in a draft field and reload before saving: text drafts return.
+              Toggle a conditional part: its controls leave both validation and
+              the submitted data.
+            </p>
+          </hgroup>
+          <span class="badge neutral" id="dirty-state">Clean</span>
+        </header>
+
+        <form class="stack needs-validation" id="project-form" method="get"
+              action="../fragments/widget-form-answer.html"
+              data-enhance="validation dirty ajax"
+              data-ajax-target="#widget-demo" novalidate>
+          <div class="grid" style="--grid-min: 16rem;">
+            <label class="field">
+              <span class="field-label">Project name</span>
+              <input class="input" name="project" value="Website refresh" required
+                     aria-describedby="project-error">
+              <span class="field-error" id="project-error">Name the project.</span>
+            </label>
+
+            <label class="field actual-combobox">
+              <span class="field-label">Owner</span>
+              <combo-box placeholder="Search a person">
+                <select class="select" name="owner" required aria-describedby="owner-error">
+                  <option value="">Choose…</option>
+                  <option value="alice" selected>Alice Martin</option>
+                  <option value="bruno">Bruno Kessler</option>
+                  <option value="maria">Maria Lopez</option>
+                  <option value="nadia">Nadia Rahmani</option>
+                </select>
+              </combo-box>
+              <span class="field-error" id="owner-error">Choose an owner.</span>
+            </label>
+          </div>
+
+          <div class="grid" style="--grid-min: 16rem;">
+            <div class="field">
+              <label class="field-label" for="due-date">Due date</label>
+              <date-picker open-on-focus="false">
+                <input class="input" id="due-date" name="due" value="2026-10-29"
+                       data-draft="widgets:due" required
+                       aria-describedby="due-help due-error">
+              </date-picker>
+              <span class="field-help" id="due-help">Typed entry and the calendar write the same ISO value.</span>
+              <span class="field-error" id="due-error">Choose a due date.</span>
+            </div>
+
+            <label class="field">
+              <span class="field-label">Priority</span>
+              <select class="select" name="priority">
+                <option value="normal" selected>Normal</option>
+                <option value="high">High</option>
+                <option value="low">Low</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="choice">
+            <input class="switch" type="checkbox" role="switch" name="approval" value="yes">
+            <span>Needs approval</span>
+          </label>
+
+          <div class="conditional-panel grid" style="--grid-min: 15rem;"
+               data-visible-when="field: 'approval', filled: true" hidden>
+            <label class="field actual-combobox">
+              <span class="field-label">Approver</span>
+              <combo-box placeholder="Search an approver">
+                <select class="select" name="approver" required aria-describedby="approver-error">
+                  <option value="">Choose…</option>
+                  <option value="alice">Alice Martin</option>
+                  <option value="bruno">Bruno Kessler</option>
+                  <option value="maria">Maria Lopez</option>
+                  <option value="nadia">Nadia Rahmani</option>
+                </select>
+              </combo-box>
+              <span class="field-error" id="approver-error">Choose an approver.</span>
+            </label>
+
+            <div class="field">
+              <label class="field-label" for="approval-date">Approval deadline</label>
+              <date-picker open-on-focus="false">
+                <input class="input" id="approval-date" name="approvalDeadline"
+                       data-draft="widgets:approval-deadline" required
+                       aria-describedby="approval-date-error">
+              </date-picker>
+              <span class="field-error" id="approval-date-error">Choose an approval deadline.</span>
+            </div>
+          </div>
+
+          <label class="choice">
+            <input class="switch" type="checkbox" role="switch" name="detailed" value="yes" checked>
+            <span>Include a formatted brief</span>
+          </label>
+
+          <div class="field actual-rich-text"
+               data-visible-when="field: 'detailed', filled: true">
+            <label class="field-label" for="brief">Brief</label>
+            <rich-text class="js-rich" toolbar="bold italic | bullet-list ordered-list blockquote | link undo redo">
+              <textarea class="textarea" id="brief" name="brief" rows="7"
+                        data-draft="widgets:brief" required
+                        aria-describedby="brief-help brief-error"
+                        placeholder="Write the project brief…"><p>Refresh the public site without changing the editing workflow.</p></textarea>
+            </rich-text>
+            <span class="field-help" id="brief-help">Formatting, links, @mentions and / snippets stay inside the editor.</span>
+            <span class="field-error" id="brief-error">Write the brief.</span>
+          </div>
+
+          <div class="cluster form-actions">
+            <button class="btn primary" type="submit">Save with ajax</button>
+            <button class="btn neutral outline" type="reset">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card stack">
+        <header>
+          <hgroup>
+            <h2>Alignment and density</h2>
+            <p class="muted">
+              Native controls, combobox and date picker share the same control
+              scale. The rich editor follows the control font and padding; its
+              toolbar is intrinsically a toolbar, not a one-line field.
+            </p>
+          </hgroup>
+        </header>
+
+        <div class="grid" style="--grid-min: 34rem;">
+          <div class="compact stack">
+            <h3>.compact</h3>
+            <div class="alignment-row">
+              <input class="input" aria-label="Compact native field" value="Native field">
+              <div class="actual-combobox">
+                <combo-box aria-label="Compact combobox">
+                  <select class="select" name="compact-owner">
+                    <option value="alice" selected>Alice Martin</option>
+                    <option value="bruno">Bruno Kessler</option>
+                  </select>
+                </combo-box>
+              </div>
+              <date-picker value="2026-10-29" open-on-focus="false">
+                <input class="input" aria-label="Compact date">
+              </date-picker>
+            </div>
+          </div>
+
+          <div class="stack">
+            <h3>Default</h3>
+            <div class="alignment-row">
+              <input class="input" aria-label="Default native field" value="Native field">
+              <div class="actual-combobox">
+                <combo-box aria-label="Default combobox">
+                  <select class="select" name="default-owner">
+                    <option value="alice" selected>Alice Martin</option>
+                    <option value="bruno">Bruno Kessler</option>
+                  </select>
+                </combo-box>
+              </div>
+              <date-picker value="2026-10-29" open-on-focus="false">
+                <input class="input" aria-label="Default date">
+              </date-picker>
+            </div>
+          </div>
+
+          <div class="spacious stack">
+            <h3>.spacious</h3>
+            <div class="alignment-row">
+              <input class="input" aria-label="Spacious native field" value="Native field">
+              <div class="actual-combobox">
+                <combo-box aria-label="Spacious combobox">
+                  <select class="select" name="spacious-owner">
+                    <option value="alice" selected>Alice Martin</option>
+                    <option value="bruno">Bruno Kessler</option>
+                  </select>
+                </combo-box>
+              </div>
+              <date-picker value="2026-10-29" open-on-focus="false">
+                <input class="input" aria-label="Spacious date">
+              </date-picker>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card stack">
+        <header>
+          <hgroup>
+            <h2>Local theme islands</h2>
+            <p class="muted">
+              Open each picker. Date and rich-text panels are descendants of
+              their widget and inherit the island. The combobox picker is a
+              top-layer popover; compare its panel with the island around it.
+            </p>
+          </hgroup>
+        </header>
+
+        <div class="grid" style="--grid-min: 20rem;">
+          <section class="island stack" data-theme="light" aria-label="Light theme island">
+            <h3>Light island</h3>
+            <label class="field actual-combobox">
+              <span class="field-label">Team</span>
+              <combo-box placeholder="Search a team">
+                <select class="select" name="light-team">
+                  <option value="design" selected>Design</option>
+                  <option value="product">Product</option>
+                  <option value="platform">Platform</option>
+                </select>
+              </combo-box>
+            </label>
+            <div class="field">
+              <label class="field-label" for="light-date">Review date</label>
+              <date-picker value="2026-10-29" open-on-focus="false">
+                <input class="input" id="light-date" name="light-date">
+              </date-picker>
+            </div>
+            <div class="field actual-rich-text">
+              <label class="field-label" for="light-note">Note</label>
+              <rich-text class="js-rich" toolbar="bold italic | link">
+                <textarea class="textarea" id="light-note" rows="4"><p>Light island note.</p></textarea>
+              </rich-text>
+            </div>
+          </section>
+
+          <section class="island stack" data-theme="dark" aria-label="Dark theme island">
+            <h3>Dark island</h3>
+            <label class="field actual-combobox">
+              <span class="field-label">Team</span>
+              <combo-box placeholder="Search a team">
+                <select class="select" name="dark-team">
+                  <option value="design">Design</option>
+                  <option value="product" selected>Product</option>
+                  <option value="platform">Platform</option>
+                </select>
+              </combo-box>
+            </label>
+            <div class="field">
+              <label class="field-label" for="dark-date">Review date</label>
+              <date-picker value="2026-10-29" open-on-focus="false">
+                <input class="input" id="dark-date" name="dark-date">
+              </date-picker>
+            </div>
+            <div class="field actual-rich-text">
+              <label class="field-label" for="dark-note">Note</label>
+              <rich-text class="js-rich" toolbar="bold italic | link">
+                <textarea class="textarea" id="dark-note" rows="4"><p>Dark island note.</p></textarea>
+              </rich-text>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="card stack">
+        <header>
+          <hgroup>
+            <h2>Floating panels in a dialog</h2>
+            <p class="muted">
+              Open the modal, then open the combobox list, the calendar and a
+              link panel. Panels must stay interactive inside the modal and
+              above its scrolling content.
+            </p>
+          </hgroup>
+        </header>
+        <button class="btn primary fit" type="button" commandfor="widget-dialog" command="show-modal" aria-haspopup="dialog" aria-controls="widget-dialog">
+          Open the dialog bench
+        </button>
+      </section>
+    </div>
+
+    <footer class="cluster items-baseline justify-content-space-between page-note">
+      <span>
+        Widgets pinned: <code>@lekoala/combobox@0.10.1</code>,
+        <code>@lekoala/date-picker@0.8.1</code>, <code>@lekoala/rich-text@0.5.0</code>.
+      </span>
+      <span>Integration CSS remains a demo recipe, outside the core.</span>
+    </footer>
+  </main>
+
+  <dialog class="modal" id="widget-dialog" closedby="any" aria-labelledby="widget-dialog-title" style="--modal-size: 42rem;">
+    <button class="close" type="button" commandfor="widget-dialog" command="request-close" aria-controls="widget-dialog" aria-label="Close dialog"></button>
+    <div class="stack dialog-widgets">
+      <header class="stack">
+        <h2 id="widget-dialog-title">Dialog widgets</h2>
+        <p class="muted">
+          Open every floating panel here: the combobox list, the calendar and
+          the rich-text link panel. They must remain inside the modal's
+          interactive subtree.
+        </p>
+      </header>
+
+      <form class="stack" method="dialog">
+        <label class="field actual-combobox">
+          <span class="field-label">Assignee</span>
+          <combo-box placeholder="Search a person">
+            <select class="select" name="dialog-assignee">
+              <option value="">Choose…</option>
+              <option value="alice" selected>Alice Martin</option>
+              <option value="bruno">Bruno Kessler</option>
+              <option value="maria">Maria Lopez</option>
+              <option value="nadia">Nadia Rahmani</option>
+            </select>
+          </combo-box>
+        </label>
+
+        <div class="field">
+          <label class="field-label" for="dialog-date">Follow-up</label>
+          <date-picker value="2026-10-29" open-on-focus="false">
+            <input class="input" id="dialog-date" name="dialog-date">
+          </date-picker>
+        </div>
+
+        <div class="field actual-rich-text">
+          <label class="field-label" for="dialog-note">Note</label>
+          <rich-text class="js-rich" toolbar="bold italic | link">
+            <textarea class="textarea" id="dialog-note" rows="5"><p>Select text, then open the link panel.</p></textarea>
+          </rich-text>
+        </div>
+
+        <footer class="cluster justify-content-end">
+          <button class="btn primary" value="done">Done</button>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="../../dist/actual.full.js"></script>
+  <script type="module">
+    const RICH_TEXT_URL = "https://cdn.jsdelivr.net/npm/@lekoala/rich-text@0.5.0/+esm";
+    const stage = document.getElementById("support-status");
+
+    const people = [
+      { id: "u1", name: "Alice Martin" },
+      { id: "u2", name: "Bruno Kessler" },
+      { id: "u3", name: "Maria Lopez" },
+      { id: "u4", name: "Nadia Rahmani" },
+    ];
+    const snippets = [
+      { id: "s-goal", label: "Goal", html: "<p><strong>Goal:</strong> …</p>" },
+      { id: "s-risk", label: "Risk", html: "<p><strong>Risk:</strong> …</p>" },
+    ];
+    const matches = (items, query, pick) => {
+      const needle = query.trim().toLowerCase();
+      return items.filter((item) => pick(item).toLowerCase().includes(needle));
+    };
+    const icon = (name) => () =>
+      Object.assign(document.createElement("i"), { className: `ti ti-${name}`, ariaHidden: "true" });
+
+    const editorOptions = {
+      buttons: {
+        bold: { content: icon("bold") },
+        italic: { content: icon("italic") },
+        "bullet-list": { content: icon("list") },
+        "ordered-list": { content: icon("list-numbers") },
+        link: { content: icon("link") },
+        blockquote: { content: icon("quote") },
+        undo: { content: icon("arrow-back-up") },
+        redo: { content: icon("arrow-forward-up") },
+      },
+      suggestions: [
+        {
+          trigger: "@",
+          kind: "mention",
+          mentionType: "user",
+          search: (query) => matches(people, query, (person) => person.name),
+          getId: (person) => person.id,
+          getLabel: (person) => person.name,
+        },
+        {
+          trigger: "/",
+          search: (query) => matches(snippets, query, (snippet) => snippet.label),
+          getId: (snippet) => snippet.id,
+          getLabel: (snippet) => snippet.label,
+          insert: (snippet) => ({ type: "html", html: snippet.html }),
+        },
+      ],
+    };
+
+    function configureRich(root = document) {
+      if (!root.querySelectorAll) return;
+      for (const element of root.querySelectorAll("rich-text.js-rich")) {
+        if (element.dataset.actualConfigured) continue;
+        element.options = editorOptions;
+        element.dataset.actualConfigured = "true";
+      }
+    }
+
+    try {
+      const pending = import(RICH_TEXT_URL);
+      pending.catch(() => {});
+      const { defineRichText } = await Promise.race([
+        pending,
+        new Promise((_, reject) => setTimeout(() => reject(new Error("Editor CDN timeout")), 12000)),
+      ]);
+      configureRich();
+      defineRichText();
+      stage.textContent = "Enhanced mode: all three widgets are running on their current pinned releases.";
+    } catch (error) {
+      console.error("Rich-text enhancement unavailable, textarea fallback kept", error);
+      stage.textContent = "Rich-text enhancement unavailable: its textareas remain usable as the baseline.";
+    }
+
+    document.addEventListener("actual:ajax-response", (event) => {
+      if (event.detail.form?.id !== "project-form") return;
+      configureRich(event.detail.target);
+      const dirty = document.getElementById("dirty-state");
+      if (dirty) {
+        dirty.textContent = "Clean";
+        dirty.className = "badge neutral";
+      }
+    });
+
+    document.addEventListener("actual:dirty-change", (event) => {
+      if (event.detail.form?.id !== "project-form") return;
+      const badge = document.getElementById("dirty-state");
+      if (!badge) return;
+      badge.textContent = event.detail.dirty ? "Unsaved changes" : "Clean";
+      badge.className = event.detail.dirty ? "badge warning" : "badge neutral";
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      customElements.get("date-picker")?.setDefaultControlClasses({
+        month: "select sm",
+        year: "input sm",
+        nav: "btn outline sm icon-only",
+      });
+    });
+  </script>
+</body>
+
+</html>

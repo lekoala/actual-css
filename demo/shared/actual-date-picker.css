@@ -1,0 +1,35 @@
+/*
+ * Date picker × Actual CSS theme bridge — shared demo recipe, not package API.
+ *
+ * Canonical contract: docs/pages/forms/date-picker.md. Load after
+ * @lekoala/date-picker's stylesheet; Actual CSS provides the visible
+ * vocabulary and the picker the behaviour. The calendar popup is generated
+ * inside the element, so theme islands reach these tokens normally.
+ */
+
+/* The library declares its defaults on the element itself, so the bridge must
+   too. Header controls take Actual classes through controlClasses. */
+date-picker,
+date-calendar {
+  --dp-bg: var(--surface-raised);
+  --dp-fg: var(--text);
+  --dp-muted: var(--text-muted);
+  --dp-border: var(--border);
+  --dp-hover: var(--surface-subtle);
+  --dp-accent: var(--primary);
+  --dp-accent-fg: var(--primary-fg);
+  --dp-radius: var(--radius);
+  --dp-focus: var(--focus);
+  --dp-focus-width: var(--focus-ring-width);
+  /* Centers the trigger glyph on the select chevron axis: border +
+     control-pad-x from the edge, 1em wide. The button overlays the field's
+     border box, so the border is counted twice. */
+  --dp-picker-button-size: calc(var(--control-pad-x) * 2 + 1em + var(--border-width) * 2);
+}
+
+/* The picker has no shadow or border-width token: the panel takes the theme's
+   popout elevation and frame width, like any floating surface. */
+.dp-picker-panel[popover] {
+  border-width: var(--border-width);
+  box-shadow: var(--shadow-popout);
+}

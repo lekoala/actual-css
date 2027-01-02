@@ -8,12 +8,13 @@
   <link rel="stylesheet" href="../../dist/actual.full.css">
   <link rel="stylesheet" href="../assets/actual-themes.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.46.0/dist/tabler-icons.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/date-picker@0.7.0/dist/date-picker.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/combobox@0.9.0/dist/combobox.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/date-picker@0.8.1/dist/date-picker.css">
+  <link rel="stylesheet" href="../shared/actual-date-picker.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/combobox@0.10.1/dist/combobox.css">
   <link rel="stylesheet" href="../shared/actual-combobox.css">
   <script src="../scripts/theme-picker.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/@lekoala/date-picker@0.7.0/dist/date-picker.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@lekoala/combobox@0.9.0/dist/combobox.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@lekoala/date-picker@0.8.1/dist/date-picker.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@lekoala/combobox@0.10.1/dist/combobox.js"></script>
   <script>
     customElements.get("combo-box").setDefaultChipClass("badge primary");
   </script>
@@ -181,31 +182,6 @@
 
     .nb-cookie form {
       --cluster-justify: flex-end;
-    }
-
-    /* Date picker on the token bridge (docs: Forms · Date picker). The
-       calendar opens as a popover, in the top layer: inside the modal's
-       scrolling body it is neither clipped nor stacked under the dialog. */
-    date-picker,
-    date-calendar {
-      --dp-bg: var(--surface-raised);
-      --dp-fg: var(--text);
-      --dp-muted: var(--text-muted);
-      --dp-border: var(--border);
-      --dp-hover: var(--surface-subtle);
-      --dp-accent: var(--primary);
-      --dp-accent-fg: var(--primary-fg);
-      --dp-radius: var(--radius);
-      --dp-focus: var(--focus);
-      --dp-focus-width: var(--focus-ring-width);
-      --dp-picker-button-size: calc(var(--control-pad-x) * 2 + 1em + var(--border-width) * 2);
-    }
-
-    /* The picker has no shadow or border-width token: the panel takes the
-       theme's popout elevation and frame width, like any floating surface. */
-    .dp-picker-panel[popover] {
-      border-width: var(--border-width);
-      box-shadow: var(--shadow-popout);
     }
 
     /* Stamped icon tile, the same mark the theme gives .alert-icon. */

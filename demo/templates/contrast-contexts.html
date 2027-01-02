@@ -7,17 +7,18 @@
   <meta name="description" content="Bench for data-theme islands, an application-painted band, forms, joined fields, focus lines and intent variants: every sample measured live for text and focus contrast.">
   <link rel="stylesheet" href="../../dist/actual.full.css">
   <link rel="stylesheet" href="../assets/actual-themes.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/combobox@0.9.0/dist/combobox.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/combobox@0.10.1/dist/combobox.css">
   <link rel="stylesheet" href="../shared/actual-combobox.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/date-picker@0.7.0/dist/date-picker.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@lekoala/date-picker@0.8.1/dist/date-picker.css">
+  <link rel="stylesheet" href="../shared/actual-date-picker.css">
   <script src="../scripts/theme-picker.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@lekoala/combobox@0.9.0/dist/combobox.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@lekoala/combobox@0.10.1/dist/combobox.js"></script>
   <script>
     customElements.get("combo-box").setDefaultChipClass("badge primary");
   </script>
   <!-- defer: the element reads its <input> on connect, so it must be defined
        after parsing — a head-time definition upgrades it before its child. -->
-  <script defer src="https://cdn.jsdelivr.net/npm/@lekoala/date-picker@0.7.0/dist/date-picker.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@lekoala/date-picker@0.8.1/dist/date-picker.min.js"></script>
   <style>
     .cc-page {
       --center-size: 76rem;
@@ -134,31 +135,8 @@
       font-size: var(--font-size-xs);
     }
 
-    /* Date-picker bridge, as documented in docs/pages/forms/date-picker.md.
-       The combobox bridge is the shared demo recipe. Tokens resolve on the
+    /* The date-picker bridge is the shared demo recipe. Tokens resolve on the
        element, so islands reach them. */
-    /* The library declares its defaults on the element itself, so the bridge
-       must too (an inherited value would lose to them). Header controls take
-       Actual classes (controlClasses, script below). */
-    date-picker,
-    date-calendar {
-      --dp-bg: var(--surface-raised);
-      --dp-fg: var(--text);
-      --dp-muted: var(--text-muted);
-      --dp-border: var(--border);
-      --dp-hover: var(--surface-subtle);
-      --dp-accent: var(--primary);
-      --dp-accent-fg: var(--primary-fg);
-      --dp-radius: var(--radius);
-      --dp-focus: var(--focus);
-      --dp-focus-width: var(--focus-ring-width);
-      --dp-picker-button-size: calc(var(--control-pad-x) * 2 + 1em + var(--border-width) * 2);
-    }
-
-    .dp-picker-panel[popover] {
-      border-width: var(--border-width);
-      box-shadow: var(--shadow-popout);
-    }
 
     .cc-swatch {
       display: inline-grid;

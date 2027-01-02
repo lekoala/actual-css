@@ -16,6 +16,7 @@ example’s `.stack`, `.cluster` and `.btn`.
 - Searchable selects, tags and autocomplete are a JavaScript widget concern; theme an external combobox with Actual tokens — see the [combobox template](../../demo/templates/combobox.html).
 - A date is native `<input type="date">` first; use `data-mask` for a fixed text shape, or theme an external picker — see [date picker](date-picker.md) and the [date fields template](../../demo/templates/date-fields.html).
 - Formatted text (bold, lists, links) is a hosted-editor concern; the native textarea stays the baseline and an external engine is themed the same way — see the [rich-text template](../../demo/templates/rich-text.html) and the [composer template](../../demo/templates/composer.html) for the plain-text case.
+- The [widget form template](../../demo/templates/widget-form.html) combines those external widgets with validation, conditional fields, dirty tracking, drafts and ajax replacement.
 
 **Related terms:** form controls, select, custom select, dropdown, input, textarea, checkbox, radio.
 
