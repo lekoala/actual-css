@@ -9,6 +9,8 @@
 
 ### Fixed
 - Flyouts and context menus clear `--available-height` on each opening, so a reused panel is measured against the space available now.
+- `data-draft` no longer restores a value into a hidden or disabled control.
+- `data-enhance="dirty"` follows conditional visibility changes that happen without an input event.
 - Demos: the Tasks activity log keeps its rhythm; the split panes now remove only their own gap.
 
 ## [0.27.0] - 2026-12-28

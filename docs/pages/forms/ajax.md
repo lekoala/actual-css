@@ -293,6 +293,9 @@ conversation, not the page: field ids repeat from one thread to the next.
   last value a 2xx answer saved. Any other value, such as a message edited
   elsewhere, drops it. Typing one of those values back, or resetting the
   form, removes it too.
+- A hidden or disabled field is not part of the form, so no draft is written
+  back into it. The stored draft remains available to a later rendering where
+  the field is active.
 - One key belongs to one field: two fields with the same key overwrite each
   other's draft.
 - It applies to a `textarea`, including one behind a

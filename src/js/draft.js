@@ -86,6 +86,10 @@ function restore(field) {
     store(key, null);
     return;
   }
+  // A conditionally hidden or otherwise inactive control is not part of the
+  // form. Keep the draft stored for a rendering where it is active, but do not
+  // use it to bypass the control's reset state.
+  if (field.matches(":disabled") || field.closest("[hidden]")) return;
   // Never overwrite what the user or the browser's form restoration put there.
   if (field.value !== field.defaultValue || field.value === draft.value) return;
   field.value = draft.value;

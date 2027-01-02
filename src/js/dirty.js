@@ -100,6 +100,9 @@ function connectForm(form) {
   // run between listeners of a user-initiated reset — still too early. A task
   // runs after the reset algorithm completes.
   form.addEventListener("reset", () => setTimeout(update), options);
+  // Conditional visibility changes what the form submits even when no control
+  // value changed, so no input event exists to observe.
+  form.addEventListener(EVENTS.visibleChange, update, options);
 
   refresh(form);
 

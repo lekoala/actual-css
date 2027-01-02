@@ -887,6 +887,98 @@ it("a 422 answer re-rendering the form gets the draft back beside the server err
   });
 }, 60_000);
 
+it("a draft does not restore into a conditionally hidden field", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      sessionStorage.setItem("actual-css:draft:answer:hidden", JSON.stringify({
+        base: "",
+        value: "Hidden draft",
+      }));
+      document.getElementById("out").innerHTML =
+        '<form id="conditional-draft" data-enhance="validation dirty ajax">' +
+        '<input type="radio" name="kind" value="personal" checked>' +
+        '<input type="radio" id="kind-company" name="kind" value="company">' +
+        '<div data-visible-when="field: \\'kind\\', eq: \\'company\\'" hidden>' +
+        '<input id="hidden-draft" name="hidden" data-draft="answer:hidden">' +
+        '</div></form>';
+    })()`);
+    await waitForBrowser(view, `document.getElementById("hidden-draft")?.disabled`);
+    await view.evaluate(`Promise.resolve().then(() => null)`);
+
+    expect(await view.evaluate(`document.getElementById("hidden-draft").value`)).toBe("");
+    expect(await view.evaluate(`draft("answer:hidden")`)).toBe("Hidden draft");
+
+    await clickSelector(view, "#kind-company");
+    expect(await view.evaluate(`document.getElementById("hidden-draft").value`)).toBe("");
+  });
+}, 60_000);
+
+it("a 422 re-render composes conditions, drafts, validation, dirty and reset", async () => {
+  await withAjax(async (view) => {
+    const answer = [
+      '<form id="conditional-answer" action="save" method="post" data-enhance="validation dirty ajax" data-ajax-target="#card">',
+      '<input type="radio" name="kind" value="personal" checked>',
+      '<input type="radio" name="kind" value="company">',
+      "<div data-visible-when=\"field: 'kind', eq: 'personal'\">",
+      '<textarea id="answer-note" name="note" data-draft="answer:note" aria-invalid="true" aria-describedby="answer-note-error"></textarea>',
+      '<span id="answer-note-error" data-field-error>Note rejected.</span>',
+      "</div>",
+      "<div data-visible-when=\"field: 'kind', eq: 'company'\" hidden>",
+      '<input id="answer-company" name="company" data-draft="answer:company" aria-invalid="true" aria-describedby="answer-company-error">',
+      '<span id="answer-company-error" data-field-error>Company rejected.</span>',
+      "</div>",
+      '<button id="answer-save" type="submit">Save</button>',
+      '<button id="answer-reset" type="reset">Reset</button>',
+      "</form>",
+    ].join("");
+
+    await view.evaluate(`(() => {
+      sessionStorage.setItem("actual-css:draft:answer:note", JSON.stringify({
+        base: "",
+        value: "Visible draft",
+      }));
+      sessionStorage.setItem("actual-css:draft:answer:company", JSON.stringify({
+        base: "",
+        value: "Hidden draft",
+      }));
+    })()`);
+    await clickSelector(view, "#swap-save");
+    await view.evaluate(`reply(${JSON.stringify(answer)}, { status: 422 })`);
+    await waitForBrowser(view, `document.getElementById("answer-note")?.value === "Visible draft"`);
+
+    const state = await view.evaluate(`(() => ({
+      active: document.activeElement.id,
+      company: document.getElementById("answer-company").value,
+      companyInvalid: document.getElementById("answer-company").hasAttribute("aria-invalid"),
+      companyError: document.getElementById("answer-company-error").textContent,
+      companyDisabled: document.getElementById("answer-company").disabled,
+      dirty: document.getElementById("conditional-answer").hasAttribute("data-dirty"),
+      noteInvalid: document.getElementById("answer-note").hasAttribute("aria-invalid"),
+    }))()`);
+    expect(state).toEqual({
+      active: "answer-note",
+      company: "",
+      companyInvalid: false,
+      companyError: "",
+      companyDisabled: true,
+      dirty: true,
+      noteInvalid: true,
+    });
+
+    await clickSelector(view, "#answer-reset");
+    await waitForBrowser(
+      view,
+      `!document.getElementById("conditional-answer").hasAttribute("data-dirty")`,
+    );
+    const reset = await view.evaluate(`(() => ({
+      companyDisabled: document.getElementById("answer-company").disabled,
+      draft: draft("answer:note"),
+      invalid: document.querySelectorAll("#conditional-answer [aria-invalid]").length,
+    }))()`);
+    expect(reset).toEqual({ companyDisabled: true, draft: null, invalid: 0 });
+  });
+}, 60_000);
+
 it("a rendered server error gives way to the current native constraint message", async () => {
   await withAjax(async (view) => {
     await view.evaluate(`(() => { write("body", "A comment"); press("comment-send"); })()`);
