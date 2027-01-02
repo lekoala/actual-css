@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>Widget form answer - Actual CSS</title>
+</head>
+
+<body>
+  <section class="card stack" id="widget-demo">
+    <header class="cluster items-baseline justify-content-space-between">
+      <hgroup>
+        <h2>Project brief</h2>
+        <p class="muted">
+          Static ajax answer: the card below is the server's re-render. Its
+          widgets must be enhanced again without a second initialization call.
+        </p>
+      </hgroup>
+      <span class="badge neutral" id="dirty-state">Clean</span>
+    </header>
+
+    <div class="alert success" role="status">
+      <strong>Saved.</strong>
+      <span>The static answer renders the saved state as clean form defaults.</span>
+    </div>
+
+    <form class="stack needs-validation" id="project-form" method="get"
+          action="../fragments/widget-form-answer.html"
+          data-enhance="validation dirty ajax"
+          data-ajax-target="#widget-demo" novalidate>
+      <div class="grid" style="--grid-min: 16rem;">
+        <label class="field">
+          <span class="field-label">Project name</span>
+          <input class="input" name="project" value="Website refresh" required
+                 aria-describedby="project-error">
+          <span class="field-error" id="project-error">Name the project.</span>
+        </label>
+
+        <label class="field actual-combobox">
+          <span class="field-label">Owner</span>
+          <combo-box placeholder="Search a person">
+            <select class="select" name="owner" required aria-describedby="owner-error">
+              <option value="">Choose…</option>
+              <option value="alice" selected>Alice Martin</option>
+              <option value="bruno">Bruno Kessler</option>
+              <option value="maria">Maria Lopez</option>
+              <option value="nadia">Nadia Rahmani</option>
+            </select>
+          </combo-box>
+          <span class="field-error" id="owner-error">Choose an owner.</span>
+        </label>
+      </div>
+
+      <div class="grid" style="--grid-min: 16rem;">
+        <div class="field">
+          <label class="field-label" for="due-date">Due date</label>
+          <date-picker open-on-focus="false">
+            <input class="input" id="due-date" name="due" value="2026-11-05"
+                   data-draft="widgets:due" required
+                   aria-describedby="due-help due-error">
+          </date-picker>
+          <span class="field-help" id="due-help">Typed entry and the calendar write the same ISO value.</span>
+          <span class="field-error" id="due-error">Choose a due date.</span>
+        </div>
+
+        <label class="field">
+          <span class="field-label">Priority</span>
+          <select class="select" name="priority">
+            <option value="normal" selected>Normal</option>
+            <option value="high">High</option>
+            <option value="low">Low</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="choice">
+        <input class="switch" type="checkbox" role="switch" name="approval" value="yes">
+        <span>Needs approval</span>
+      </label>
+
+      <div class="conditional-panel grid" style="--grid-min: 15rem;"
+           data-visible-when="field: 'approval', filled: true" hidden>
+        <label class="field actual-combobox">
+          <span class="field-label">Approver</span>
+          <combo-box placeholder="Search an approver">
+            <select class="select" name="approver" required aria-describedby="approver-error">
+              <option value="">Choose…</option>
+              <option value="alice">Alice Martin</option>
+              <option value="bruno">Bruno Kessler</option>
+              <option value="maria">Maria Lopez</option>
+              <option value="nadia">Nadia Rahmani</option>
+            </select>
+          </combo-box>
+          <span class="field-error" id="approver-error">Choose an approver.</span>
+        </label>
+
+        <div class="field">
+          <label class="field-label" for="approval-date">Approval deadline</label>
+          <date-picker open-on-focus="false">
+            <input class="input" id="approval-date" name="approvalDeadline"
+                   data-draft="widgets:approval-deadline" required
+                   aria-describedby="approval-date-error">
+          </date-picker>
+          <span class="field-error" id="approval-date-error">Choose an approval deadline.</span>
+        </div>
+      </div>
+
+      <label class="choice">
+        <input class="switch" type="checkbox" role="switch" name="detailed" value="yes" checked>
+        <span>Include a formatted brief</span>
+      </label>
+
+      <div class="field actual-rich-text"
+           data-visible-when="field: 'detailed', filled: true">
+        <label class="field-label" for="brief">Brief</label>
+        <rich-text class="js-rich" toolbar="bold italic | bullet-list ordered-list blockquote | link undo redo">
+          <textarea class="textarea" id="brief" name="brief" rows="7"
+                    data-draft="widgets:brief" required
+                    aria-describedby="brief-help brief-error"
+                    placeholder="Write the project brief…"><p>Refresh the public site without changing the editing workflow.</p></textarea>
+        </rich-text>
+        <span class="field-help" id="brief-help">Formatting, links, @mentions and / snippets stay inside the editor.</span>
+        <span class="field-error" id="brief-error">Write the brief.</span>
+      </div>
+
+      <div class="cluster form-actions">
+        <button class="btn primary" type="submit">Save with ajax</button>
+        <button class="btn neutral outline" type="reset">Reset</button>
+      </div>
+    </form>
+  </section>
+</body>
+
+</html>

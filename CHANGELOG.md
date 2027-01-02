@@ -2,10 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+- Docs: Widget form demo combines the external widgets with validation, conditions, dirty tracking, drafts, ajax and dialogs.
+
 ### Changed
 - The Degraded browser floor is now Firefox 84+ and Safari 15.4+; the Chromium floor is unchanged.
 - Redundant `-webkit-appearance` declarations and `:not(:is(...))` workarounds are removed with the Firefox 84 floor.
 - `@lekoala/floating` is updated to 0.3.2, with exact-fit and resize-tracking positioning fixes.
+- Demos: the widget recipes target `@lekoala/combobox` 0.10.1, `@lekoala/date-picker` 0.8.1 and `@lekoala/rich-text` 0.5.0 through shared bridges.
 
 ### Fixed
 - Flyouts and context menus clear `--available-height` on each opening, so a reused panel is measured against the space available now.

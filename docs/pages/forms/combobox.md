@@ -132,6 +132,9 @@ The bridge shares the inherited resting field fill and edge through
 `--surface` and `--border-control` like `.input`.
 It follows tokens, not native-control selectors: local `--control-bg` overrides
 and theme-specific invalid or disabled fills need matching widget state rules.
+Outside a dialog, the picker is mounted on `body` as a top-layer popover, so it
+does not inherit tokens from a local theme island around the combobox. Inside a
+modal dialog it is mounted in that dialog and follows the dialog's tokens.
 
 The same approach works for any widget that exposes a custom-property skin —
 keep the widget's behavior, restyle its tokens through the shared vocabulary.

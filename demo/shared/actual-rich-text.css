@@ -1,0 +1,78 @@
+/*
+ * Rich text × Actual CSS theme bridge — shared demo recipe, not package API.
+ *
+ * Canonical contract: docs/pages/forms/rich-text.md. Load after
+ * @lekoala/rich-text's stylesheet; Actual CSS provides the visible vocabulary
+ * and the package the editing behaviour. Composer layout stays in the page:
+ * it is application chrome, not part of the editor skin.
+ */
+
+/* 1. Tokens — fed from Actual, inherited by the editor and by the suggestion
+   popover (a child of .rt-shell, so theme islands follow too). */
+.actual-rich-text .rt-shell {
+  --rt-bg: var(--surface);
+  --rt-fg: var(--text);
+  --rt-border: var(--form-invalid-border, var(--control-border, var(--border)));
+  --rt-divider: var(--control-border, var(--border));
+  --rt-muted: var(--text-muted);
+  --rt-focus: var(--form-invalid-border, var(--focus));
+  --rt-focus-width: var(--focus-ring-width);
+  --rt-radius: var(--radius);
+  --rt-pad: var(--space-20) var(--control-pad-x);
+  --rt-font-size: var(--control-font-size);
+  --rt-min-height: 10rem;
+  --rt-toolbar-bg: var(--surface-subtle);
+  --rt-button-hover: var(--hover-overlay);
+  --rt-button-pressed-bg: var(--state-selected);
+  --rt-button-pressed-fg: var(--state-selected-fg);
+  --rt-disabled-bg: var(--surface-subtle);
+  --rt-disabled-fg: var(--state-disabled);
+  --rt-link: var(--primary);
+  --rt-quote-border: var(--border);
+  --rt-mention-bg: color-mix(in oklab, var(--surface) var(--soft-bg-mix), var(--primary));
+  --rt-mention-fg: color-mix(in oklab, var(--primary) var(--soft-fg-mix), var(--text));
+  --rt-suggestion-bg: var(--surface-raised);
+  --rt-suggestion-active: var(--hover-overlay);
+  --rt-suggestion-shadow: var(--shadow-popout);
+}
+
+/* 2. Surface — hover like .textarea, transitions like every control. Hover
+   recolours the frame only; toolbar separators keep --rt-divider. */
+.actual-rich-text .rt-shell {
+  transition:
+    border-color var(--duration),
+    background-color var(--duration),
+    color var(--duration);
+}
+
+.actual-rich-text .rt-shell:hover:not([data-disabled], [data-readonly]) {
+  --rt-border: var(--form-invalid-border, var(--control-hover-border, var(--text-subtle)));
+}
+
+.actual-rich-text .rt-button {
+  border-radius: var(--radius-sm);
+}
+
+/* 3. Invalid — the hidden textarea owns validity; the wrapper re-owns
+   Actual's invalid hook so the editor surface turns danger with it. */
+.actual-rich-text:has(textarea[aria-invalid="true"]),
+.needs-validation.was-validated .actual-rich-text:has(textarea:invalid) {
+  --form-invalid-border: var(--danger);
+}
+
+/* 4. Content — rhythm and mention affordance stay Actual's. */
+.actual-rich-text .rt-editor :is(p, ul, ol, blockquote) {
+  margin-block: 0 var(--space-20);
+}
+
+.actual-rich-text .rt-editor > :last-child {
+  margin-block-end: 0;
+}
+
+.actual-rich-text .rt-editor [data-rt-mention] {
+  border-radius: var(--radius-full);
+}
+
+.actual-rich-text .rt-suggestion {
+  font-size: var(--control-font-size);
+}
