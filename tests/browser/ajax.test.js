@@ -913,6 +913,24 @@ it("a draft does not restore into a conditionally hidden field", async () => {
   });
 }, 60_000);
 
+it("a draft restores into an active field inside a hidden container", async () => {
+  await withAjax(async (view) => {
+    await view.evaluate(`(() => {
+      sessionStorage.setItem("actual-css:draft:answer:panel", JSON.stringify({
+        base: "",
+        value: "Panel draft",
+      }));
+      document.getElementById("out").innerHTML =
+        '<form data-enhance="ajax"><div hidden>' +
+        '<input id="panel-draft" name="panel" data-draft="answer:panel">' +
+        '</div></form>';
+    })()`);
+    await waitForBrowser(view, `document.getElementById("panel-draft")?.value === "Panel draft"`);
+    expect(await view.evaluate(`document.getElementById("panel-draft").disabled`)).toBe(false);
+    expect(await view.evaluate(`restored`)).toContain("answer:panel");
+  });
+}, 60_000);
+
 it("a draft still restores into the hidden source textarea of an editor", async () => {
   await withAjax(async (view) => {
     await view.evaluate(`(() => {

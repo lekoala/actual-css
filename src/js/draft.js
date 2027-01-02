@@ -86,12 +86,11 @@ function restore(field) {
     store(key, null);
     return;
   }
-  // A conditionally hidden or otherwise inactive control is not part of the
-  // form. Keep the draft stored for a rendering where it is active, but do not
-  // use it to bypass the control's reset state. The field itself is excluded
-  // from the hidden check: an editor such as rich-text hides its source
-  // textarea while keeping it active as the form-value owner.
-  if (field.matches(":disabled, [hidden] *")) return;
+  // Disabled controls are not part of the form. Hidden alone is not enough:
+  // a tab panel may hide active controls, while conditions disable the ones it
+  // removes from the form. Keep the draft stored for a rendering where the
+  // control is active, but do not use it to bypass the control's reset state.
+  if (field.matches(":disabled")) return;
   // Never overwrite what the user or the browser's form restoration put there.
   if (field.value !== field.defaultValue || field.value === draft.value) return;
   field.value = draft.value;
