@@ -91,7 +91,7 @@ function restore(field) {
   // use it to bypass the control's reset state. The field itself is excluded
   // from the hidden check: an editor such as rich-text hides its source
   // textarea while keeping it active as the form-value owner.
-  if (field.matches(":disabled") || field.parentElement?.closest("[hidden]")) return;
+  if (field.matches(":disabled, [hidden] *")) return;
   // Never overwrite what the user or the browser's form restoration put there.
   if (field.value !== field.defaultValue || field.value === draft.value) return;
   field.value = draft.value;
